@@ -1,0 +1,125 @@
+// The in-game settings menu (runtime/common/settings_menu.h): choices, navigation and the settings file.
+#include "mini_test.h"
+#include "settings_menu.h"
+#include "graphics_level.h"
+#include "durable_file.h"
+#include <fcntl.h>
+#include <cstdio>
+#include <string>
+using namespace settings_menu;
+
+static const Setting& byKey(const char* key) {
+    for (const Setting& s : settings()) if (std::string(s.key) == key) return s;
+    std::printf("no setting %s\n", key); std::abort();
+}
+static std::string readAll(const char* path) {
+    std::string out; char b[256]; size_t n;
+    if (FILE* f = std::fopen(path, "rb")) { while ((n = std::fread(b, 1, sizeof b, f)) > 0) out.append(b, n); std::fclose(f); }
+    return out;
+}
+
+MINI_TEST(SettingsMenu, FpsCounterAndSmokeApplyAtOnce) {
+    EXPECT_TRUE(byKey("NFSMW_SHOW_FPS").live);
+    EXPECT_TRUE(byKey("NFSMW_SMOKE_LIGHT").live);
+    EXPECT_FALSE(byKey("NFSMW_RENDER").live);
+    EXPECT_FALSE(byKey("NFSMW_GRAPHICS").live);
+}
+MINI_TEST(SettingsMenu, ValueFromTheEnvironment) {
+    const Setting& g = byKey("NFSMW_GRAPHICS");
+    EXPECT_EQ(choiceIndex(g, "3"), 2);
+    EXPECT_EQ(choiceIndex(g, nullptr), 0);      // not set: the game's default
+    EXPECT_EQ(choiceIndex(g, ""), 0);
+    EXPECT_EQ(choiceIndex(g, "7"), -1);         // set by hand to something the menu does not offer
+    EXPECT_EQ(choiceIndex(byKey("NFSMW_REFLECTION"), nullptr), choiceIndex(byKey("NFSMW_REFLECTION"), "1"));
+    EXPECT_EQ(choiceIndex(byKey("NFSMW_SMOKE_LIGHT"), nullptr), choiceIndex(byKey("NFSMW_SMOKE_LIGHT"), "0"));
+}
+MINI_TEST(SettingsMenu, StepWrapsAround) {
+    const Setting& g = byKey("NFSMW_GRAPHICS");
+    EXPECT_EQ(stepChoice(g, 0, 1), 1);
+    EXPECT_EQ(stepChoice(g, 2, 1), 0);
+    EXPECT_EQ(stepChoice(g, 0, -1), 2);
+    EXPECT_EQ(stepChoice(g, -1, 1), 0);
+}
+MINI_TEST(SettingsMenu, OnlyTheLineOfTheSettingChanges) {
+    const std::string in = "# Nivel: 1 a 3\n#NFSMW_GRAPHICS=9\nNFSMW_GRAPHICS=1\n\nNFSMW_GRAPHICS_X=5\nNFSMW_RENDER=1280x720\n";
+    EXPECT_TRUE(withSetting(in, byKey("NFSMW_GRAPHICS"), "3") ==
+                "# Nivel: 1 a 3\n#NFSMW_GRAPHICS=9\nNFSMW_GRAPHICS=3\n\nNFSMW_GRAPHICS_X=5\nNFSMW_RENDER=1280x720\n");
+}
+MINI_TEST(SettingsMenu, EveryRepeatedLineChangesAndLineEndingsStay) {
+    EXPECT_TRUE(withSetting("NFSMW_GRAPHICS=1\r\nA=2\r\nNFSMW_GRAPHICS=2", byKey("NFSMW_GRAPHICS"), "3") ==
+                "NFSMW_GRAPHICS=3\r\nA=2\r\nNFSMW_GRAPHICS=3");
+}
+MINI_TEST(SettingsMenu, TheOtherNameOfASettingIsKept) {
+    EXPECT_TRUE(withSetting("NFSMW_RENDER=1280x720\n", byKey("NFSMW_RENDER"), "960x540") == "NFSMW_RENDER=960x540\n");
+}
+MINI_TEST(SettingsMenu, MissingSettingIsAppended) {
+    EXPECT_TRUE(withSetting("A=1", byKey("NFSMW_SHOW_FPS"), "1") == "A=1\nNFSMW_SHOW_FPS=1\n");
+    EXPECT_TRUE(withSetting("", byKey("NFSMW_SHOW_FPS"), "1") == "NFSMW_SHOW_FPS=1\n");
+}
+MINI_TEST(SettingsMenu, SaveWritesTheFileAndLeavesNoTemporary) {
+    const char* path = "settings_menu_test.cfg";
+    FILE* f = std::fopen(path, "wb"); std::fputs("# oi\nNFSMW_SHOW_FPS=0\n", f); std::fclose(f);
+    EXPECT_TRUE(saveSetting(path, byKey("NFSMW_SHOW_FPS"), "1"));
+    EXPECT_TRUE(readAll(path) == "# oi\nNFSMW_SHOW_FPS=1\n");
+    EXPECT_TRUE(std::fopen("settings_menu_test.cfg.novo", "rb") == nullptr);
+    std::remove(path);
+    EXPECT_FALSE(saveSetting("no_such_folder/x.cfg", byKey("NFSMW_SHOW_FPS"), "1"));
+}
+MINI_TEST(SettingsMenu, AccentsSplitIntoLetterAndMark) {
+    const char* p = "aç\xC3\xA3o";
+    Glyph g;
+    EXPECT_TRUE(nextGlyph(p, g) && g.letter == 'a' && g.mark == 0);
+    EXPECT_TRUE(nextGlyph(p, g) && g.letter == 'c' && g.mark == ',');
+    EXPECT_TRUE(nextGlyph(p, g) && g.letter == 'a' && g.mark == '~');
+    EXPECT_TRUE(nextGlyph(p, g) && g.letter == 'o' && g.mark == 0);
+    EXPECT_FALSE(nextGlyph(p, g));
+    for (const Setting& s : settings()) {       // every label can be drawn
+        for (const char* q = s.label; nextGlyph(q, g);) EXPECT_TRUE(g.letter != '?');
+        for (const Choice& c : s.choices) for (const char* q = c.label; nextGlyph(q, g);) EXPECT_TRUE(g.letter != '?');
+    }
+}
+MINI_TEST(SettingsMenu, AdvancedPageOffersWhatTheGameTakes) {
+    int found = 0;
+    for (int i : pageRows(kAdvancedPage)) {
+        if (i == kOtherPage) continue;
+        const Setting& s = settings()[i];
+        EXPECT_FALSE(s.live);
+        EXPECT_TRUE(std::string(s.choices[0].value).empty());   // first choice: what the level says
+        for (const AdvancedOption& a : kAdvancedOptions) if (std::string(a.setting) == s.key) {
+            ++found;
+            EXPECT_EQ(static_cast<int>(s.choices.size()), a.most + 2);
+            EXPECT_TRUE(std::to_string(a.most) == s.choices.back().value);
+        }
+    }
+    EXPECT_EQ(found, static_cast<int>(sizeof kAdvancedOptions / sizeof *kAdvancedOptions));
+}
+MINI_TEST(SettingsMenu, EverySettingIsOnOnePageAndThePagesLeadToEachOther) {
+    EXPECT_EQ(pageRows(kMainPage).size() + pageRows(kAdvancedPage).size(), settings().size() + 2);
+    EXPECT_EQ(pageRows(kMainPage).back(), kOtherPage);
+    EXPECT_EQ(pageRows(kAdvancedPage).back(), kOtherPage);
+    EXPECT_TRUE(settings().size() <= static_cast<size_t>(kMaxSettings));
+    EXPECT_EQ(pageRows(kMainPage)[0], static_cast<int>(kFpsCounter));
+    EXPECT_EQ(pageRows(kMainPage)[1], static_cast<int>(kLightSmoke));
+}
+MINI_TEST(SettingsMenu, RowsWrapWithinThePage) {
+    openPage(kAdvancedPage);
+    moveRow(-1);
+    EXPECT_EQ(currentSetting(), kOtherPage);
+    moveRow(1);
+    EXPECT_EQ(currentSetting(), pageRows(kAdvancedPage)[0]);
+    openPage(kMainPage);
+    EXPECT_EQ(currentSetting(), static_cast<int>(kFpsCounter));
+}
+MINI_TEST(SettingsMenu, EmptyValueGoesBackToTheLevel) {
+    EXPECT_TRUE(withSetting("NFSMW_RAIN=0\n", byKey("NFSMW_RAIN"), "") == "NFSMW_RAIN=\n");
+}
+MINI_TEST(DurableFile, OnlyFilesOpenedForWritingAreFlushed) {
+    const char* path = "durable_test.bin";
+    int w = ::open(path, O_CREAT | O_RDWR, 0600), r = ::open(path, O_RDONLY);
+    EXPECT_TRUE(openForWriting(w));
+    EXPECT_FALSE(openForWriting(r));
+    EXPECT_FALSE(openForWriting(-1));
+    EXPECT_TRUE(flushToCard(w));
+    ::close(w); ::close(r); std::remove(path);
+}
+MINI_TEST_MAIN()

@@ -1,0 +1,76 @@
+# Need for Speed: Most Wanted no RG52 Mini (ROCKNIX / PortMaster)
+
+Este pacote roda o NFS Most Wanted (PC, 2005) no AISLPC RG52 Mini com ROCKNIX.
+O jogo não vem no pacote. Você precisa ter a sua própria cópia do jogo para PC.
+
+## O que você precisa
+
+- RG52 Mini com ROCKNIX (fork AveyondFly) e o cartão SD com a pasta `roms/ports/`.
+- Os arquivos do jogo para PC, copiados da sua instalação: `speed.exe`, `GLOBAL/`, `CARS/`, `TRACKS/`, `SOUND/`.
+- O binário `nfsmw.aarch64` (gerado a partir do seu `speed.exe`; não é distribuído aqui).
+
+## Instalação
+
+1. Copie esta pasta para `roms/ports/nfsmw/` no cartão SD. O resultado deve ter:
+
+   ```
+   roms/ports/nfsmw/
+     NFSMW.sh
+     check_gamedata.sh
+     port.json
+     nfsmw.cfg
+     nfsmw.gptk
+     nfsmw.aarch64
+     gamedata/
+       speed.exe
+       GLOBAL/
+       CARS/
+       TRACKS/
+       SOUND/
+   ```
+
+2. Copie os arquivos do seu jogo para `roms/ports/nfsmw/gamedata/`. Os nomes não precisam ser exatos em maiúsculas e minúsculas.
+
+3. Se o menu do PortMaster não listar o jogo, mova `NFSMW.sh` para `roms/ports/` e deixe a pasta `nfsmw/` ao lado dele. O launcher procura o jogo nos dois lugares.
+
+## Verificar os arquivos antes de jogar
+
+O launcher roda `check_gamedata.sh` antes de abrir o jogo. Se algo estiver faltando, ele mostra a lista e não abre o jogo. Para testar à mão:
+
+```
+bash /storage/roms/ports/nfsmw/check_gamedata.sh /storage/roms/ports/nfsmw/gamedata
+```
+
+Saída com exit 0 significa que está tudo presente.
+
+## Configuração
+
+Edite `nfsmw.cfg` na pasta do jogo:
+
+- `NFSMW_VIDEODRIVER`: `wayland` (padrão) ou `kmsdrm`. Use `kmsdrm` se a tela não abrir com o compositor.
+- `NFSMW_FPS`: `30` (padrão), `60`, ou `0` para sem limite.
+- `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
+- `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.
+- `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.
+- `NFSMW_CAR_SHINE`: reflexo na lataria, `0` suave (padrão) ou `1` como no jogo original.
+- `NFSMW_SMOKE_LIGHT`: `1` dissolve a fumaça perto da câmera (mais leve), `0` normal (padrão).
+- `NFSMW_SHOW_FPS`: contador de FPS na tela, `1` ligado ou `0` desligado (padrão).
+- `NFSMW_TEXTURE_FILTER`, `NFSMW_WORLD_DETAIL` e as demais opções avançadas de vídeo do jogo: faixas em `nfsmw.cfg`; vazio
+  usa o que o nível gráfico define.
+- `NFSMW_SOUND_PARALLEL`: `1` (padrão) roda o som em paralelo com o jogo; `0` faz os dois se revezarem (mais lento e com estalos).
+- `NFSMW_ROTATE`: `90` ou `270`, só se a tela aparecer de lado.
+
+Dentro do jogo, **Select + o botão de cima** (X no RG52 Mini) abre um menu com esses ajustes e grava as mudanças neste
+arquivo. Na corrida, o jogo é pausado antes. **Select + R3** liga e desliga só o contador de FPS.
+
+## Log e problemas comuns
+
+- `log.txt` na pasta do jogo guarda a saída da última execução. Se o cartão estiver cheio ou somente leitura, o launcher avisa com a linha `aviso:` e grava o log em `/tmp/nfsmw-log.txt`. O jogo continua rodando com os padrões.
+- Faltam arquivos do jogo: o launcher lista os nomes que faltam e não abre o jogo.
+- Sem controle: use o teclado (ou o atalho do PortMaster) para os menus. Um controle conectado depois também deve funcionar sem reiniciar.
+- Sem som: o áudio usa ALSA. Se o dispositivo não existir, o jogo segue sem som.
+- Para sair: SELECT + START (perfil `nfsmw.gptk`).
+
+## Estado do projeto
+
+Testado no RG52 Mini com ROCKNIX: menus, corrida rápida, vídeos, perfil salvo e o começo do modo carreira. O pacote não altera os arquivos do jogo e não contém código para contornar a proteção do disco. Compilação, licença e números de desempenho: README na raiz do repositório.

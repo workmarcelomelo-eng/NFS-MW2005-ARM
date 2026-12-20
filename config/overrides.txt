@@ -1,0 +1,5 @@
+# Guest functions whose body is replaced by hand-written C (runtime/shims_mw.c).
+# run_lift.py emits sub_<VA> as a call into recomp_lookup_manual for each one.
+# VA        reason
+0x006C27D0 race and menu resolution: the host render size (shims_mw.c mw_race_resolution)
+0x007F91BD movie row YUV to BGRA: NEON with the same result (runtime/common/movie_row.h)

@@ -1,0 +1,46 @@
+From 57c31dd5a3aeafa3160406f7300cfde2b4da0e09 Mon Sep 17 00:00:00 2001
+From: port-mw <port-mw@localhost>
+Date: Sat, 19 Dec 2026 16:24:43 -0300
+Subject: [PATCH] lift32: fcom/fucom/fcompp/fucompp leave EFLAGS alone, only
+ fcomi family sets them
+
+---
+ tools/lift/lift32.py | 15 +++++++++------
+ 1 file changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/tools/lift/lift32.py b/tools/lift/lift32.py
+index 937c211..a320c1c 100644
+--- a/tools/lift/lift32.py
++++ b/tools/lift/lift32.py
+@@ -1735,9 +1735,14 @@ class Lifter:
+                 lines.append(f"fp_pop(); fp_pop();")
+             else:
+                 lines.append(f"fp_pop();")
+-            lines.append("_flag_a = (uint32_t)_fpu_cmp; _flag_b = 0;")
+-            self._flag_state = ('fcom', '_fpu_cmp')
+-            self._flag_seq += 1
++            # Only the fcomi family writes EFLAGS. fcom/fcomp/fcompp/fucom* write
++            # the x87 status word and leave EFLAGS alone; a jcc between them and
++            # the fnstsw reads the flags of the instruction before (MW 0x81CE1C:
++            # cmp ebx, -1; fucompp; jne -- the jne was lifted as (_fpu_cmp != 0)).
++            if m in ('fcomip', 'fucomip'):
++                lines.append("_flag_a = (uint32_t)_fpu_cmp; _flag_b = 0;")
++                self._flag_state = ('fcom', '_fpu_cmp')
++                self._flag_seq += 1
+ 
+         elif m in ('fcom', 'fcomp', 'fucom', 'fucomp'):
+             if ops:
+@@ -1747,9 +1752,7 @@ class Lifter:
+                 lines.append(f"_fpu_cmp = FPU_CMP(_st[0], _st[1]); {comment}")
+             if m in ('fcomp', 'fucomp'):
+                 lines.append(f"fp_pop();")
+-            lines.append("_flag_a = (uint32_t)_fpu_cmp; _flag_b = 0;")
+-            self._flag_state = ('fcom', '_fpu_cmp')
+-            self._flag_seq += 1
++            # EFLAGS untouched (see fcompp above); fnstsw reads _fpu_cmp directly.
+ 
+         elif m == 'fnstsw' or m == 'fstsw':
+             # The x87 status word, built from the last compare.
+-- 
+2.34.1
+

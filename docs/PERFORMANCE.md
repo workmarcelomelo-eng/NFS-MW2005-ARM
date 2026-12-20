@@ -1,0 +1,373 @@
+# Desempenho (frame rate) no RG52 Mini
+
+Este arquivo junta o que foi medido e mudado para subir o frame rate do port de NFS Most Wanted
+(speed.exe, build 19 Out 2005) no RG52 Mini (RK3562, Mali-G52, 2 GB, tela 1280x720 em paisagem,
+ROCKNIX). Aqui ficam os números e a ordem das mudanças.
+
+Os códigos de commit citados são do histórico interno de desenvolvimento, que não foi publicado.
+
+## Como medir
+
+Linhas de log que o port imprime no aparelho (arquivo `/storage/roms/ports/nfsmw/log.txt`):
+
+| Linha | O que mostra |
+|---|---|
+| `Guest D3D9 frame=N X FPS over Y seconds` | frame rate a cada 600 frames |
+| `[NFSMW HITCH] frame=N ... game: sync K (M calls)` | quanto da thread de jogo ficou esperando a thread de render |
+| `[D3D9 queue] per frame: queued= filtered= sync= effect queued= answered=` | comandos D3D9 por quadro e quantos ainda são síncronos |
+| `[D3D9 queue] synchronous calls per frame by method` | quais métodos ainda bloqueiam, por quadro |
+| `[NFSMW PRESENT] ... ms/frame: render thread waited for a free buffer, presenter waited for the GPU, blit + swap` | tempo de apresentação |
+| `[NFSMW PERF] process CPU ... ms/frame; threads (ms/frame): ...` | CPU por thread |
+| `[NFSMW PERF] GL state calls N/frame requested, M/frame reached the driver` | chamadas GL pedidas e as que chegam ao driver |
+| `[NFSMW PERF] buffer updates ...` | atualizações de buffer por quadro |
+
+Chaves de ambiente para A/B no aparelho: `NFSMW_ASYNC_EFFECT=0` volta ao caminho síncrono dos
+efeitos D3DX (ver abaixo).
+
+## Linha do tempo
+
+### 1. Ponto de partida (corrida)
+
+- Sintoma no aparelho: 3,8 a 11 fps na corrida. A thread de jogo gastava 143 a 163 ms por quadro,
+  quase tudo esperando a thread de render (`game: sync 137 (9638 calls)`).
+- Causa: cada chamada `ID3DXEffect` (kind 16, `runtime/guest/d3dx_effect.cpp`) era síncrona. Cada uma
+  esperava a thread de render drenar a fila e só então executava. Eram cerca de 550 chamadas por quadro
+  no menu e cerca de 9.600 numa cena de corrida completa. Os métodos mais frequentes eram os setters de
+  constantes (SetVector, SetMatrix, SetFloat, SetInt), SetTexture e os comandos CommitChanges, BeginPass
+  e EndPass.
+
+### 2. Fila de efeitos (corrida)
+
+- Mudança: os setters e os comandos de passe viram comandos `OpEffect` na mesma fila dos comandos D3D9,
+  executados em ordem pela thread de render. Respostas (GetParameter, GetTechnique, GetPass,
+  GetCurrentTechnique) são respondidas na thread de jogo, sem entrar na fila.
+  Commits: `bbac8f1` (setters e comandos de passe na fila), `8999852` (estados de cada passe em uma
+  viagem à thread de render), `221408a` (lista de estados reutilizada enquanto nada mudou),
+  `4a2660f` (expressão de estado reavaliada só quando um parâmetro lido foi escrito).
+- Medição no aparelho depois da mudança (último log, build `e67e713`):
+  `[D3D9 queue] per frame: queued=2835 filtered=167 sync=6.0 effect queued=5113.0 answered=8.0`.
+  Ou seja, de ~9.600 chamadas síncronas por quadro na corrida para cerca de 6.
+- Medição em qemu (llvmpipe, não representa o aparelho): 9.600 para 14 chamadas síncronas por quadro
+  na cena completa. Está só como referência.
+
+### 3. Apresentação e buffer de back
+
+- `9201459`: o back buffer do jogo fica em 640x480 e é ampliado com barras laterais na apresentação
+  (`kGuestBackBuffer`, `kGuestResolution` em `runtime/common/guest_resolution.h`). Menos pixels
+  preenchidos pela cena do jogo.
+- `1cc4682` e `f08ce14`: diagnóstico de travamento e chamadas de efeito executadas em linha na thread
+  de render.
+
+### 4. Leitura de estado do jogo
+
+- `b624f44`: a leitura do estado de fluxo do jogo (menu ou corrida) deixou de percorrer os mapas de
+  páginas do guest a partir das threads do host. Isso evitou acesso à memória do guest fora da
+  máquina.
+
+### 5. Estado atual medido
+
+Último log do aparelho (build `e67e713`, corrida após a intro):
+
+| Medida | Valor |
+|---|---|
+| Frame rate na corrida | 18 a 29 fps; 25 fps estável em boa parte da corrida (quadros 3.700 a 6.100) |
+| Frame rate no menu | 55 fps (quadro 720) |
+| Chamadas síncronas D3D9 por quadro | 6 |
+| Comandos D3D9 na fila por quadro | 2.835 (167 filtrados) |
+| Comandos de efeito na fila por quadro | 5.113 |
+| CPU do processo | 63,4 ms por quadro |
+| CPU da thread de render | 32,1 ms por quadro |
+| CPU da thread de jogo | 18,1 ms por quadro |
+| Chamadas GL pedidas / que chegam ao driver | 29.212 / 4.077 por quadro |
+| Atualizações de buffer | 18 por quadro, 11,6 KB por quadro |
+
+Leitura: a thread de render é a mais cara (32 ms), mas o quadro levava 40 ms porque as duas threads não
+rodavam de fato em paralelo. No log de 20/12 (`[NFSMW WAIT]`, mesmo build) a thread de jogo usava 18,0 ms de
+CPU e esperava 18,9 ms nas 6 chamadas síncronas, e a de render ficava 6,3 ms parada. A GPU estava em
+28 a 30% de carga: baixar a resolução não ajuda. A diferença entre 29.212 chamadas GL
+pedidas e 4.077 que chegam ao driver mostra que a deduplicação de estado já corta a maior parte.
+
+### 6. As 6 chamadas síncronas restantes
+
+- `Issue` e `GetData` das consultas de evento (3 por quadro): a camada GLES não faz nada nelas e sempre
+  responde "pronto", então a resposta sai na thread de jogo.
+- `StretchRect` (1 por quadro): entra na fila, com os retângulos copiados. Chamada que falharia continua síncrona.
+- Lock e Unlock de textura (2 por quadro): o jogo reabre por inteiro, com flags 0, uma textura de 32 bits. A
+  camada GLES informa toda textura como `D3DPOOL_DEFAULT`, e por isso o caminho assíncrono a recusava. Agora o
+  port guarda uma cópia do lado do jogo a partir da segunda abertura. Se outra coisa puder escrever na
+  textura (superfície entregue, `UpdateTexture`, mipmaps gerados), ela volta ao caminho síncrono. Regras em
+  `runtime/common/relock_policy.h`, com teste em `tests/runtime/test_relock_policy.cpp`.
+- `NFSMW_ASYNC_TEX=0` desliga só a parte das texturas.
+- Efeito no aparelho: ainda não medido. Conferir `sync=` perto de 0 em `[D3D9 queue]` e `sync calls` perto de
+  0 em `[NFSMW WAIT]`. O quadro deve se aproximar do tempo da thread de render (cerca de 32 ms, 30 fps).
+
+### 7. Limpeza do código
+
+- Removido o que o build não usava (camada Android, sondas de GPU) e o código morto nos arquivos compilados.
+
+### 8. Estados de passe dos efeitos
+
+- Os estados de um passe só são refeitos quando muda um parâmetro que os afeta (`fba238c`).
+- Corrida no aparelho, depois da mudança: cerca de 42 ms com ~1.000 desenhos, 46 ms com ~1.090 e 33 ms com 737.
+  Praticamente sem ganho sobre a versão anterior.
+- Menu, sem captura de quadros: 17,5 a 20 ms por quadro, com engasgos de 84 a 145 ms só nas trocas de tela.
+
+### 9. Carro sem lataria (não era desempenho)
+
+- Sintoma: a corrida rápida abria com o BMW do menu sem a lataria. Visto primeiro no emulador.
+- Causa: na tela de resumo (`sub_007B4580`) o sorteio conta 30 quadros, mas o botão de aceitar abre por tempo. Com
+  o jogo lento dá para aceitar no meio do sorteio, e o jogo copia as peças guardadas antes em `0x9BA088`.
+- Não tem relação com o envio adiado de texturas: com `NFSMW_ASYNC_TEX=0` o defeito é igual.
+- Correção: `runtime/common/quick_play.h` termina o sorteio antes de aceitar, com o carro e a pista da tela.
+- Reproduzido e conferido no aparelho desacelerando a tela de resumo de propósito.
+
+### 10. Asfalto preto nas ruas com sombra de prédio
+
+- Defeito antigo, anterior às otimizações, visto no aparelho. Repete sempre na pista "Sprint, Diamond & Union".
+- O asfalto é desenhado certo (pixel 139,121,76) e depois a malha de sombra dos prédios o cobre de preto (4,4,5).
+- Causa: essa malha usa um shader ps_1_1 com alfa = textura (0,6) x 0,9 x c1.w, e c1.w é 2 no bytecode. O Direct3D limita
+  as constantes de ps_1_x a [-1, 1]; o tradutor (MojoShader) não limitava, então o alfa passava de 1 em vez de 0,54.
+- Correção: `mojoshader_profile_glsl.c` limita as constantes de ps_1_x, as do bytecode e as que o jogo envia. Teste:
+  `ShaderConstants.PixelShader1ConstantsAreLimitedToOne`.
+- Conferido no aparelho: mesma rua com asfalto visível e sombra suave; Ocean Hills (sol) e menu sem defeito visível.
+- Diagnósticos novos, desligados por padrão, com `NFSMW_TRACE_FRAME=n`: `NFSMW_TRACE_PIXEL=x,y` (qual draw mudou a cor de um
+  pixel) e `NFSMW_TRACE_INPUTS=a-b` (constantes, vértices e texturas dos draws).
+
+### 11. Onde vai o tempo na corrida (só medição, build `f9740a7`)
+
+Aparelho com CPU em 2,0 GHz, sem captura de quadros. Cada comando GL foi cronometrado por uma biblioteca carregada só no teste;
+a CPU foi amostrada com `perf` (4,7 s de corrida, 11.762 amostras). As duas medidas concordam: ~20 ms por quadro no driver.
+
+Cena pesada (43 ms por quadro, 23 FPS, ~1.150 desenhos), thread de render sem folga:
+
+| Parte da thread de render | ms por quadro |
+|---|---|
+| Driver Mali | 20 |
+| Efeitos D3DX (MojoShader) | 7,4 |
+| libc (parte é cópia de memória) | 6 |
+| Camada D3D9 para GL | 5,2 |
+| Fila, kernel e resto | 4,7 |
+
+- Dentro do driver, 15,3 ms são `glDrawElements` e `glDrawArrays`: ~13 us por desenho, e ~9 us mesmo quando quase nada muda.
+  `glBindBuffer` custa 1,0 ms, `glBindTexture` 0,8, `glBindFramebuffer` 0,9, `glVertexAttribPointer` 0,5 (3.000 chamadas).
+- ~290 desenhos por quadro só trocam buffer ou posição no buffer (candidatos a união); ~330 só trocam constantes.
+- A thread de jogo gasta ~28 ms na mesma cena e chegou a ~50 ms em outra, com ~1.350 a 1.600 desenhos (16 FPS).
+- Ajuste sobre 20 janelas de 120 quadros: render = 8,0 + 0,032 x desenhos; jogo = 8,2 + 0,030 x desenhos (ms).
+- A GPU fica entre 24 e 50% de carga. O limite é a CPU; baixar a resolução não ajuda.
+- Detalhe gráfico do jogo: `WorldLod`, `CarLod`, `ShadowDetail`, `RoadReflection`, `MotionBlur` e `OverBright` já estão em 0.
+- Queda vista só no teste: trocar todos os carros por `bmwm3gtr` na memória fecha o jogo segundos depois da largada, na
+  biblioteca de som (`sub_0081A52C`, 3 de 3). Com os carros originais não ocorreu em 3 corridas de 35 a 48 s.
+
+### 12. Driver em thread própria, nível gráfico 3 e 1280x720
+
+**Thread do driver** (`dc6b5f6`). Os comandos GL vão por uma fila para a thread `gl`, dona do contexto. Mesmo build, 640x480,
+nível 1, carro parado: sem ela 37,1 ms (993 desenhos); com ela 29,7 ms (1.208 desenhos). Nenhuma espera por resposta na corrida.
+`NFSMW_GL_THREAD=0` desliga.
+
+**Nível gráfico.** Sem registro do Windows, o jogo detectava a placa e ficava no nível 1. Agora recebe as opções do nível 3 da
+tabela dele (`graphics_level.h`): mais detalhe no mundo, reflexo no asfalto e nos carros, filtro de textura.
+`NFSMW_GRAPHICS=1`, `2` ou `3`.
+
+**1280x720.** O jogo recebe o tamanho de render como resolução da corrida (`sub_006C27D0`). A imagem 3D fica na proporção certa
+e ocupa a tela toda, com menos campo vertical que em 4:3; os mostradores e menus ficam 1/3 mais largos. `NFSMW_RENDER=LxA` muda;
+`NFSMW_ASPECT=4:3` volta a 640x480.
+
+**Ajustes para a GPU**, comparados dentro da mesma corrida, carro parado, 1280x720, nível 3:
+
+| Ajuste | Antes | Depois |
+|---|---|---|
+| Objetos opacos sem `discard` no shader | 49,3 ms | 44,4 ms |
+| Profundidade descartada no fim do quadro | 49,3 ms | 48,6 ms |
+| Três buffers de tela em vez de dois (outra cena) | 38,2 ms | 35,3 ms |
+
+`NFSMW_PASS_LOG=<quadro>` lista os passes de um quadro e o tempo de cada um. O desenho do mundo domina; os passes extras somam
+pouco. Usar os quatro núcleos (`NFSMW_CORES=15`) não mudou o tempo com o carro parado.
+
+**Carro andando** (~25 s por corrida; as pistas sorteadas foram diferentes, então compare linhas com desenhos parecidos):
+
+| Configuração | ms por quadro | FPS | Desenhos | Thread de jogo | GPU |
+|---|---|---|---|---|---|
+| Versão anterior (640x480, nível 1) | 34,2 | 29,2 | 567 | 29,0 ms | 32% |
+| Nova, 640x480, nível 1 | 32,9 | 30,3 | 734 | 27,5 ms | 33% |
+| Nova, 854x480, nível 3 | 51,3 | 19,5 | 1.106 | 41,6 ms | 37% |
+| Nova, 960x540, nível 3 | 59,7 | 16,7 | 1.392 | 47,3 ms | 36% |
+| Nova, 1280x720, nível 3 (padrão) | 39,6 | 25,3 | 689 | 31,0 ms | 65% |
+
+A corrida em 1280x720 gravava imagens, o que causa alguns engasgos. Menu em 1280x720: 60 FPS.
+
+### 13. Onde vai o tempo da thread de jogo (só medição, build `78224a6`)
+
+1280x720, nível 3, carro andando, `perf` a 997 Hz com cadeia de chamadas por 14 s (203 quadros, cena pesada:
+69 ms por quadro, 700 a 1.500 desenhos). A thread de jogo usou 52 ms de CPU por quadro:
+
+| Parte | ms por quadro | Do jogo | Do port |
+|---|---|---|---|
+| Montar a cena (`sub_006E7220`) | 30 | 17 | 13 |
+| Simulação (`sub_00642DB0`, vários passos por quadro) | 17 | 15 | 2 |
+| Resto | 6 | 4,5 | 1,5 |
+
+- Custo do port: cerca de 8 ms para pôr comandos D3D9 e de efeito na fila (`rt::push`, `queueEffectCall`,
+  `d3dDispatchFromCallVa`) e cerca de 5 ms procurando o destino de chamadas indiretas (`recomp_lookup*`).
+- O resto está espalhado: a função mais cara do jogo, `sub_006E0200` (laço de desenho), tem 4% de tempo próprio.
+- A simulação cresce com a duração do quadro (14,6 para 19,4 amostras entre quadros de 50 e de 80 ms): quadro
+  lento faz mais passos, o que o deixa ainda mais lento.
+
+**A espera que faltava explicar.** A thread de jogo e a de som (`g6`, entrada `00820bd7`) se revezam na trava
+`MachineMutex`: enquanto o som mistura (rajadas de 3,5 ms, ~3,5 por quadro), o jogo dorme. Não é falta de núcleo:
+1 a 3 ficam em 66% de uso. O port já sabe rodar threads do jogo em paralelo, mas só as de
+`NFSMW_PARALLEL_THREADS`, vazia no Most Wanted. Uma corrida de teste com cada opção (pistas diferentes):
+
+| | Padrão | `NFSMW_PARALLEL_THREADS=820BD7` |
+|---|---|---|
+| Espera pela trava (`guest machine`, último trecho) | 7,8 ms | 0,8 ms |
+| Tempo dormindo da thread de jogo | 16% | 5% |
+| Quadro fora da CPU da thread de jogo (média) | 10,8 ms | 4,2 ms |
+| Trecho de ~600 desenhos | 47,6 ms | 33,7 ms |
+| Média da corrida | 49,7 ms (873 desenhos) | 31,9 ms (617 desenhos) |
+
+O ganho atribuível à mudança é a espera, uns 7 ms por quadro; o resto da diferença vem da pista. Ligado por
+padrão depois desta medição (seção 14). Risco: o código convertido não tem barreiras de memória e o ARM não ordena escritas como o
+x86, então threads que trocam dados por memória comum podem falhar (já ocorreu com o decodificador de filme). O
+teste rodou 76 s sem erro no log, mas o som não foi ouvido e a estabilidade em sessão longa não foi testada.
+
+### 14. Som em paralelo e fim dos estalos
+
+A thread de som (entrada `00820bd7`) agora roda em paralelo com a de jogo por padrão. `NFSMW_SOUND_PARALLEL=0`
+(em `graficos.cfg` no console, `nfsmw.cfg` no pacote) volta ao revezamento. Medido no console, gravando a saída de
+som (`pw-record` no monitor da saída) do menu até a corrida:
+
+| Corrida | Estalos na corrida | Som velho repetido no carregamento |
+|---|---|---|
+| Revezando, 2 gravações de ~25 s | 58 e 155 | 2,5 e 3,5 s |
+| Em paralelo, 3 gravações de ~25 s | 0 a 2 | 0 a 0,5 s |
+| Em paralelo, versão final, 4 min | 0 | 0 |
+| Versão final com `NFSMW_SOUND_PARALLEL=0`, só o início | 3 | 2,0 s |
+
+- Os estalos são picos de 1 a 2 amostras no som que o jogo mistura, só quando as threads se revezam. A causa exata
+  dentro do revezamento não foi achada; pode haver o mesmo defeito em outras threads que ainda se revezam.
+- O jogo grava só 30 a 45 ms à frente do cursor de escrita que o port informa. A leitura anda em saltos de até 43 ms
+  e a thread de som volta a cada 50 a 60 ms, então a folga podia acabar. O cursor passou de 50 para 120 ms à
+  frente (`NFSMW_AUDIO_LEAD`, em ms); o som sai cerca de 70 ms mais tarde.
+- O log ganhou a linha `[NFSMW AUDIO] late ...` a cada 120 quadros: som repetido por atraso, menor folga, maior
+  intervalo entre gravações. Teste em `tests/runtime/test_audio_lead.cpp`.
+- Na corrida de 4 min o carro ficou quase parado numa cena de ~950 desenhos, a 18 FPS com a GPU em 96%. O script de
+  teste não fixa a GPU no máximo (o lançador fixa), então falta medir se a GPU também limita no uso normal a 720p.
+
+## Próximos passos (não feitos)
+
+1. ~~Baratear a procura de chamadas indiretas e a fila de comandos~~: feito, seção 16.
+2. Unir desenhos seguidos que só trocam buffer ou posição, e reduzir o custo por desenho nos efeitos e na thread de jogo.
+3. Remover os diagnósticos antigos do caminho quente (`shadowDiag*`, `AUDIO_DIAG`,
+   `NFSMW_DRAW_STATS`, `PERF/PRESENT/HITCH`) quando não forem mais necessários. Eles também custam
+   tempo.
+
+## Não verificado
+
+- Não medi o efeito de cada commit separadamente no aparelho; os números acima são do último build.
+- Os números de qemu não dizem nada sobre o tempo de quadro no aparelho.
+- O FPS de menu (55) foi medido em um momento só.
+
+## Relacionados
+
+- Áudio (`2b42a84`, `e67e713`) não tem efeito medido em frame rate.
+
+## 15. Estalos no som do motor (20/12/2026)
+
+A seção 14 atribuiu os estalos ao revezamento da thread de som. Estava errado ou incompleto: eles dependem do carro.
+O decodificador do motor (`0x004E1740`) guarda cada amostra com `fistp word` e testa `0x8000`, o valor que o x87 grava
+quando o número não cabe em 16 bits, para limitar a amostra. O código gerado usava `(int16_t)`, que dá a volta: a
+amostra mais alta virava um estalo. 118 dos 160 arquivos `.gin` passam do limite (VW Cabriolet 33 amostras, Honda S2000
+APEX 14; G35 e Protege Ramp nenhuma). Era o único `fistp word` do jogo.
+
+Correção: `fp_to_int16` em `recomp_types.h` e no gerador (`patches/pcrecomp/0017`). Corrida automática com o motor do
+VW em todos os carros, saltos isolados na saída do sistema: antes 29, depois 0 e 0.
+
+Continua em aberto: a mistura do próprio jogo passa de 16 bits em trechos altos (pico 57078 em uma corrida) e é cortada
+em `0x00825957`, como no original.
+
+## 16. Atalho de chamadas indiretas e fila em lotes (20/12/2026)
+
+- **O atalho nunca funcionou no MW.** Cada chamada indireta guarda o último destino, mas só se o endereço couber em 32
+  bits. O executável era gerado como PIE (endereços altos), então toda chamada fazia a busca completa. Agora é ligado
+  com `-no-pie`; `tests/link_check.sh` confere. O resto da busca saiu dos pontos de chamada (`nfs_icall_miss`,
+  `icall_cache.h`): o código encolheu de 63 para 56 MB.
+- **Fila do jogo para a thread de render** (`ring_head.h`): avisar a cada comando fazia o núcleo esperar a memória
+  (uma instrução com 6,7% do tempo da thread). Agora avisa a cada 32, com busca antecipada. `rt::push`: 8,3% para 1,7%.
+- Matrizes D3DX em 4 faixas (`mat4.h`, mesmos resultados bit a bit), atalho direto para chamadas de efeito,
+  `-mcpu=cortex-a53`.
+
+Corridas automáticas, carro andando, 1280x720, nível 3. As pistas mudam: valores levados a 1.100 desenhos por uma reta comum.
+
+| Versão | Thread do jogo | Quadro | Trechos |
+|---|---|---|---|
+| Antes | 34,4 ± 1,1 ms | 45,3 ± 2,6 ms | 9 |
+| Só `-no-pie` | 30,6 ± 1,7 ms | 37,0 ± 1,8 ms | 14 |
+| Tudo | 29,6 ± 1,1 ms | 37,8 ± 1,0 ms | 16 |
+| Tudo + PGO do GCC | 29,5 ± 0,8 ms | 36,7 ± 1,1 ms | 10 |
+
+- O PGO não passou da margem de erro e ficou de fora.
+- 960x540 não ajudou com o carro andando (33 a 40 ms): quem limita aí é a thread do jogo. Com o carro parado limita a GPU
+  (90% ou mais).
+- A thread do jogo executa ~0,35 instrução por ciclo: ~1/3 do tempo espera código e ~1/4 espera dados da memória.
+- Corrida de ~3 min na versão final: média de 31,8 FPS (25 a 39), nenhum estalo na gravação, sem erro no log.
+
+## 17. Nível 1 com reflexo, lataria estourada e fumaça (20/12/2026)
+
+- **Reflexo separado do nível** (`graphics_level.h`, `NFSMW_REFLECTION`, padrão 1). Na tabela do jogo os reflexos (carro e
+  asfalto molhado) só existem no nível 3; o nível 2 muda o cenário distante e, pelo código, o retrovisor. O padrão passou a
+  nível 1 com reflexo.
+- **Lataria branca** (`car_paint.h`). Os carros são desenhados com a versão ps_1_1 do IDI_CAR_FX, a única que não
+  multiplica o reflexo por 0,5. Com o reflexo ao vivo, pintura + reflexo passava de 1,0 e virava branco. Agora é metade em
+  todas as versões, e menos ainda onde a pintura já está clara. `NFSMW_CAR_SHINE=1` volta à conta do jogo. Conferido em
+  quadros vizinhos da mesma corrida, com a fórmula alternando.
+- **FPS.** Duas corridas caíram na mesma pista (entre parênteses, os desenhos por quadro):
+
+| Quadros | Nível 3 | Nível 1 com reflexo |
+|---|---|---|
+| 2281 a 2400 | 55,9 ms (1975) | 56,1 ms (1989) |
+| 2401 a 2520 | 47,7 ms (1404) | 44,7 ms (1419) |
+| 2521 a 2640 | 42,4 ms (1163) | 38,0 ms (1082) |
+
+- **Fumaça dos pneus** (relato do usuário, confirmado). Ligando e desligando as partículas a cada 20 quadros na mesma
+  corrida: 52 a 62 ms com fumaça e ~41 ms sem, quando ela cobre a tela. Fumaça leve ou distante: 1 a 5 ms. Trocar a
+  consulta de sombra por um valor fixo ou cortar metade das camadas não deu ganho claro com fumaça leve. Dissolver as
+  camadas perto da câmera foi testado, mas sem repetir a fumaça pesada: não provado, fora desta versão.
+- O clock da GPU variou entre 600 e 900 MHz nessas corridas, mesmo com o controle em `performance`: parte da variação
+  entre medições vem daí.
+
+## 18. Fumaça reduzida, menu de ajustes e contador de FPS (20/12/2026)
+
+- **Fumaça reduzida** (`particle_fade.h`, `NFSMW_SMOKE_LIGHT`, padrão 0). Todas as partículas do IDI_PARTICLES_FX somem a
+  menos de 3 m da câmera e voltam inteiras a partir de 6 m. O ganho com fumaça pesada ainda não foi medido (item 17).
+- **Menu** (`common/settings_menu.h`, Select + botão de cima). Contador de FPS e fumaça valem na hora; resolução, nível,
+  reflexo, brilho, núcleo de vídeo e som valem ao reabrir. Cada mudança troca só a linha do ajuste no `graficos.cfg` (ou
+  `nfsmw.cfg`), num arquivo novo que substitui o antigo. `NFSMW_SETTINGS_FILE` aponta outro arquivo (testes).
+- **Contador de FPS**: o mesmo do Select + R3, agora também no menu e gravado no arquivo.
+
+## 19. Saves, opções avançadas e o menu de vídeo do jogo (20/12/2026)
+
+- **Saves**: o perfil fica em `gamedata/Documents/NFS Most Wanted`. Perfil e `graficos.cfg` voltaram idênticos após
+  reiniciar o console. Todo arquivo aberto para escrita agora vai para o cartão ao ser fechado (`durable_file.h`, em outra
+  thread).
+- **Opções avançadas** (segunda página do menu, `kAdvancedOptions` em `graphics_level.h`): oito opções da tela avançada do
+  jogo, com as faixas lidas do próprio jogo. Vazio = o que o nível define. As mudanças feitas no menu do jogo continuam
+  valendo só até fechar.
+- **Fora do menu**: anti-aliasing e over-bright (o jogo desliga), vsync (sempre ligado) e sombras. Com g_ShadowDetail 1 ou 2
+  o jogo compara com uma textura de profundidade; o port cria texturas D24 como RGBA8, a leitura volta 0 e tudo fica na
+  sombra. Na mesma corrida, ~13 FPS com sombras e ~22 sem (trechos diferentes da pista).
+- **Travamento corrigido**: mudar "Resolution" no menu do jogo prendia o jogo num laço, porque nenhuma das seis resoluções
+  dele estava na lista do port. O modo 640x480 passou a ser listado.
+
+## 20. Queda no começo da carreira e vídeos lentos (20/12/2026)
+
+- **Queda** (`ICALL unresolved 7cd07b70`, sempre no mesmo ponto, com ou sem `NFSMW_SOUND_PARALLEL`): os bancos `.abk`
+  trazem código x86 próprio, executado por `dynamicThunk`. Ele lia o deslocamento de 8 bits de `mov [esi+d8],eax` e
+  `mov eax,[esi+d8]` sem sinal; `[esi-0x2c]` virava `[esi+0xd4]` e estragava o som vizinho. Só 78 bancos usam
+  deslocamento negativo (`CAR_TRANNY.abk`, `SWTN_*`). Os 386 programas dos bancos só usam instruções já tratadas. O
+  autoteste de partida cobre o caso.
+- **Vídeos** (VP6, 1024x512, 29,97 quadros/s, decodificados na thread de jogo): o tradutor fazia cada instrução MMX/SSE2
+  faixa por faixa. Agora usa NEON (`recomp_simd.h`, `patches/pcrecomp/0018`), e a conversão de cor de cada linha
+  (`sub_007F91BD`) é `movie_row.h`, com resultado idêntico. No vídeo de abertura da carreira, medido a cada 120 quadros:
+  15 a 38 FPS antes (com mínimo de 7 na tela), 29 a 37 depois, com um trecho em 20.
+- Teste: `tests/lift/check_simd_neon.sh` (arm64 no qemu) compara cada operação com a definição por faixa.
+- Para aplicar em `gen/` é preciso traduzir de novo (`lift/run_lift.sh`).

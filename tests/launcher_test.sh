@@ -1,0 +1,99 @@
+#!/bin/bash
+# Tests for package/NFSMW.sh using a stub binary (no game files, no real nfsmw.aarch64).
+#   1. Review Focus item 2: read-only game folder -> a warning line, not a failure.
+#   2. Writable folder -> launches with the 1280x720 render and the --cap30 default.
+#   3. Missing gamedata -> exit 1 with a message (Review Focus item 5).
+set -u
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d)"
+cleanup() { chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"; }
+trap cleanup EXIT
+
+fail=0
+pass() { echo "PASS: $1"; }
+failtest() { echo "FAIL: $1"; fail=1; }
+
+# make_port <dir>: a copy of package/ with a fake game folder and a stub binary
+make_port() {
+  local dir="$1"
+  mkdir -p "$dir"
+  cp "$ROOT"/package/* "$dir"/
+  mkdir -p "$dir/gamedata/GLOBAL" "$dir/gamedata/CARS" "$dir/gamedata/TRACKS" "$dir/gamedata/SOUND"
+  : > "$dir/gamedata/speed.exe"
+  cat > "$dir/nfsmw.aarch64" <<'EOF'
+#!/bin/bash
+# stub: records its arguments and the render setting, then exits 0
+{ echo "args=$*"; echo "render=${NFSMW_RENDER:-unset}"; echo "video=${SDL_VIDEODRIVER:-unset}"
+  echo "fps_counter=${NFSMW_SHOW_FPS:-unset} smoke=${NFSMW_SMOKE_LIGHT:-unset} gl=${NFSMW_GL_THREAD:-unset} world=${NFSMW_WORLD_DETAIL:-unset}"; } > "$NFSMW_STUB_OUT"
+exit 0
+EOF
+  chmod 755 "$dir/nfsmw.aarch64" "$dir/NFSMW.sh" "$dir/check_gamedata.sh" 2>/dev/null
+}
+
+if [ ! -f "$ROOT/package/NFSMW.sh" ]; then
+  failtest "package/NFSMW.sh does not exist"
+  echo "launcher_test: FAILED"
+  exit 1
+fi
+
+# 1. Read-only game folder: warning, but the game still starts (exit 0)
+RO="$TMP/ro/ports/nfsmw"
+make_port "$RO"
+chmod 555 "$RO"
+out=$(NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/ro.stub" bash "$RO/NFSMW.sh" 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q 'aviso'; then
+  pass "read-only folder: warning line and the game still starts"
+else
+  failtest "read-only folder: expected exit 0 and an 'aviso' line (rc=$rc): $out"
+fi
+if [ -f "$TMP/ro.stub" ]; then pass "read-only folder: stub binary was launched"; else failtest "read-only folder: stub binary was not launched"; fi
+chmod 755 "$RO"
+
+# 2. Writable folder: defaults reach the binary
+RW="$TMP/rw/ports/nfsmw"
+make_port "$RW"
+out=$(NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/rw.stub" bash "$RW/NFSMW.sh" 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ]; then pass "writable folder exits with the binary's status (0)"; else failtest "writable folder: rc=$rc: $out"; fi
+if grep -q -- '--cap30' "$TMP/rw.stub" 2>/dev/null; then pass "default frame cap is --cap30"; else failtest "default frame cap is not --cap30"; fi
+if grep -q 'render=1280x720' "$TMP/rw.stub" 2>/dev/null; then pass "default render is 1280x720"; else failtest "default render is not 1280x720"; fi
+if grep -q 'video=wayland' "$TMP/rw.stub" 2>/dev/null; then pass "default video driver is wayland"; else failtest "default video driver is not wayland"; fi
+
+# 3. Config overrides the video driver and frame cap
+printf 'NFSMW_VIDEODRIVER=kmsdrm\nNFSMW_FPS=60\n' > "$RW/nfsmw.cfg"
+NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/cfg.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1
+if grep -q 'video=kmsdrm' "$TMP/cfg.stub" 2>/dev/null && grep -q -- '--cap60' "$TMP/cfg.stub" 2>/dev/null; then
+  pass "nfsmw.cfg overrides video driver and frame cap"
+else
+  failtest "nfsmw.cfg overrides not applied: $(cat "$TMP/cfg.stub" 2>/dev/null)"
+fi
+
+# 3b. What the in-game menu writes reaches the binary, also settings the file did not have before
+printf 'NFSMW_SHOW_FPS=1\nNFSMW_SMOKE_LIGHT=1\nNFSMW_GL_THREAD=0\nNFSMW_WORLD_DETAIL=2\n' > "$RW/nfsmw.cfg"
+NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/menu.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1
+if grep -q 'fps_counter=1 smoke=1 gl=0 world=2' "$TMP/menu.stub" 2>/dev/null; then
+  pass "menu settings in nfsmw.cfg reach the binary"
+else
+  failtest "menu settings not passed on: $(cat "$TMP/menu.stub" 2>/dev/null)"
+fi
+
+# 4. Missing gamedata: exit 1 with a message
+MG="$TMP/mg/ports/nfsmw"
+make_port "$MG"
+rm -rf "$MG/gamedata"
+out=$(NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/mg.stub" bash "$MG/NFSMW.sh" 2>&1)
+rc=$?
+if [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'speed.exe' && [ ! -f "$TMP/mg.stub" ]; then
+  pass "missing gamedata: exit 1, names listed, game not started"
+else
+  failtest "missing gamedata: rc=$rc: $out"
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "launcher_test: FAILED"
+  exit 1
+fi
+echo "launcher_test: all passed"
+exit 0

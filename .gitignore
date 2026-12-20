@@ -1,0 +1,19 @@
+gen/
+build/
+logs/
+*.log
+__pycache__/
+/third_party/
+.pytest_cache/
+
+# Game files and anything made from them: never commit
+gamedata/
+*.exe
+*.dll
+*.aarch64
+*.abk
+*.gin
+*.vp6
+*.bun
+*.BUN
+Documents/

@@ -1,0 +1,176 @@
+From 7227e9d2e5e18be4819dd53908c43103bbbb781f Mon Sep 17 00:00:00 2001
+From: claudinho <claudinho@localhost>
+Date: Thu, 17 Dec 2026 22:26:55 -0300
+Subject: [PATCH] lift32: lock-prefixed xadd and cmpxchg lift to C
+
+lift32.py strips the lock prefix from the mnemonic before dispatch, and it
+had no xadd or cmpxchg case at all. Both fell through to RECOMP_UNIMPL. The
+first such site in speed.exe is 0x00834E2D (lock xadd dword ptr [ecx], eax).
+24 lock sites in speed.exe are these two forms.
+
+xadd and cmpxchg now lift at 8, 16 and 32 bits:
+- xadd: TEMP = DEST + SRC; SRC = DEST; DEST = TEMP. Flags are ADD(DEST, SRC).
+- cmpxchg: flags are CMP(ACC, DEST). Equal: DEST = SRC. Else: ACC = DEST.
+Operands are read into temps before any write, so xadd eax, eax is correct.
+
+Semantics: the lock is not modelled. The lifted code runs under one machine
+lock (native32, fair FIFO ticket lock), so a plain read-modify-write is
+atomic against every other guest thread. Other lock forms keep the existing
+prefix strip (add, inc, xchg, ...).
+
+tools/lift/test_lock32.py lifts the lock forms with lift32.Lifter and
+requires C with no RECOMP_UNIMPL and a store to the memory operand.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ tools/lift/lift32.py      | 44 +++++++++++++++++++++++
+ tools/lift/test_lock32.py | 75 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 119 insertions(+)
+ create mode 100644 tools/lift/test_lock32.py
+
+diff --git a/tools/lift/lift32.py b/tools/lift/lift32.py
+index 1cd9bf5..937c211 100644
+--- a/tools/lift/lift32.py
++++ b/tools/lift/lift32.py
+@@ -724,6 +724,40 @@ class Lifter:
+         else:
+             return f"/* flag from {setter} */ {cmp_macro}({ops})"
+ 
++    def _lift_xadd_cmpxchg(self, m, ops, comment) -> list:
++        """xadd r/m, r and cmpxchg r/m, r at any width.
++
++        xadd:    TEMP = DEST + SRC; SRC = DEST; DEST = TEMP.   Flags: ADD(DEST, SRC).
++        cmpxchg: flags = CMP(ACC, DEST).  If ACC == DEST: DEST = SRC, ZF=1.
++                 Else: ACC = DEST.                             ZF=0.
++
++        The operands are read into temps before anything is written, so
++        `xadd eax, eax` (the source is the destination) comes out as 2*EAX.
++        SRC is written before DEST for the same reason.
++        """
++        dst, src = ops[0], ops[1]
++        w = op_bits(dst)
++        d = self._fmt_read(dst)
++        s = self._fmt_read(src)
++        if m == 'xadd':
++            lines = [f"{{ uint32_t _xd = {d}; uint32_t _xs = {s}; {comment}"]
++            lines.append(self._flag_capture("_xd", "_xs", w))
++            lines.append("_cf = (uint32_t)((uint32_t)(_flag_a + _flag_b) < (uint32_t)_flag_a);")
++            lines.append(f"  {self._fmt_write(src, '_xd')};")
++            lines.append(f"  {self._fmt_write(dst, '_xd + _xs')}; }}")
++            self._flag_state = ('add', "_flag_a, _flag_b")
++            return lines
++        # cmpxchg: the accumulator is AL, AX or EAX, by operand width.
++        acc_read = {8: "LO8(eax)", 16: "LO16(eax)", 32: "eax"}[w]
++        acc_write = {8: "SET_LO8(eax, {})", 16: "SET_LO16(eax, {})", 32: "eax = {}"}[w]
++        lines = [f"{{ uint32_t _cd = {d}; uint32_t _cs = {s}; uint32_t _ca = {acc_read}; {comment}"]
++        lines.append(self._flag_capture("_ca", "_cd", w))
++        lines.append("_cf = (uint32_t)CMP_B(_flag_a, _flag_b);")
++        lines.append(f"  if (_ca == _cd) {{ {self._fmt_write(dst, '_cs')}; }}")
++        lines.append(f"  else {{ {acc_write.format('_cd')}; }} }}")
++        self._flag_state = ('sub', "_flag_a, _flag_b")
++        return lines
++
+     def lift_instruction(self, insn) -> list:
+         """Lift one instruction, recording the runtime flag kind if it wrote flags."""
+         seq0 = self._flag_seq
+@@ -809,6 +843,16 @@ class Lifter:
+                 lines.append(f"  {self._fmt_write(ops[0], b)};")
+                 lines.append(f"  {self._fmt_write(ops[1], '_tmp')}; }}")
+ 
++        elif m in ('xadd', 'cmpxchg'):
++            # `lock xadd` / `lock cmpxchg`: the Win32 interlocked pair. The
++            # prefix is stripped above and the lock is not modelled. The runtime
++            # runs lifted code under one machine lock (native32, patch 0008), so
++            # the plain read-modify-write is atomic against every other guest
++            # thread. Flags are exact: xadd sets them as ADD(dst, src), and
++            # cmpxchg as CMP(accumulator, dst).
++            if len(ops) == 2:
++                lines.extend(self._lift_xadd_cmpxchg(m, ops, comment))
++
+         elif m == 'bswap':
+             if len(ops) == 1:
+                 r = self._fmt_read(ops[0])
+diff --git a/tools/lift/test_lock32.py b/tools/lift/test_lock32.py
+new file mode 100644
+index 0000000..9c4cb11
+--- /dev/null
++++ b/tools/lift/test_lock32.py
+@@ -0,0 +1,75 @@
++"""lock-prefixed read-modify-write forms in lift32.py.
++
++capstone reports `lock xadd dword ptr [ecx], eax` with the prefix folded into
++the mnemonic. lift32.py strips the prefix before dispatch, and it had no xadd
++or cmpxchg case at all, so both fell through to RECOMP_UNIMPL. speed.exe has
++24 such sites (the first is 0x00834E2D), and every one of them stopped the
++guest before it reached its first frame.
++
++This test lifts each form with the real lift32.Lifter and requires C back:
++no RECOMP_UNIMPL, no RECOMP_TODO, and a store to the memory operand.
++
++Run: python3 tools/lift/test_lock32.py
++"""
++
++import os
++import sys
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++
++import capstone
++
++from lift32 import Lifter
++
++# (encoding, the disassembly capstone must give for it)
++FORMS = [
++    (b"\xf0\x0f\xc1\x01", "lock xadd dword ptr [ecx], eax"),     # 0x00834E2D
++    (b"\xf0\x0f\xc1\x3e", "lock xadd dword ptr [esi], edi"),     # 0x00834EE0
++    (b"\xf0\x0f\xc1\x1e", "lock xadd dword ptr [esi], ebx"),     # 0x00834EF9
++    (b"\xf0\x0f\xc1\x08", "lock xadd dword ptr [eax], ecx"),     # 0x00835014
++    (b"\xf0\x0f\xb1\x11", "lock cmpxchg dword ptr [ecx], edx"),  # 0x00835308
++    (b"\xf0\x0f\xb1\x39", "lock cmpxchg dword ptr [ecx], edi"),  # 0x008355BF
++    (b"\xf0\x0f\xc0\x01", "lock xadd byte ptr [ecx], al"),       # 8-bit form
++]
++
++# The prefix-folded forms that already lifted before this change. They must
++# keep lifting, or the fix has broken the add/inc path that the prefix strip
++# was written for.
++ALREADY_OK = [
++    (b"\xf0\x01\x01", "lock add dword ptr [ecx], eax"),
++    (b"\xf0\xff\x01", "lock inc dword ptr [ecx]"),
++    (b"\xf0\x87\x01", "lock xchg dword ptr [ecx], eax"),
++]
++
++
++def lift(encoding):
++    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
++    md.detail = True
++    insn = next(iter(md.disasm(encoding, 0x00834E2D)))
++    lifter = Lifter()
++    return insn, " ".join(lifter.lift_instruction(insn))
++
++
++def main():
++    failures = []
++    for enc, want in FORMS + ALREADY_OK:
++        insn, c = lift(enc)
++        got = f"{insn.mnemonic} {insn.op_str}"
++        if got != want:
++            failures.append(f"capstone spelled {enc.hex()} as {got!r}, not {want!r}")
++            continue
++        if "RECOMP_UNIMPL" in c or "RECOMP_TODO" in c:
++            failures.append(f"{want}: still unimplemented: {c}")
++            continue
++        if "MEM8(" not in c and "MEM32(" not in c:
++            failures.append(f"{want}: no store to the memory operand: {c}")
++
++    for line in failures:
++        print("FAIL", line)
++    if failures:
++        sys.exit(1)
++    print(f"lock forms: ok ({len(FORMS) + len(ALREADY_OK)} encodings)")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.34.1
+

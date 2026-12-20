@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "name": "nfsmw.zip",
+  "items": [
+    "NFSMW.sh",
+    "nfsmw/"
+  ],
+  "items_opt": null,
+  "attr": {
+    "title": "Need for Speed: Most Wanted",
+    "desc": "Native static binary recompilation of Need for Speed: Most Wanted (speed.exe, PC 2005) for the RK3562 handhelds (RG52 Mini) on ROCKNIX.",
+    "inst": "Copy your own PC Need for Speed Most Wanted game files into the ports/nfsmw/gamedata/ folder on your SD card. Required: speed.exe, GLOBAL, CARS, TRACKS, SOUND.",
+    "genres": [
+      "racing"
+    ],
+    "porter": [],
+    "image": {},
+    "rtr": false,
+    "runtime": null,
+    "reqs": [
+      "1280x720",
+      "2GB RAM"
+    ],
+    "arch": [
+      "aarch64"
+    ]
+  }
+}

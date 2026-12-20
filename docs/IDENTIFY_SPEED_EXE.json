@@ -1,0 +1,20 @@
+{
+  "sha1": "eb0a5d2c505ca0f18dee1c33988a1de413a0c824",
+  "size": 6029312,
+  "pe_timestamp": 1133399180,
+  "pe_timestamp_utc": "2005-12-01T01:06:20+00:00",
+  "machine": "0x14c",
+  "sections": [
+    ".text",
+    ".rdata",
+    ".data",
+    ".rsrc",
+    ""
+  ],
+  "build_string": "Oct 19 2005",
+  "build_string_candidates": [
+    "Nov 21 2005",
+    "Oct 19 2005"
+  ],
+  "supported": true
+}

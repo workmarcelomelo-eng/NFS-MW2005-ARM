@@ -1,0 +1,47 @@
+From 0c23a1f648dd83313f777254fe1e04e164c47bc0 Mon Sep 17 00:00:00 2001
+From: port-mw <port-mw@localhost>
+Date: Sun, 20 Dec 2026 12:01:58 -0300
+Subject: [PATCH] lift32: fist/fistp m16 store 0x8000 when the value does not
+ fit
+
+---
+ runtime/recomp32/recomp_types.h | 9 +++++++++
+ tools/lift/lift32.py            | 2 +-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/runtime/recomp32/recomp_types.h b/runtime/recomp32/recomp_types.h
+index 5286bd3..ba75283 100644
+--- a/runtime/recomp32/recomp_types.h
++++ b/runtime/recomp32/recomp_types.h
+@@ -943,6 +943,15 @@ static inline double fp_round_cw(double v, uint16_t cw) {
+ }
+ #define fp_to_int(v) fp_round_cw((v), _fpu_cw)
+ 
++/* fist/fistp m16: a value that does not fit stores the integer indefinite
++ * (0x8000), it does not wrap. NFS Most Wanted (0x4E179C) tests for exactly that
++ * to clamp loud engine samples; with a plain cast they became clicks. */
++static inline int16_t fp_round_to_i16(double v, uint16_t cw) {
++    double r = fp_round_cw(v, cw);
++    return (r >= -32768.0 && r <= 32767.0) ? (int16_t)r : (int16_t)-32768;
++}
++#define fp_to_int16(v) fp_round_to_i16((v), _fpu_cw)
++
+ /* fistp qword: the exact shadow while st0 is still the value fild loaded. */
+ static inline int64_t fp_st0_to_i64(double v0, int64_t shadow, uint16_t cw) {
+     return (v0 == (double)shadow) ? shadow : (int64_t)fp_round_cw(v0, cw);
+diff --git a/tools/lift/lift32.py b/tools/lift/lift32.py
+index a320c1c..e976f46 100644
+--- a/tools/lift/lift32.py
++++ b/tools/lift/lift32.py
+@@ -1619,7 +1619,7 @@ class Lifter:
+                 addr = self._fmt_mem_addr(ops[0].mem)
+                 src = 'fp_pop()' if m == 'fistp' else '_st[0]'
+                 if ops[0].size == 2:
+-                    lines.append(f"MEM16({addr}) = (int16_t)fp_to_int({src}); {comment}")
++                    lines.append(f"MEM16({addr}) = (uint16_t)fp_to_int16({src}); {comment}")
+                 elif ops[0].size == 4:
+                     lines.append(f"MEM32({addr}) = (uint32_t)(int32_t)fp_to_int({src}); {comment}")
+                 else:
+-- 
+2.34.1
+
