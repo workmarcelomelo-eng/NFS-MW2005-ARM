@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests for package/NFSMW.sh using a stub binary (no game files, no real nfsmw.aarch64).
 #   1. Review Focus item 2: read-only game folder -> a warning line, not a failure.
-#   2. Writable folder -> launches with the 1280x720 render and the --cap30 default.
+#   2. Writable folder -> launches with the 1280x720 render, no frame cap, and the console menu stopped and started again.
 #   3. Missing gamedata -> exit 1 with a message (Review Focus item 5).
 set -u
 
@@ -11,6 +11,17 @@ cleanup() { chmod -R u+w "$TMP" 2>/dev/null; rm -rf "$TMP"; }
 trap cleanup EXIT
 
 fail=0
+# Stub systemctl: the console menu (essway over sway) is running; every stop and start is recorded.
+mkdir -p "$TMP/bin"
+cat > "$TMP/bin/systemctl" <<'EOF'
+#!/bin/bash
+case "$1" in is-active) exit 0 ;; stop|start) echo "$1 $2" >> "$NFSMW_STUB_OUT.sys" ;; esac
+exit 0
+EOF
+# Stub sudo: "sudo -n cmd" runs cmd as it is, so a test run never changes the machine it runs on.
+printf '#!/bin/bash\n[ "$1" = -n ] && shift\nexec "$@"\n' > "$TMP/bin/sudo"
+chmod 755 "$TMP/bin/systemctl" "$TMP/bin/sudo"
+export PATH="$TMP/bin:$PATH" NFSMW_NO_TTY=1
 pass() { echo "PASS: $1"; }
 failtest() { echo "FAIL: $1"; fail=1; }
 
@@ -24,8 +35,9 @@ make_port() {
   cat > "$dir/nfsmw.aarch64" <<'EOF'
 #!/bin/bash
 # stub: records its arguments and the render setting, then exits 0
+echo "game" >> "$NFSMW_STUB_OUT.sys"
 { echo "args=$*"; echo "render=${NFSMW_RENDER:-unset}"; echo "video=${SDL_VIDEODRIVER:-unset}"
-  echo "fps_counter=${NFSMW_SHOW_FPS:-unset} smoke=${NFSMW_SMOKE_LIGHT:-unset} gl=${NFSMW_GL_THREAD:-unset} world=${NFSMW_WORLD_DETAIL:-unset}"; } > "$NFSMW_STUB_OUT"
+  echo "settings=${NFSMW_SETTINGS_FILE:-unset}"; echo "fps_counter=${NFSMW_SHOW_FPS:-unset} smoke=${NFSMW_SMOKE_LIGHT:-unset} gl=${NFSMW_GL_THREAD:-unset} world=${NFSMW_WORLD_DETAIL:-unset}"; } > "$NFSMW_STUB_OUT"
 exit 0
 EOF
   chmod 755 "$dir/nfsmw.aarch64" "$dir/NFSMW.sh" "$dir/check_gamedata.sh" 2>/dev/null
@@ -57,14 +69,18 @@ make_port "$RW"
 out=$(NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/rw.stub" bash "$RW/NFSMW.sh" 2>&1)
 rc=$?
 if [ "$rc" -eq 0 ]; then pass "writable folder exits with the binary's status (0)"; else failtest "writable folder: rc=$rc: $out"; fi
-if grep -q -- '--cap30' "$TMP/rw.stub" 2>/dev/null; then pass "default frame cap is --cap30"; else failtest "default frame cap is not --cap30"; fi
+if ! grep -q -- '--cap' "$TMP/rw.stub" 2>/dev/null; then pass "no frame cap by default"; else failtest "a frame cap is on by default"; fi
+if [ "$(tr '\n' ',' < "$TMP/rw.stub.sys")" = "stop sway.service,game,start essway.service," ]; then pass "console menu stopped before the game and started after it"; else failtest "menu order: $(cat "$TMP/rw.stub.sys")"; fi
+if grep -q "settings=$RW/nfsmw.cfg" "$TMP/rw.stub" 2>/dev/null; then pass "the in-game menu writes the file the launcher reads"; else failtest "settings file not passed: $(cat "$TMP/rw.stub")"; fi
+echo "first run" > "$RW/log.txt"; NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/log.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1
+if grep -q 'first run' "$RW/log.prev.txt" 2>/dev/null; then pass "the previous log is kept"; else failtest "the previous log was lost"; fi
 if grep -q 'render=1280x720' "$TMP/rw.stub" 2>/dev/null; then pass "default render is 1280x720"; else failtest "default render is not 1280x720"; fi
-if grep -q 'video=wayland' "$TMP/rw.stub" 2>/dev/null; then pass "default video driver is wayland"; else failtest "default video driver is not wayland"; fi
+if grep -q 'video=kmsdrm' "$TMP/rw.stub" 2>/dev/null; then pass "default video driver is kmsdrm"; else failtest "default video driver is not kmsdrm"; fi
 
 # 3. Config overrides the video driver and frame cap
-printf 'NFSMW_VIDEODRIVER=kmsdrm\nNFSMW_FPS=60\n' > "$RW/nfsmw.cfg"
+printf 'NFSMW_VIDEODRIVER=wayland\nNFSMW_FPS=60\n' > "$RW/nfsmw.cfg"
 NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/cfg.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1
-if grep -q 'video=kmsdrm' "$TMP/cfg.stub" 2>/dev/null && grep -q -- '--cap60' "$TMP/cfg.stub" 2>/dev/null; then
+if grep -q 'video=wayland' "$TMP/cfg.stub" 2>/dev/null && grep -q -- '--cap60' "$TMP/cfg.stub" 2>/dev/null && ! grep -q 'stop' "$TMP/cfg.stub.sys"; then
   pass "nfsmw.cfg overrides video driver and frame cap"
 else
   failtest "nfsmw.cfg overrides not applied: $(cat "$TMP/cfg.stub" 2>/dev/null)"

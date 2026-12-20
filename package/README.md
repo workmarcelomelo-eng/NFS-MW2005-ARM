@@ -47,8 +47,8 @@ Saída com exit 0 significa que está tudo presente.
 
 Edite `nfsmw.cfg` na pasta do jogo:
 
-- `NFSMW_VIDEODRIVER`: `wayland` (padrão) ou `kmsdrm`. Use `kmsdrm` se a tela não abrir com o compositor.
-- `NFSMW_FPS`: `30` (padrão), `60`, ou `0` para sem limite.
+- `NFSMW_VIDEODRIVER`: `kmsdrm` (padrão, a tela fica só para o jogo) ou `wayland` (não testado).
+- `NFSMW_FPS`: `0` (padrão, sem limite), `30` ou `60`.
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.
@@ -65,7 +65,7 @@ arquivo. Na corrida, o jogo é pausado antes. **Select + R3** liga e desliga só
 
 ## Log e problemas comuns
 
-- `log.txt` na pasta do jogo guarda a saída da última execução. Se o cartão estiver cheio ou somente leitura, o launcher avisa com a linha `aviso:` e grava o log em `/tmp/nfsmw-log.txt`. O jogo continua rodando com os padrões.
+- `log.txt` na pasta do jogo guarda a saída da última execução e `log.prev.txt` a da anterior. Se o cartão estiver cheio ou somente leitura, o launcher avisa com a linha `aviso:` e grava o log em `/tmp/nfsmw-log.txt`. O jogo continua rodando com os padrões.
 - Faltam arquivos do jogo: o launcher lista os nomes que faltam e não abre o jogo.
 - Sem controle: use o teclado (ou o atalho do PortMaster) para os menus. Um controle conectado depois também deve funcionar sem reiniciar.
 - Sem som: o áudio usa ALSA. Se o dispositivo não existir, o jogo segue sem som.

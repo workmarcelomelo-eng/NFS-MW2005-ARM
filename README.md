@@ -26,8 +26,7 @@ Imagens capturadas durante os testes.
 
 Funciona: menus, vídeos, corrida rápida, começo do modo carreira, som, controle e perfil salvo no cartão.
 
-Medido no RG52 Mini, em 1280x720, nível gráfico 1 com reflexos e sem limite de quadros (valores medianos). O pacote vem com
-limite de 30 FPS; para tirar, use `NFSMW_FPS=0` em `nfsmw.cfg`.
+Medido no RG52 Mini, em 1280x720, nível gráfico 1 com reflexos e sem limite de quadros (valores medianos).
 
 | Cena | FPS |
 |---|---|
