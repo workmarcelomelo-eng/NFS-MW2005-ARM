@@ -48,7 +48,8 @@ Saída com exit 0 significa que está tudo presente.
 Edite `nfsmw.cfg` na pasta do jogo:
 
 - `NFSMW_VIDEODRIVER`: `kmsdrm` (padrão, a tela fica só para o jogo) ou `wayland` (não testado).
-- `NFSMW_FPS`: `0` (padrão, sem limite), `30` ou `60`.
+- `NFSMW_FPS`: `0` (padrão, sem limite), `30` ou `60`. O menu do port troca entre sem limite e 30 na hora.
+- `NFSMW_CORES`: núcleos usados, `15` (padrão, os quatro) ou `14` (deixa o núcleo 0 livre).
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.

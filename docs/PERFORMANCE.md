@@ -371,3 +371,31 @@ Corridas automáticas, carro andando, 1280x720, nível 3. As pistas mudam: valor
   15 a 38 FPS antes (com mínimo de 7 na tela), 29 a 37 depois, com um trecho em 20.
 - Teste: `tests/lift/check_simd_neon.sh` (arm64 no qemu) compara cada operação com a definição por faixa.
 - Para aplicar em `gen/` é preciso traduzir de novo (`lift/run_lift.sh`).
+
+## 21. Limite de 30 FPS, quatro núcleos e o custo do reflexo (21/12/2026)
+
+Meta: 60 FPS em corrida não é alcançável (a GPU já passa de 85% nas cenas leves a ~55 FPS). 30 FPS travados quase.
+
+- **Limite de FPS no menu do port** (`NFSMW_FPS`, sem limite ou 30), aplicado na hora (`setGuestFrameLimit`) e gravado
+  em `nfsmw.cfg`.
+- **Quatro núcleos por padrão** (`NFSMW_CORES`, antes 14 = núcleos 1 a 3, herdado de um aparelho RK3326). Em
+  corridas do jogador com limite de 30, na mesma pista: espera por núcleo livre nas cenas de 1.200+ objetos 3,3 para
+  1,6 ms por quadro.
+- **Onde a thread do jogo gasta** (perf, corrida): 75% código do jogo traduzido, 19% camada D3D9 do port, 5% kernel.
+  0,33 instrução por ciclo; 36% dos ciclos esperando instrução, 25% esperando dado. `-Os` não ajudou (mais faltas no
+  cache de instruções); PGO já tinha ficado na margem de erro (seção 16).
+- **O tempo da thread do jogo cresce com os objetos desenhados** (~20 µs cada): 10 ms com 500, 24 ms com 1.000,
+  28 ms com 1.300.
+- **Reflexo no carro** (`NFSMW_DRAW_COUNTS=1`, objetos desenhados fora da tela por quadro, corrida automática):
+
+| Ajuste | Fora da tela |
+|---|---|
+| Reflexo desligado | 26 |
+| Reflexo ligado, detalhe do reflexo no carro Baixo (padrão do nível) | 65 |
+| Reflexo ligado, detalhe Alto | 200 |
+
+- **Tela direta (kmsdrm) contra janela do sway (wayland)**, duas corridas automáticas de cada: cenas de 1.200+ objetos
+  33 a 34 FPS contra 26 a 27. A janela dá a volta mais rápida ao menu do console, mas custa ~20%; o padrão continua kmsdrm.
+- Corridas do jogador com limite de 30, quatro núcleos, mesma pista: trechos de 2 s em 30 FPS, 27% com o detalhe do
+  reflexo no carro em Alto e 66% em Baixo.
+  Sobram quedas para 28 a 29 nas cenas mais cheias.

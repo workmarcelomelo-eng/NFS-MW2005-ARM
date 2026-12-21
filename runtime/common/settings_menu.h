@@ -28,6 +28,7 @@ inline const std::vector<Setting>& settings() {
     static const std::vector<Setting> all = {
         {"NFSMW_SHOW_FPS", "Contador de FPS", true, 0, {{"0", "Desligado"}, {"1", "Ligado"}}},
         {"NFSMW_SMOKE_LIGHT", "Fumaça dos pneus", true, 0, {{"0", "Normal"}, {"1", "Reduzida"}}},
+        {"NFSMW_FPS", "Limite de FPS", true, 0, {{"0", "Sem limite"}, {"30", "30 FPS"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
         {"NFSMW_REFLECTION", "Reflexo no carro e no chão", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},
@@ -47,7 +48,7 @@ inline const std::vector<Setting>& settings() {
     return all;
 }
 constexpr int kMaxSettings = 24;
-enum Row : int { kFpsCounter = 0, kLightSmoke = 1 };   // the live ones, read while drawing
+enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2 };   // the live ones (main.cpp applies the cap)
 
 // What a page lists: indices of settings(), and last the way to the other page.
 constexpr int kOtherPage = -1;
@@ -59,6 +60,11 @@ inline const std::vector<int>& pageRows(int page) {
         return p;
     }();
     return pages[page];
+}
+
+// Frames per second of a choice of the frame cap (0 = no cap).
+inline unsigned framesPerSecond(const Setting& s, int index) {
+    return index < 0 ? 0u : static_cast<unsigned>(std::atoi(s.choices[index].value));
 }
 
 // The choice a value stands for; -1 when the menu does not offer it (set by hand in the file).

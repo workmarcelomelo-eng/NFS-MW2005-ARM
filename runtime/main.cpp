@@ -164,7 +164,11 @@ static void settingsMenuStep(int dx, int dy) {
     if (dy) settings_menu::moveRow(dy);
     if (!dx) return;
     const int setting = settings_menu::currentSetting();
-    if (setting != settings_menu::kOtherPage) settings_menu::change(setting, dx, g_settingsFile);
+    if (setting != settings_menu::kOtherPage) {
+        settings_menu::change(setting, dx, g_settingsFile);
+        if (setting == settings_menu::kFrameCap)
+            setGuestFrameLimit(settings_menu::framesPerSecond(settings_menu::settings()[setting], settings_menu::state().value[setting]));
+    }
     else settings_menu::openPage(settings_menu::state().page == settings_menu::kMainPage ? settings_menu::kAdvancedPage : settings_menu::kMainPage);
 }
 // The game gets no button or stick while the menu is open.
@@ -567,13 +571,13 @@ int main(int argc, char** argv) {
     setD3D9Compatibility(true, 2);
 
 #if defined(__linux__)
-    // Rockchip RK3326 4x Cortex-A35 optimization:
-    // Pin worker threads to Cores 1..3, keeping Core 0 free for OS interrupts and audio daemon
+    // All four cores by default: measured on the RK3562 (doc/PERFORMANCE.md), keeping core 0 free left the
+    // game, render and GL threads waiting ~3 ms/frame for a core in a race; with four, ~1.5 ms.
     cpu_set_t cpuset;
     CPU_ZERO(&cpuset);
-    // NFSMW_CORES: mask of the cores to use instead (15 = all four).
+    // NFSMW_CORES: mask of the cores to use instead (14 = cores 1-3).
     const int cores = std::getenv("NFSMW_CORES") ? std::atoi(std::getenv("NFSMW_CORES")) : 0;
-    for (int c = 0; c < 8; ++c) if ((cores ? cores : 14) >> c & 1) CPU_SET(c, &cpuset);
+    for (int c = 0; c < 8; ++c) if ((cores ? cores : 15) >> c & 1) CPU_SET(c, &cpuset);
     sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
 #endif
 

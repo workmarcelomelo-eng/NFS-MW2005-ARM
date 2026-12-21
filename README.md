@@ -37,6 +37,8 @@ Medido no RG52 Mini, em 1280x720, nível gráfico 1 com reflexos e sem limite de
 Limitações conhecidas:
 
 - Não mantém 60 FPS em corrida. Nas cenas pesadas o limite é o processador.
+- Com o limite de 30 FPS (menu do port), a corrida fica em 30 a maior parte do tempo, com quedas para 28 a 29 nas
+  cenas mais cheias.
 - As sombras do nível gráfico alto deixam a cena escura e por isso não aparecem no menu.
 - O modo carreira não foi jogado até o fim.
 - O jogo usa perto de 800 MB de memória. Aparelhos com 1 GB, como o R36S, não foram testados.
@@ -101,6 +103,8 @@ Detalhes, ajustes e problemas comuns: [package/README.md](package/README.md).
 |---|---|
 | Select + X (botão de cima) | Abre o menu de ajustes do port |
 | Select + R3 | Liga ou desliga o contador de FPS |
+
+No menu do port, **Limite de FPS** troca entre sem limite e 30 FPS na hora, sem reabrir o jogo.
 | Select + Start | Sai do jogo |
 
 ## Correção em destaque
