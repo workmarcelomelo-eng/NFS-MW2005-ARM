@@ -97,6 +97,10 @@ MINI_TEST(GamepadMap, PauseMenuFollowsGame) {
     pad.button(SDL_CONTROLLER_BUTTON_B, false, true, keys);
     EXPECT_TRUE(pad.paused());
     EXPECT_FALSE(pad.setGamePaused(true, keys));                  // no change, nothing to publish
+    // Start resumes from the pause menu: Escape, not the menus' Start.
+    pad.button(SDL_CONTROLLER_BUTTON_START, true, true, keys);
+    EXPECT_TRUE(only(keys, 0x01));
+    pad.button(SDL_CONTROLLER_BUTTON_START, false, true, keys);
     // Leaving the race clears the pause state.
     pad.refresh(false, keys);
     EXPECT_FALSE(pad.paused());
@@ -111,7 +115,7 @@ MINI_TEST(GamepadMap, QuitCombo) {
 MINI_TEST(GamepadMap, MenuButtons) {
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_A, false), 0x1c));      // accept: Enter
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_B, false), 0x01));      // cancel: Escape
-    EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_START, false), 0x1c));  // start: Enter
+    EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_START, false), 0x05));  // start ("View Cart"): 4
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_DPAD_UP, false), 0xc8));
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_DPAD_DOWN, false), 0xd0));
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_DPAD_LEFT, false), 0xcb));
@@ -119,7 +123,7 @@ MINI_TEST(GamepadMap, MenuButtons) {
     EXPECT_TRUE(only(tilt(SDL_CONTROLLER_AXIS_LEFTX, 32767, false), 0xcd));
     EXPECT_TRUE(only(tilt(SDL_CONTROLLER_AXIS_LEFTY, -32768, false), 0xc8));
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, false), 0x04));  // button 0: 3
-    EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_LEFTSHOULDER, false), 0x06));   // button 1: 5
+    EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_LEFTSHOULDER, false), 0x32));   // button 1: M
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_X, false), 0x03));              // button 4: 2
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_Y, false), 0x02));              // button 5: 1
 }

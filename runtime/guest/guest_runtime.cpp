@@ -1392,6 +1392,7 @@ void setGuestPadConnected(bool connected){
     if(connected!=inputPadConnected)NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","Gamepad %s",connected?"connected":"disconnected");
     inputPadConnected=connected;if(!connected)inputPad=InputPad{};
 }
+bool guestPadConnected(){std::lock_guard<std::mutex> lock(inputMutex);return inputPadConnected;}
 bool guestGamepadInUse(){return inputPadAcquired.load()>0;}
 void setGuestDisplaySize(unsigned width,unsigned height){displayWidth=width;displayHeight=height;}
 void setGuestResolution(unsigned width,unsigned height){

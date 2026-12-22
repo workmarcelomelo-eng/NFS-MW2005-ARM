@@ -30,6 +30,7 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_SMOKE_LIGHT", "Fumaça dos pneus", true, 0, {{"0", "Normal"}, {"1", "Reduzida"}}},
         {"NFSMW_FPS", "Limite de FPS", true, 0, {{"0", "Sem limite"}, {"30", "30 FPS"}}},
         {"NFSMW_DISTANT", "Objetos distantes", true, 0, {{"0", "Original"}, {"1", "Menos"}, {"2", "Mínimo"}}},
+        {"NFSMW_BUTTON_ICONS", "Ícones dos botões", true, 0, {{"0", "Console"}, {"1", "Xbox"}, {"2", "PlayStation"}, {"3", "Teclado (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
         {"NFSMW_REFLECTION", "Reflexo no carro e no chão", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},
@@ -49,7 +50,7 @@ inline const std::vector<Setting>& settings() {
     return all;
 }
 constexpr int kMaxSettings = 24;
-enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3 };   // the live ones (main.cpp applies the last two)
+enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4 };   // the live ones (main.cpp applies the cap and the distant objects)
 
 // What a page lists: indices of settings(), and last the way to the other page.
 constexpr int kOtherPage = -1;

@@ -14,8 +14,8 @@
 //   RS click (next song) has no PC key and stays on the virtual keyboard toggle (main.cpp).
 // Pause menu: the race keeps the racing game flow while paused. Start (Escape) opens it; while the game
 //   reports it open (setGamePaused) the menu layout applies: Start or B (Escape) closes it, A is Enter.
-// Menus: d-pad / left stick move, A accept, B cancel, Start accept; X/Y/RB/LB/LT/RT the front-end
-//   buttons 4/5/0/1 and triggers, right stick the front-end right-stick directions, L3 button 2.
+// Menus: d-pad / left stick move, A accept, B cancel, Start the front-end Start (key 4); X/Y/RB/LB/LT/RT the
+//   front-end buttons 4/5/0/1 and triggers, right stick the front-end right-stick directions, L3 button 2.
 #include <SDL.h>
 #include <array>
 #include <cmath>
@@ -157,12 +157,16 @@ private:
         } else {
             want[0xcb] = buttons_[Left] || past(-stickX_, 0xcb); want[0xcd] = buttons_[Right] || past(stickX_, 0xcd);
             want[0xc8] = buttons_[Up] || past(-stickY_, 0xc8); want[0xd0] = buttons_[Down] || past(stickY_, 0xd0);
-            // In the pause menu Start resumes (Escape) instead of accepting.
-            want[0x1c] = buttons_[A] || (buttons_[Start] && !driving);
+            // Start is a button of its own in the menus: "View Cart" in every shop screen, and the title screen. Its
+            // key is the 4 the game draws (tried on the title screen: Space, the FE_ACTION_START of the key table in
+            // speed.exe, does nothing). In the pause menu Start resumes (Escape).
+            want[0x1c] = buttons_[A];
+            want[0x05] = buttons_[Start] && !driving;
             want[0x01] = buttons_[B] || (buttons_[Start] && driving);
-            // Front-end buttons ([EventsKB]): RB 3, LB 5, L3 T, X 2, Y 1, LT 9, RT 0, right stick W/S/A/D.
+            // Front-end buttons (the game's key table, speed.exe 0x8F6E84): RB 3, LB M, L3 T, X 2, Y 1, LT 9, RT 0,
+            // right stick W/S/A/D.
             want[0x04] = buttons_[R1];
-            want[0x06] = buttons_[L1];
+            want[0x32] = buttons_[L1];
             want[0x14] = buttons_[ThumbL];
             want[0x03] = buttons_[X];
             want[0x02] = buttons_[Y];

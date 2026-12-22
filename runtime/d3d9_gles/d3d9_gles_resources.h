@@ -3,6 +3,7 @@
 #include "d3d9_gles.h"
 
 #include <algorithm>
+#include <atomic>
 #include <iterator>
 #include <vector>
 
@@ -118,6 +119,7 @@ struct GLTextureObject {
     SamplerParamCache cache;
     // Storage format. Textures the bridge decoded from DXT (A8B8G8R8) whose first upload is fully opaque are
     // re-specified as RGB565: DXT colours are 565 already, and it halves their memory on the R36S.
+    std::atomic<int> buttonIcon{0};   // button_icons::Key of the keyboard key the image shows, 0 = any other image
     UINT width = 0, height = 0;
     bool rgb565 = false, formatDecided = false;
     int64_t* glBytes = nullptr;

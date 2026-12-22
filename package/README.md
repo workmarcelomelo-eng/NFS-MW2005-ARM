@@ -57,6 +57,8 @@ Edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_SMOKE_LIGHT`: `1` dissolve a fumaça perto da câmera (mais leve), `0` normal (padrão).
 - `NFSMW_DISTANT`: objetos distantes, `0` original (padrão), `1` menos ou `2` mínimo. Tira do cenário o que aparece pequeno
   na tela: alivia o processador, mas alguns objetos surgem mais de perto.
+- `NFSMW_BUTTON_ICONS`: ícones dos botões nos menus do jogo, `0` letras do console (padrão), `1` Xbox, `2` PlayStation ou
+  `3` teclas do teclado, como no original.
 - `NFSMW_SHOW_FPS`: contador de FPS na tela, `1` ligado ou `0` desligado (padrão).
 - `NFSMW_TEXTURE_FILTER`, `NFSMW_WORLD_DETAIL` e as demais opções avançadas de vídeo do jogo: faixas em `nfsmw.cfg`; vazio
   usa o que o nível gráfico define.
@@ -65,6 +67,25 @@ Edite `nfsmw.cfg` na pasta do jogo:
 
 Dentro do jogo, **Select + o botão de cima** (X no RG52 Mini) abre um menu com esses ajustes e grava as mudanças neste
 arquivo. Na corrida, o jogo é pausado antes. **Select + R3** liga e desliga só o contador de FPS.
+
+## Botões nos menus do jogo
+
+O jogo pede teclas de teclado; o port mostra e usa o botão do console no lugar. A mesma função pode ter outro texto
+em cada tela.
+
+| Botão | Tecla do jogo | O que faz |
+|---|---|---|
+| B (baixo) | Enter | Aceitar, continuar, adicionar ao carrinho |
+| A (direita) | Esc | Voltar, cancelar |
+| X (cima) | 1 | Estatísticas, padrão, vender ou apagar, limpar carrinho |
+| Y (esquerda) | 2 | Tutorial, desafiar rival, marcar item do carrinho |
+| R1 | 3 | Mostrar o carro (Showcase) |
+| START | 4 | Ver carrinho, nas telas de peças e pintura; na pausa, volta à corrida |
+| L2 e R2 | 9 e 0 | Zoom no Showcase |
+| L1 e L3 | M e T | Funções extras de algumas telas |
+| Direcional | Setas | Escolher; girar o carro no Showcase |
+
+Na corrida, "Enter" é o direcional para cima e "Esc" é o START, e os ícones acompanham.
 
 ## Log e problemas comuns
 

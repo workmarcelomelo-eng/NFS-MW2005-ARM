@@ -279,6 +279,7 @@ void exec(const Cmd& c){
             auto& t=*static_cast<CompressedTexture*>(c.obj2);auto& raw=t.bytes(0,level);
             std::memcpy(raw.data(),c.p0,std::min<size_t>(raw.size(),c.a[1]));
             const uint32_t w=t.mipWidth(level),h=t.mipHeight(level);
+            if(level==0&&t.mode()==3)glesSetButtonIcon(tex,button_icons::identify(w,h,raw.data(),raw.size()));
             std::vector<uint8_t> pixels;
             if(c.p1){  // decoded by a worker: uploaded as it is, or through LockRect/UnlockRect when the texture needs that
                 std::unique_ptr<DecodeJob> job(static_cast<DecodeJob*>(const_cast<void*>(c.p1)));decodePool.finish(job.get());

@@ -46,6 +46,11 @@ if(NOT CMAKE_CROSSCOMPILING)
     target_include_directories(test_gamepad_map PRIVATE "${PORT_ROOT}/tests/runtime" "${CMAKE_CURRENT_SOURCE_DIR}" "${SDK_DIR}/SDL2")
     add_test(NAME test_gamepad_map COMMAND test_gamepad_map)
 
+    # The icon shown for each keyboard key of the game against the key its button sends.
+    add_executable(test_button_icons "${PORT_ROOT}/tests/runtime/test_button_icons.cpp")
+    target_include_directories(test_button_icons PRIVATE "${PORT_ROOT}/tests/runtime" "${COMMON_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}" "${SDK_DIR}/SDL2")
+    add_test(NAME test_button_icons COMMAND test_button_icons)
+
     # How far the game's sound writes stay ahead of playback (runtime/guest/audio_mixer.h).
     add_executable(test_audio_lead "${PORT_ROOT}/tests/runtime/test_audio_lead.cpp")
     target_include_directories(test_audio_lead PRIVATE "${PORT_ROOT}/tests/runtime" "${CMAKE_CURRENT_SOURCE_DIR}/guest")

@@ -7,12 +7,15 @@
 #include "d3d9_gles_device.h"
 #include "vkbd.h"
 #include "settings_menu.h"
+#include "button_icons.h"
 #include "vkbd_font.h"
 #include "guest_resolution.h"
 #include "render_size.h"
 #include "stretch_rect.h"
 
 bool guestDrivingControls();  // guest_runtime.cpp: the game is reading driving controls
+bool guestPauseOpen();
+bool guestPadConnected();
 extern "C" void __gcov_dump(void) __attribute__((weak));  // libgcov, only in -fprofile-generate builds
 extern "C" bool nfsParallelGuest();  // guest_runtime.cpp: guest threads run in parallel
 
@@ -1799,6 +1802,36 @@ void submitOverlay(const std::vector<OverlayVertex>& verts, int fbW, int fbH, GL
     for (GLuint i = 0; i < 3; ++i) glDisableVertexAttribArray(i);
 }
 
+button_icons::Style iconStyle() {
+    const int v = settings_menu::state().value[settings_menu::kButtonIcons].load(std::memory_order_relaxed);
+    return v < 0 ? button_icons::kConsole : static_cast<button_icons::Style>(v);
+}
+
+// Our picture for the keyboard key a texture shows, made on first use; 0 = draw the game's image.
+GLuint buttonIconTexture(int key) {
+    using namespace button_icons;
+    const Style style = iconStyle();
+    if (style == kKeyboard || !guestPadConnected()) return 0;
+    const bool driving = guestDrivingControls(), paused = guestPauseOpen();
+    const int layout = driving ? (paused ? 2 : 1) : 0;
+    static GLuint made[kKeyCount][3][3];
+    static bool tried[kKeyCount][3][3];
+    GLuint& tex = made[key][style][layout];
+    if (tried[key][style][layout]) return tex;
+    tried[key][style][layout] = true;
+    const std::vector<uint8_t> px = compose(static_cast<Key>(key), style, driving, paused);
+    if (px.empty()) return 0;
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, iconWidth(static_cast<Key>(key)), kIconH, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    std::printf("[NFSMW] Button icon: key %d, set %d, layout %d\n", key, style, layout);
+    return tex;
+}
+
 void drawVirtualKeyboard(int fbW, int fbH, GLuint fbo) {
     // Geometry in 640x480 virtual units, scaled to the framebuffer.
     std::vector<OverlayVertex> verts;
@@ -1806,7 +1839,11 @@ void drawVirtualKeyboard(int fbW, int fbH, GLuint fbo) {
     const float unit = 58.0f, keyH = 34.0f, gap = 4.0f, left = 30.0f, top = 268.0f;
     overlayQuad(verts, 20, 236, 620, 470, 0x101820E0u);
     overlayQuad(verts, 20, 236, 620, 238, 0x9FE04FFFu);
-    overlayText(verts, 30, 242, "B:type  Y:delete  X:shift  START:enter  A/L3/R3:close", 0xD8E8D0FFu, 0.9f);
+    using namespace button_icons;
+    const Style style = iconStyle();
+    char hint[96];
+    std::snprintf(hint, sizeof hint, "%s:type  %s:delete  %s:shift  START:enter  %s/L3/R3:close", name(kBottom, style), name(kLeft, style), name(kTop, style), name(kRight, style));
+    overlayText(verts, 30, 242, hint, 0xD8E8D0FFu, style == kPlayStation ? 0.8f : 0.9f);
     const auto& rows = vkbd::layout();
     const vkbd::State& st = vkbd::state();
     const bool upper = st.shift.load();
@@ -1870,7 +1907,8 @@ void drawSettingsMenu(int fbW, int fbH, GLuint fbo) {
     const char* note = st.saveFailed.load() ? "Não foi possível gravar o arquivo de ajustes"
                        : st.needsReopening() ? "* vale quando o jogo for aberto de novo" : "";
     overlayText(verts, left + 18, rowsEnd + 8, note, 0xF0C060FFu, 0.9f);
-    overlayText(verts, left + 18, rowsEnd + 32, advanced ? "Direcional: escolher e mudar    A: voltar" : "Direcional: escolher e mudar    A: fechar", 0xB0B8C0FFu, 0.9f);
+    const std::string hint = std::string("Direcional: escolher e mudar    ") + button_icons::name(button_icons::kRight, iconStyle()) + (advanced ? ": voltar" : ": fechar");
+    overlayText(verts, left + 18, rowsEnd + 32, hint.c_str(), 0xB0B8C0FFu, 0.9f);
     submitOverlay(verts, fbW, fbH, fbo, virtW);
 }
 
@@ -3369,6 +3407,10 @@ void IDirect3DDevice9GLES::applyTextures(const ShaderVariant* psVariant, bool ff
         if (wantCube) {
             glBindTexture(GL_TEXTURE_CUBE_MAP, isCube ? static_cast<IDirect3DCubeTexture9GLES*>(tex)->getGLTexture() : m_dummyCube);
         } else {
+            if (is2D) {   // a keyboard key of the menus: the pad's button instead
+                const int key = static_cast<IDirect3DTexture9GLES*>(tex)->glObject()->buttonIcon.load(std::memory_order_relaxed);
+                if (key) if (const GLuint icon = buttonIconTexture(key)) { glBindTexture(GL_TEXTURE_2D, icon); return; }
+            }
             glBindTexture(GL_TEXTURE_2D, is2D ? static_cast<IDirect3DTexture9GLES*>(tex)->getGLTexture() : m_dummy2D);
         }
         if ((wantCube && isCube) || (!wantCube && is2D)) applySamplerParams(stage, tex);
@@ -4019,6 +4061,10 @@ STDMETHODIMP IDirect3DDevice9GLES::DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE Primi
 }  // namespace d3d9_gles
 
 // Bridge (d3d9_render_thread.inc): a DXT level decoded by a worker thread, uploaded without LockRect/UnlockRect.
+void glesSetButtonIcon(IDirect3DTexture9* texture, int key) {
+    if (texture && texture->GetType() == D3DRTYPE_TEXTURE)
+        static_cast<d3d9_gles::IDirect3DTexture9GLES*>(texture)->glObject()->buttonIcon.store(key, std::memory_order_relaxed);
+}
 bool glesUploadDecodedLevel(IDirect3DTexture9* texture, uint32_t level, const uint8_t* rgba, const uint8_t* rgb565) {
     if (!texture || texture->GetType() != D3DRTYPE_TEXTURE) return false;
     return static_cast<d3d9_gles::IDirect3DTexture9GLES*>(texture)->uploadDecodedLevel(level, rgba, rgb565);

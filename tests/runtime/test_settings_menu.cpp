@@ -43,6 +43,15 @@ MINI_TEST(SettingsMenu, DistantObjectsScaleTheGamesMinimumSize) {
     EXPECT_EQ(sceneryScale(choiceIndex(d, "2")), 32u);        // x2
     EXPECT_EQ(sceneryScale(choiceIndex(d, "9")), 16u);
 }
+MINI_TEST(SettingsMenu, ButtonIconsApplyAtOnceAndDefaultToTheConsole) {
+    const Setting& icons = byKey("NFSMW_BUTTON_ICONS");
+    EXPECT_TRUE(icons.live);
+    EXPECT_TRUE(&settings()[kButtonIcons] == &icons);
+    EXPECT_EQ(static_cast<int>(icons.choices.size()), 4);
+    EXPECT_EQ(choiceIndex(icons, nullptr), 0);
+    EXPECT_EQ(choiceIndex(icons, "2"), 2);
+    EXPECT_TRUE(withSetting("NFSMW_FPS=30\n", icons, "1") == "NFSMW_FPS=30\nNFSMW_BUTTON_ICONS=1\n");
+}
 MINI_TEST(SettingsMenu, ValueFromTheEnvironment) {
     const Setting& g = byKey("NFSMW_GRAPHICS");
     EXPECT_EQ(choiceIndex(g, "3"), 2);

@@ -2,6 +2,7 @@
 #include "d3dx_effect.h"
 #include "runtime_log.h"
 #include "guest_resolution.h"
+#include "button_icons.h"
 #include "dxt_shadow.h"
 #include "relock_policy.h"
 #include "stretch_rect.h"
@@ -71,6 +72,7 @@ namespace rt{void forgetBufferShadow(uint32_t address);void forgetTextureLocks(u
 extern thread_local bool g_glesDeferBufferGL;  // d3d9_gles: buffers created off the render thread
 extern thread_local bool g_glesDeferTextureGL; // d3d9_gles: 2D textures created off the render thread
 // d3d9_gles: upload a whole level already decoded from DXT (false = use LockRect/UnlockRect)
+void glesSetButtonIcon(IDirect3DTexture9* texture,int key);  // the texture shows a keyboard key (button_icons.h)
 bool glesUploadDecodedLevel(IDirect3DTexture9* texture,uint32_t level,const uint8_t* rgba,const uint8_t* rgb565);
 // d3d9_gles: one instanced DrawIndexedPrimitive (false = not drawn: draw the instances one by one)
 bool glesDrawIndexedInstanced(IDirect3DDevice9* device,const uint32_t* dip,const uint16_t* registers,uint32_t count,uint32_t instances,const float* data);
