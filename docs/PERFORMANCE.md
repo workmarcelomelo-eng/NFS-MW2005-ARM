@@ -402,7 +402,25 @@ Meta: 60 FPS em corrida não é alcançável (a GPU já passa de 85% nas cenas l
 
 ## 22. Tradução mais enxuta e objetos distantes (22/12/2026)
 
-**Ainda não medido no console.** Os números abaixo são tamanho de código (instruções ARM), não tempo.
+Medido no RG52 Mini, uma volta do jogador em cada versão, mesma pista e carro, limite de 30 FPS, nível 1, 1280x720,
+"Objetos distantes" em Original, clock em 2,0 GHz nas duas:
+
+| | Anterior (`8ac3a38d`) | Nova (`e2ce4240`) |
+|---|---|---|
+| Thread do jogo, cenas de 1.100+ objetos (12 trechos cada) | 27,4 ms | 20,1 ms |
+| Thread do jogo, 500 a 1.100 objetos (24 e 27 trechos) | 20,9 ms | 16,3 ms |
+| Folga por quadro nas cenas de 1.100+ (`frame cap`) | 3,0 ms | 10,1 ms |
+| Trechos de 4 s a 29,5 FPS ou mais | 78% de 36 | 100% de 39 |
+| Pior trecho | 26,2 FPS | 29,6 FPS |
+| RAM do jogo (pico de RSS) / vídeo | 783 / 229 MB | 774 / 229 MB |
+| Queda da memória disponível do console | 660 MB | 657 MB |
+
+- Falta uma sessão longa, com o aparelho quente. Nas cenas cheias, as threads `gl` (22 ms) e `render` (21 ms) agora custam
+  tanto quanto a do jogo.
+- **Cuidado ao ler o log:** o `game-thread CPU` da linha `[NFSMW PERF]` acompanha a thread `render`. O tempo do jogo está em
+  `game thread: CPU` (`[NFSMW WAIT]`) e em `threads: game/`.
+
+Tamanho do código traduzido, em instruções ARM:
 
 | Código | Antes | Depois |
 |---|---|---|
