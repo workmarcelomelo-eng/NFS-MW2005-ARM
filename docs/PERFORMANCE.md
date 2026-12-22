@@ -445,3 +445,20 @@ Nenhuma das 200 funções mais quentes cresceu.
 - Testes: `tests/lift/check_state_pass.sh` compara cerca de 2.150 funções com a tradução sem a análise, a partir de estados
   aleatórios (registradores, pilha e memória; dois NaN contam como iguais). Só entram funções sem chamada indireta nem
   importada. Compilar com `-DNFS_LW_CHECK=ON` confere cada chamada com o jogo rodando (`[X87]` no log).
+
+## 23. Engasgos do carregamento e o custo da perseguição (22/12/2026)
+
+- **Causa:** `ReadFile` lia o cartão segurando a trava do jogo. Na carreira, a cidade, os carros e as falas da polícia
+  carregam enquanto o jogador dirige, e a thread do jogo esperava 15 a 60 ms. Agora as threads de carregamento leem sem a
+  trava (`runtime/common/unlocked_read.h`).
+- **Resultado** (sessões do jogador na carreira, nível 1, 1280x720): engasgos com 15 ms ou mais dessa espera, 23 em 5,4 min
+  antes e 0 em 17,1 min depois. Os engasgos por minuto, de qualquer causa, foram de 6,9 para 5,3 (a segunda sessão foi bem
+  mais pesada).
+- **30 FPS não se mantêm em perseguição com chuva:** 53% dos trechos de 4 s a 29,5 FPS ou mais, pior trecho 19,5. A thread do
+  jogo gasta 28 a 36 ms por quadro, às vezes com só 750 a 900 objetos: ali o custo não é o desenho.
+- Nesses trechos a thread de som sobe de ~3 para 5 a 7 ms por quadro, e a espera `events/threads` do jogo sobe junto, de ~2
+  para 4 a 6 ms. Falta provar se uma causa a outra.
+- **Calor:** até 85 °C; o clock oscila entre 1,4 e 2,0 GHz (média 1,84). As quedas começaram antes, ainda a 2,0 GHz.
+- `/proc/self/io` não existe no kernel do console: o antigo contador `process reads` marcava sempre 0. O novo é
+  `loader threads read`.
+- RAM: pico de 795 MB, estável em 19 minutos.
