@@ -342,8 +342,8 @@ std::atomic<long> g_gameTid{0};
 // Wall time spent waiting, per frame (NFSMW WAIT line): 0 game thread waiting for the previous Present,
 // 1 game thread in synchronous D3D9 calls, 2 game thread waiting for the guest machine, 3 render thread
 // inside SwapWindow, 4 render thread idle (queue empty); 5 count of synchronous calls.
-std::atomic<uint64_t> g_waitNs[14];
-std::atomic<uint64_t> g_waitFrameNs[14];  // the same, reset every frame (hitch lines)
+std::atomic<uint64_t> g_waitNs[16];
+std::atomic<uint64_t> g_waitFrameNs[16];  // the same, reset every frame (hitch lines)
 // Critical sections the game thread waited for (address -> ns), top ones logged with the WAIT line.
 std::mutex g_csWaitMutex;
 std::map<uint32_t, uint64_t> g_csWait;
@@ -2002,16 +2002,16 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         static double ema = 33.0;
         static int printed = 0;
         const clk::time_point now = clk::now();
-        double ns[4]; uint32_t n[4]; double w[14];
+        double ns[4]; uint32_t n[4]; double w[16];
         for (int i = 0; i < 4; ++i) { ns[i] = g_hitchNs[i].exchange(0) / 1e6; n[i] = g_hitchN[i].exchange(0); }
-        for (int i = 0; i < 14; ++i) w[i] = g_waitFrameNs[i].exchange(0) / 1e6;
+        for (int i = 0; i < 16; ++i) w[i] = g_waitFrameNs[i].exchange(0) / 1e6;
         if (last.time_since_epoch().count()) {
             const double ms = std::chrono::duration<double, std::milli>(now - last).count();
             if (frame > 120 && ms > 50.0 && ms > 1.6 * ema && printed < 600) {
                 ++printed;
                 std::printf("[NFSMW HITCH] frame=%u %.0f ms (avg %.0f), %u draws; render: compile %u/%.1f ms, link %u/%.1f ms, tex upload %u/%.1f ms, tex create %u/%.1f ms, swap %.1f;"
-                            " game: sync %.1f (%.0f calls), machine %.1f, cs %.1f, sleep %.1f, events %.1f, file %.1f (%.0f KB)\n",
-                            frame, ms, ema, frameDraws, n[0], ns[0], n[1], ns[1], n[2], ns[2], n[3], ns[3], w[3], w[1], w[5] * 1e6, w[2], w[6], w[7], w[8], w[10], w[11] * 1e6 / 1024.0);
+                            " game: sync %.1f (%.0f calls), machine %.1f, cs %.1f, sleep %.1f, events %.1f, file %.1f (%.0f KB); loader threads read %.1f ms (%.0f KB)\n",
+                            frame, ms, ema, frameDraws, n[0], ns[0], n[1], ns[1], n[2], ns[2], n[3], ns[3], w[3], w[1], w[5] * 1e6, w[2], w[6], w[7], w[8], w[10], w[11] * 1e6 / 1024.0, w[14], w[15] * 1e6 / 1024.0);
             }
             ema = ema * 0.9 + std::min(ms, 3 * ema) * 0.1;
         }
@@ -2052,8 +2052,8 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
             perfThreadsReport(120, wallAcc / 120.0, glsc::driverNs() / 1e6 / 120.0, drawAcc / 120.0);
             gpuLoadReport(120, wallAcc / 120.0);
             {
-                double w[14];
-                for (int i = 0; i < 14; ++i) w[i] = g_waitNs[i].exchange(0) / 1e6 / 120.0;
+                double w[16];
+                for (int i = 0; i < 16; ++i) w[i] = g_waitNs[i].exchange(0) / 1e6 / 120.0;
                 // Run-queue delay of the game thread (ready to run but no core given): /proc/<tid>/schedstat.
                 double runqMs = 0, schedCpuMs = 0;
                 {
@@ -2090,9 +2090,9 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
                 }
                 std::printf("[NFSMW WAIT] game thread: CPU %.1f (schedstat), previous Present %.1f, sync calls %.1f (%.1f calls), guest machine %.1f,"
                             " critical sections %.1f, Sleep %.1f, events/threads %.1f, frame cap %.1f, file reads %.1f (%.0f KB), run queue %.1f ms/frame;"
-                            " render thread: SwapWindow %.1f, idle %.1f ms/frame; process reads %.0f KB/frame (%.0f KB from storage);"
+                            " render thread: SwapWindow %.1f, idle %.1f ms/frame; process reads %.0f KB/frame (%.0f KB from storage); loader threads read %.1f ms (%.0f KB)/frame;"
                             " sound thread waited for the guest machine %.1f ms/frame (%.0f times)\n",
-                            schedCpuMs, w[0], w[1], w[5] * 1e6, w[2], w[6], w[7], w[8], w[9], w[10], w[11] * 1e6 / 1024.0, runqMs, w[3], w[4], rcharKb, diskKb, w[12], w[13] * 1e6);
+                            schedCpuMs, w[0], w[1], w[5] * 1e6, w[2], w[6], w[7], w[8], w[9], w[10], w[11] * 1e6 / 1024.0, runqMs, w[3], w[4], rcharKb, diskKb, w[14], w[15] * 1e6 / 1024.0, w[12], w[13] * 1e6);
                 nfsReportFreeLockedCalls(120);
                 std::vector<std::pair<uint64_t, uint32_t>> cs;
                 { std::lock_guard<std::mutex> l(g_csWaitMutex); for (auto& e : g_csWait) cs.push_back({e.second, e.first}); g_csWait.clear(); }

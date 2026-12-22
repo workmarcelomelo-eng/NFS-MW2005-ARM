@@ -60,6 +60,11 @@ if(NOT CMAKE_CROSSCOMPILING)
 
     # GL command queue between the render thread and the GL thread (runtime/d3d9_gles/gl_command_queue.h).
     find_package(Threads REQUIRED)
+    # A loader thread's file read lets the other guest threads run (runtime/common/unlocked_read.h).
+    add_executable(test_unlocked_read "${PORT_ROOT}/tests/runtime/test_unlocked_read.cpp")
+    target_include_directories(test_unlocked_read PRIVATE "${PORT_ROOT}/tests/runtime" "${COMMON_DIR}")
+    target_link_libraries(test_unlocked_read PRIVATE Threads::Threads)
+    add_test(NAME test_unlocked_read COMMAND test_unlocked_read)
     # 16-bit x87 stores of the lifted code (runtime/sdk/include/recomp32/recomp_types.h).
     add_executable(test_fist16 "${PORT_ROOT}/tests/runtime/test_fist16.cpp")
     target_include_directories(test_fist16 PRIVATE "${PORT_ROOT}/tests/runtime" "${SDK_DIR}")

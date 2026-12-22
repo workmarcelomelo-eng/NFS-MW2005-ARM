@@ -2,6 +2,7 @@
 #include <condition_variable>
 #include "guest_runtime.h"
 #include "durable_file.h"
+#include "unlocked_read.h"
 #include "guest_resolution.h"
 #include "guest_memory.h"
 #include "guest_heap.h"
