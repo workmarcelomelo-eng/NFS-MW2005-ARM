@@ -195,3 +195,34 @@ def test_scale_constant_refuses_code_it_does_not_recognise():
         except ValueError:
             continue
         raise AssertionError("accepted")
+
+
+def direct(text):
+    return sp.direct_addresses(text)
+
+
+def test_direct_addresses_of_the_stack_and_of_pointers():
+    assert direct("eax = MEM32(esp + 0x1CC);") == "eax = NFS_M32(NFS_SP(0x1CC));"
+    assert direct("MEM8(esp) = 0;") == "NFS_M8(NFS_SP(0)) = 0;"
+    assert direct("eax = MEM32(ebp + (-0x4)) + MEM16(ecx + 8);") == "eax = NFS_M32(NFS_AT(ebp, -0x4)) + NFS_M16(NFS_AT(ecx, 8));"
+    assert direct("*(float*)ADDR(esi + ebx * 4 + 0x10) = _v;") == "*(float*)NFS_AT(esi + ebx * 4, 0x10) = _v;"
+    assert direct("eax = MEM32(esp + ecx * 4 + 0x10);") == "eax = NFS_M32(NFS_AT(esp + ecx * 4, 0x10));"
+    assert direct("eax = MEM32(eax);") == "eax = NFS_M32(NFS_AT(eax, 0));"
+
+
+def test_direct_addresses_leaves_what_may_wrap():
+    """A table's address with an index that can be negative wraps at 4 GB: 32-bit arithmetic, as before."""
+    for s in ("MEM32(eax * 4 + 0x90CDB8)", "MEM32(eax + 0x90CDB8)", "MEM32(0x90CDB8)", "MEM32(eax * 4 + 8)", "MEM32(eax + 0x10000)",
+              "MEM32(FS_BASE + (0))", "ADDR(eax - _b + 4)", "rdm32(esi + 0x4)"):
+        assert direct(s) == s
+
+
+def test_direct_addresses_stack_pointer_writes():
+    assert direct("esp = esp - 0x1BCu; /* sub esp, 0x1bc */") == "NFS_SP_MOVE(-0x1BCu); /* sub esp, 0x1bc */"
+    assert direct("esp += 4; RECOMP_RETURN();") == "NFS_SP_MOVE(4); RECOMP_RETURN();"
+    assert direct("esp = esp + 8; x") == "NFS_SP_MOVE(8); x"
+    assert direct("esp = ebp; ebp = POP32_VAL(esp);") == "NFS_SP_SET(ebp); ebp = POP32_VAL(esp);"
+    assert direct("esp = esp + 0xFFFFFD30u;") == "NFS_SP_SET(esp + 0xFFFFFD30u);"
+    assert direct("esp = MEM32(ebp + (-0x18));") == "NFS_SP_SET(NFS_M32(NFS_AT(ebp, -0x18)));"
+    assert direct("esp -= 0xFFFFF9C1u;") == "NFS_SP_SET(esp - 0xFFFFF9C1u);"
+    assert direct("MEM32(esp + 4) = esp;") == "NFS_M32(NFS_SP(4)) = esp;"

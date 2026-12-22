@@ -24,8 +24,9 @@ export FLAGS G CACHE HEADERS OUT
 aarch64-linux-gnu-gcc $FLAGS -c "$ROOT/tests/lift/diff_run.c" -o "$OUT/run.o"
 aarch64-linux-gnu-gcc $FLAGS -c "$ROOT/tests/lift/diff_natives.c" -o "$OUT/natives.o"
 ls "$OUT"/{now,ref}/recomp_0*.c | xargs -P 10 -I{} bash -c '
-  k=$(echo "$HEADERS $(echo $FLAGS | sed "s#-I$OUT##g") $(sha1sum < {})" | sha1sum | cut -c1-40)
-  [ -f $CACHE/$k.o ] || { aarch64-linux-gnu-gcc $FLAGS -I$(dirname {}) -include $G/arm64_guest.h -c {} -o {}.o && mv {}.o $CACHE/$k.o; }
+  H=; case {} in */now/*) H=-DNFS_HOST_SP;; esac            # only the shipped form keeps esp as a host address
+  k=$(echo "$H $HEADERS $(echo $FLAGS | sed "s#-I$OUT##g") $(sha1sum < {})" | sha1sum | cut -c1-40)
+  [ -f $CACHE/$k.o ] || { aarch64-linux-gnu-gcc $FLAGS $H -I$(dirname {}) -include $G/arm64_guest.h -c {} -o {}.o && mv {}.o $CACHE/$k.o; }
   cp $CACHE/$k.o {}.o'
 echo "compiled in ${SECONDS}s"
 for o in "$OUT"/ref/*.o; do aarch64-linux-gnu-nm "$o" | grep -o 'sub_[0-9A-F]*$'; done | sort -u | sed 's/.*/& ref_&/' > "$OUT/rename"

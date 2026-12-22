@@ -108,12 +108,47 @@ recomp_func_t nfs_icall_miss(uint64_t* site, uint32_t va);
 void nfs_lw_mismatch(int line, int expected, int actual);   // NFS_LW_CHECK builds only
 #undef RECOMP_REGS_LOCALS
 #undef RECOMP_REGS_OUT
+// NFS_HOST_SP (the code lift/state_pass.py direct_addresses() writes): esp lives as a host address, so a stack access is
+// one instruction, and other pointers are base + register + displacement. The guest base is a multiple of 4 GB: the low
+// half of the host address is esp. l_mem is the base, opaque so that the compiler keeps displacements in the accesses
+// instead of folding each one into another 64-bit constant.
+#ifdef NFS_HOST_SP
+_Static_assert((uint32_t)NFS_FIXED_GUEST_BASE == 0, "guest base must be a multiple of 4 GB");
+#define NFS_SP_LOCAL uintptr_t l_mem; __asm__("" : "=r"(l_mem) : "0"((uintptr_t)NFS_FIXED_GUEST_BASE)); uintptr_t l_hsp = l_mem + l_esp;
+#define NFS_ESP_OUT() (g_esp = (uint32_t)l_hsp)
+#define NFS_ESP_IN()  (l_hsp = l_mem + (uint32_t)g_esp)
+#undef esp
+#define esp ((uint32_t)l_hsp)
+#define NFS_SP(d)       (l_hsp + (intptr_t)(d))
+#define NFS_AT(r, d)    (l_mem + (uint32_t)(r) + (intptr_t)(d))
+#define NFS_SP_MOVE(d)  (l_hsp += (intptr_t)(int32_t)(d))
+#define NFS_SP_SET(v)   (l_hsp = l_mem + (uint32_t)(v))
+#define NFS_M8(a)       (*(RECOMP_MEM_QUAL uint8_t        *)(a))
+#define NFS_M16(a)      (*(RECOMP_MEM_QUAL recomp_u16_una *)(a))
+#define NFS_M32(a)      (*(RECOMP_MEM_QUAL recomp_u32_una *)(a))
+#define NFS_M64(a)      (*(RECOMP_MEM_QUAL recomp_u64_una *)(a))
+#undef PUSH32
+#undef PUSH16
+#undef POP32_VAL
+#undef POP16_VAL
+#undef POPAD
+#define PUSH32(sp, val) do { const uint32_t _pv = (uint32_t)(val); l_hsp -= 4; NFS_M32(l_hsp) = _pv; } while (0)
+#define PUSH16(sp, val) do { const uint16_t _pv = (uint16_t)(val); l_hsp -= 2; NFS_M16(l_hsp) = _pv; } while (0)
+#define POP32_VAL(sp) ({ const uint32_t _v = NFS_M32(l_hsp); l_hsp += 4; _v; })
+#define POP16_VAL(sp) ({ const uint16_t _v = NFS_M16(l_hsp); l_hsp += 2; _v; })
+#define POPAD() do { edi = POP32_VAL(esp); esi = POP32_VAL(esp); ebp = POP32_VAL(esp); l_hsp += 4; \
+    ebx = POP32_VAL(esp); edx = POP32_VAL(esp); ecx = POP32_VAL(esp); eax = POP32_VAL(esp); } while (0)
+#else
+#define NFS_SP_LOCAL
+#define NFS_ESP_OUT() (g_esp = l_esp)
+#define NFS_ESP_IN()  (l_esp = g_esp)
+#endif
 #undef RECOMP_REGS_IN
 #define RECOMP_REGS_LOCALS uint32_t l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp; \
-    int l_fp_sp, l_fp_top = 0; double *const l_stw = g_cpu.st_win; int64_t *const l_sti = g_cpu.st_i64_win; \
+    NFS_SP_LOCAL int l_fp_sp, l_fp_top = 0; double *const l_stw = g_cpu.st_win; int64_t *const l_sti = g_cpu.st_i64_win; \
     double l_lw[NFS_LWB + 8]; int64_t l_lwi[NFS_LWB + 8];
-#define NFS_GPR_OUT() (g_eax = l_eax, g_ecx = l_ecx, g_edx = l_edx, g_ebx = l_ebx, g_esp = l_esp, g_esi = l_esi, g_edi = l_edi, g_ebp = l_ebp)
-#define NFS_GPR_IN()  (l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp)
+#define NFS_GPR_OUT() (g_eax = l_eax, g_ecx = l_ecx, g_edx = l_edx, g_ebx = l_ebx, NFS_ESP_OUT(), g_esi = l_esi, g_edi = l_edi, g_ebp = l_ebp)
+#define NFS_GPR_IN()  (l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, NFS_ESP_IN(), l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp)
 // Written out, not as loops: every index is a constant once the depth is, and the arrays vanish.
 #define NFS_X8(M) M(0) M(1) M(2) M(3) M(4) M(5) M(6) M(7)
 #define NFS_LW_PUT(i)  if (_n > (i)) l_stw[_s + (i)] = l_lw[NFS_LWB - _n + (i)];

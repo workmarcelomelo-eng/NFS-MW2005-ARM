@@ -486,6 +486,38 @@ def rewrite(code, facts, of, inlined, direct):
     return "\n".join(out)
 
 
+_NUM = r"(?:0x[0-9A-F]+|\d+)u?"
+_REG = r"(?:eax|ecx|edx|ebx|esp|ebp|esi|edi)"
+_ACCESS = re.compile(rf"\b(?:MEM(8|16|32|64)|ADDR)\(({_REG}(?: \+ {_REG}(?: \* \d)?)*)(?: \+ ({_NUM})| \+ \((-{_NUM})\))?\)")
+_SP_MOVE = re.compile(rf"\besp (?:= esp ([+-])|([+-])=) ({_NUM});")
+_SP_SET = re.compile(r"\besp = ([^;]*);")
+_SP_OP = re.compile(r"\besp ([+-])= ([^;]*);")
+NEAR = 0x10000
+
+
+def direct_addresses(code):
+    """Guest accesses as host base + register + displacement, which ARM64 does in the access itself, and esp kept as a
+    host address (arm64_guest.h, NFS_HOST_SP). The lifter adds in 32 bits first: one more instruction per access, a sixth
+    of the game thread's code. The two differ only when register + displacement crosses 0 or 4 GB. With a displacement
+    under 64 KB the register is then within 64 KB of either end, where the game has no memory and both fault; larger ones
+    (a table and an index that may be negative) stay in 32 bits."""
+    def access(m):
+        d = (m[3] or m[4] or "0").rstrip("u")
+        if abs(int(d, 0)) >= NEAR:
+            return m[0]
+        at = f"NFS_SP({d})" if m[2] == "esp" else f"NFS_AT({m[2]}, {d})"
+        return f"NFS_M{m[1]}({at})" if m[1] else at
+
+    def move(m):
+        if int(m[3].rstrip("u"), 0) >= NEAR:
+            return f"esp = esp {m[1] or m[2]} {m[3]};"
+        return f"NFS_SP_MOVE({'-' if '-' in (m[1], m[2]) else ''}{m[3]});"
+    code = _SP_MOVE.sub(move, code)
+    code = _SP_OP.sub(r"NFS_SP_SET(esp \1 \2);", code)
+    code = _SP_SET.sub(r"NFS_SP_SET(\1);", code)
+    return _ACCESS.sub(access, code)
+
+
 def scale_constants(code, scaled):
     """`cmp reg, constant` at the given addresses compares with constant * variable / 16 instead.
     scaled: {va: "constant variable"} (config/scaled.txt). Code of another shape is an error, never left as it was."""

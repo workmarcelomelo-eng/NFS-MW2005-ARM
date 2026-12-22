@@ -43,6 +43,10 @@ public:
         base_ = mmap(want, size_t(size), PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
         if (base_ != MAP_FAILED && base_ != want) { munmap(base_, size_t(size)); base_ = MAP_FAILED; }
         if (base_ == MAP_FAILED) throw std::runtime_error("Guest address space could not be reserved at the fixed base");
+        // Lifted accesses are base + register + displacement (NFS_HOST_SP): a bad pointer can reach 64 KB past either end.
+        // Keep other mappings out of there, so that it faults as it does inside. Never unmapped: only addresses.
+        for (char* edge : {static_cast<char*>(base_) - 0x10000, static_cast<char*>(base_) + size})
+            mmap(edge, 0x10000, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
 #else
         base_ = mmap(nullptr, size_t(size), PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
         if (base_ == MAP_FAILED) throw std::runtime_error("Guest address-space reservation failed");

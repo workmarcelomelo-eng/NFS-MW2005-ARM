@@ -484,3 +484,30 @@ Nenhuma das 200 funções mais quentes cresceu.
 
 - **Ressalva:** não é a mesma perseguição. A segunda sessão começou fria (39 °C contra uma sequência de testes), ficou sempre a
   2,0 GHz e teve cenas mais leves. A comparação dos 5 primeiros minutos é a mais justa, mas também não é idêntica.
+
+## 25. Acesso à memória do jogo em uma instrução (22/12/2026)
+
+- **Causa:** na perseguição o custo se espalha por cerca de 1900 funções traduzidas; nenhuma sozinha compensa reescrever. Em
+  comum, cada endereço era calculado em 32 bits e só depois somado à base: um `add` a mais por acesso (14,7% das amostras do
+  código traduzido). No console, a thread do jogo gasta cerca de 0,9 dos 3,0 ciclos por instrução esperando instruções
+  (`ic_dep_stall`) e outro tanto esperando dados; a iTLB pesa só 0,06.
+- **Feito:** `direct_addresses()` em `lift/state_pass.py` escreve base + registrador + deslocamento, e o esp fica guardado como
+  endereço real (`NFS_HOST_SP`, `runtime/guest/arm64_guest.h`). Deslocamentos de 64 KB ou mais continuam em 32 bits, porque o
+  índice pode ser negativo. As duas formas só diferem se um ponteiro a menos de 64 KB de 0 ou de 4 GB cruzar essa ponta; o
+  runtime reserva 64 KB além das duas pontas para que isso continue sendo falha de acesso.
+- **Teste:** `check_state_pass.sh`, 2157 funções e cerca de 23600 execuções contra a tradução original, nenhuma diferente.
+  Outras 2800 execuções desistiram e 115 funções nunca terminaram: essas não têm comparação completa. No teste, os 64 KB de cada
+  ponta são mapeados também do outro lado, porque estados aleatórios põem ponteiros ali; sem isso, 29 execuções paravam em
+  só uma das formas. Demais testes do PC passaram, quadros iguais aos de referência. Código: 40,0 → 37,7 MB.
+
+Console, corrida automática (`NFSMW_KEY_SCRIPT`, pasta de saves vazia), duas corridas por versão, CPU da thread do jogo:
+
+| Desenhos por quadro | Antes | Depois |
+|---|---|---|
+| 300 a 600 | 13,8 ms | 13,3 ms |
+| 600 a 900 | 17,5 ms | 16,4 ms |
+| 900 a 1200 | 18,7 ms | 17,3 ms |
+
+- **Ressalva:** cerca de 6 a 7% acima de 600 desenhos, valor aproximado: as corridas não são idênticas e duas da mesma versão
+  diferem em até 0,8 ms. Uma terceira corrida da versão anterior ficou de fora porque a cena parou em 1161 desenhos. Não houve
+  polícia nessas corridas: a perseguição ainda precisa ser medida.

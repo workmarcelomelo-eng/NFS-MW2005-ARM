@@ -22,6 +22,7 @@
 #define ARENA_SIZE 0x8000u
 #define STACK 0x30000000u          /* esp starts here; arguments above it */
 #define STACK_SIZE 0x20000u
+#define EDGE 0x10000u
 
 __thread RecompCpu g_cpu;
 ptrdiff_t g_mem_base = (ptrdiff_t)NFS_FIXED_GUEST_BASE;
@@ -112,6 +113,7 @@ static int run(void (*f)(void), Result* out) {
     const pid_t pid = fork();
     if (pid == 0) {
         g_cpu = cpu0; g_backedges = 0; depth_errors = 0;
+        memset(BASE, 0, EDGE); memset(BASE + (1ull << 32) - EDGE, 0, EDGE);    /* shared between the runs */
         if (!sigsetjmp(stop, 1)) {
             f();
             out->cpu = g_cpu; out->depth = depth_errors;
@@ -164,6 +166,14 @@ static const char* different(int ftol, uint32_t va) {
 int main(int argc, char** argv) {
     const int shard = atoi(argv[2]), shards = atoi(argv[3]), cases = atoi(argv[4]);
     if (mmap(BASE, 1ull << 32, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED, -1, 0) != BASE) return 2;
+    /* A pointer near 0 or 4 GB plus a displacement: 32-bit arithmetic goes round, base + register + displacement goes
+     * past the end. The game has no memory there and faults either way, but random states do land there, so here both
+     * ways reach the same bytes: the first and last 64 KB are mapped again past the other end. */
+    const int ends = memfd_create("ends", 0);
+    if (ends < 0 || ftruncate(ends, 2 * EDGE)) return 2;
+    uint8_t* const at[4] = {BASE, BASE + (1ull << 32), BASE + (1ull << 32) - EDGE, BASE - EDGE};
+    for (int i = 0; i < 4; ++i)
+        if (mmap(at[i], EDGE, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_FIXED, ends, i / 2 * EDGE) != at[i]) return 2;
     FILE* fh = fopen(argv[1], "rb");
     if (!fh || fread(BASE + 0x400000u, 1, 0x5C7000u, fh) == 0) return 2;
     fclose(fh);
