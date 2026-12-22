@@ -135,7 +135,22 @@ class LiftJob:
         return md
 
 
-JOB = None                    # set before the worker processes fork
+JOB = None                    # set before the worker processes start
+
+
+def set_job(job):
+    global JOB
+    JOB = job
+
+
+def worker_pool(workers):
+    """Processes that see JOB: inherited by fork, or sent to each one where there is no fork (Windows).
+    NFSMW_LIFT_START=spawn tries the second way on Linux."""
+    import multiprocessing
+    methods = multiprocessing.get_all_start_methods()
+    method = os.environ.get("NFSMW_LIFT_START") or ("fork" if "fork" in methods else "spawn")
+    context = multiprocessing.get_context(method)
+    return context.Pool(workers) if method == "fork" else context.Pool(workers, set_job, (JOB,))
 
 
 def summarize_range(span):
@@ -219,7 +234,6 @@ def cmd_lift(exe, catalog, outdir, split=400, prefix="", plain=False, only=None,
     only: a set of functions to write (the analysis still sees the whole program);
     facts: the analysis, when the caller has it."""
     global JOB
-    import multiprocessing
     module = os.path.basename(exe)
     JOB = LiftJob(exe, catalog)
     if plain:
@@ -230,12 +244,11 @@ def cmd_lift(exe, catalog, outdir, split=400, prefix="", plain=False, only=None,
             os.remove(os.path.join(outdir, fn))
     iat = JOB.iat
     t0 = time.time()
-    fork = multiprocessing.get_context("fork")
     workers = min(8, os.cpu_count() or 1)
     if facts and not plain:
         JOB.facts = facts
     elif not plain:
-        with fork.Pool(workers) as pool:
+        with worker_pool(workers) as pool:
             JOB.facts = find_facts(pool, [(i, i + 400) for i in range(0, len(JOB.fds), 400)])
         local = sum(f.lw for f in JOB.facts.values())
         print(f"[*] x87 stack in locals: {local}/{len(JOB.fds)} functions ({time.time() - t0:.0f}s)", flush=True)
@@ -245,7 +258,7 @@ def cmd_lift(exe, catalog, outdir, split=400, prefix="", plain=False, only=None,
     spans = [(i, i + split) for i in range(0, len(JOB.fds), split)]
     stats, unimpl, unimpl_sites = collections.Counter(), collections.Counter(), collections.defaultdict(list)
     failed, idx, lines_total = [], 0, 0
-    with fork.Pool(workers) as pool:                  # forked after the analysis: the workers see JOB.facts
+    with worker_pool(workers) as pool:                # started after the analysis: the workers see JOB.facts
         for chunk, s, u, sites, bad in pool.imap(lift_range, spans):
             stats += s
             unimpl += u
