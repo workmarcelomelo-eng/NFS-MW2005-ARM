@@ -6,15 +6,22 @@ testado no **RG52 Mini** (RK3562, Mali-G52, 2 GB de RAM) com **ROCKNIX**.
 O código x86 do jogo é traduzido para C e compilado para ARM64, e o Direct3D 9 vira OpenGL ES. Não usa Wine, Box86, FEX
 nem DXVK.
 
-> **O jogo não está aqui.** Este repositório não tem arquivos do jogo, nem o executável pronto, porque ele é gerado a
+**[Baixar o COMPILE SEU NFS MW para Windows](https://github.com/workmarcelomelo-eng/NFS-MW2005-ARM/releases/latest)**: escolha a
+pasta do jogo e onde salvar, e ele monta o port para o seu console.
+
+> **O jogo não está aqui.** Este repositório não tem arquivos do jogo, nem o executável do port pronto, porque ele é gerado a
 > partir do `speed.exe`. Você precisa da sua própria cópia do jogo para PC e compila o port com ela.
 
 *English: native ARM64 Linux port of the 2005 PC game, by static recompilation. No game files and no prebuilt binary are
-included: you build it from your own `speed.exe`. Code under MIT.*
+included: you build it from your own `speed.exe`, on Windows with the program in Releases or on Linux. Code under MIT.*
 
-| Corrida em 1280x720 | Corrida em 854x480, com contador de FPS |
+| Tela inicial, com o botão do console | Menu principal, com os ícones do console |
 |---|---|
-| ![Corrida rápida na cidade](docs/img/corrida-cidade.jpg) | ![Corrida com o contador de FPS](docs/img/corrida-fps.jpg) |
+| ![Tela inicial](docs/img/tela-inicial.jpg) | ![Menu principal](docs/img/menu-principal.jpg) |
+
+| Escolha da corrida rápida | Corrida rápida na cidade |
+|---|---|
+| ![Escolha da corrida rápida](docs/img/corrida-rapida.jpg) | ![Corrida rápida na cidade](docs/img/corrida-cidade.jpg) |
 
 | Menu de ajustes do port | Opções avançadas de vídeo |
 |---|---|
@@ -26,7 +33,14 @@ Imagens capturadas durante os testes.
 
 Funciona: menus, vídeos, corrida rápida, começo do modo carreira, som, controle e perfil salvo no cartão.
 
-Medido no RG52 Mini, em 1280x720, nível gráfico 1 com reflexos e sem limite de quadros (valores medianos).
+Com o limite de 30 FPS ligado, no RG52 Mini em 1280x720 e nível gráfico 1 com reflexos (versão de 22/12/2026):
+
+| Sessão | FPS |
+|---|---|
+| Corrida rápida, cerca de 1.000 objetos por quadro | média 29,9, pior trecho de 4 s 29,5 |
+| Carreira com perseguição da polícia | 28 ou mais em 97% dos trechos, pior trecho 26,4 |
+
+Sem limite de quadros, medido em uma versão anterior, mais lenta (valores medianos):
 
 | Cena | FPS |
 |---|---|
@@ -37,8 +51,7 @@ Medido no RG52 Mini, em 1280x720, nível gráfico 1 com reflexos e sem limite de
 Limitações conhecidas:
 
 - Não mantém 60 FPS em corrida. Nas cenas pesadas o limite é o processador.
-- Com o limite de 30 FPS (menu do port), a corrida fica em 30 a maior parte do tempo, com quedas para 28 a 29 nas
-  cenas mais cheias.
+- Mesmo com o limite de 30 FPS, as cenas mais cheias da perseguição ainda caem para 26 a 29.
 - As sombras do nível gráfico alto deixam a cena escura e por isso não aparecem no menu.
 - O modo carreira não foi jogado até o fim.
 - O jogo usa perto de 800 MB de memória. Aparelhos com 1 GB, como o R36S, não foram testados.
@@ -46,7 +59,10 @@ Limitações conhecidas:
 
 ## Jeito fácil, no Windows
 
-O **COMPILE SEU NFS MW** gera o port a partir do seu jogo, sem instalar nada: extraia o zip, abra `COMPILE SEU NFS MW`, escolha a
+![Janela do COMPILE SEU NFS MW](docs/img/compile-seu-nfs-mw.png)
+
+O **COMPILE SEU NFS MW** gera o port a partir do seu jogo, sem instalar nada:
+[baixe o zip](https://github.com/workmarcelomelo-eng/NFS-MW2005-ARM/releases/latest), extraia tudo, abra `COMPILE SEU NFS MW`, escolha a
 pasta do jogo e onde salvar (o cartão SD do console ou uma pasta do PC) e clique em COMPILAR. Passo a passo:
 [montador/LEIA-ME.txt](montador/LEIA-ME.txt). Como o zip é feito e o que vai dentro: [montador/README.md](montador/README.md).
 
@@ -101,6 +117,8 @@ eb0a5d2c505ca0f18dee1c33988a1de413a0c824
 
 ## Como instalar no console
 
+Só para quem compilou no Linux; o programa do Windows já faz isto.
+
 1. Copie o conteúdo de `package/` para `roms/ports/nfsmw/` no cartão.
 2. Coloque `nfsmw.aarch64` na mesma pasta.
 3. Copie os arquivos do seu jogo para `roms/ports/nfsmw/gamedata/`.
@@ -134,6 +152,7 @@ As medições e as outras correções estão em [docs/PERFORMANCE.md](docs/PERFO
 | `lift/`, `config/`, `patches/` | Tradução do `speed.exe` para C |
 | `runtime/` | Parte do Windows recriada: Direct3D 9, som, controle, arquivos |
 | `package/` | Pacote para o console (script de abertura e ajustes) |
+| `montador/` | COMPILE SEU NFS MW, o programa para Windows |
 | `tests/` | Testes automáticos |
 | `docs/` | Medições e notas técnicas |
 
