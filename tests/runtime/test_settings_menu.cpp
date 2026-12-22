@@ -33,6 +33,16 @@ MINI_TEST(SettingsMenu, FrameCapIsOffOrThirtyAndAppliesAtOnce) {
     EXPECT_EQ(framesPerSecond(cap, choiceIndex(cap, "30")), 30u);
     EXPECT_TRUE(&settings()[kFrameCap] == &cap);           // the row the runtime applies at once
 }
+MINI_TEST(SettingsMenu, DistantObjectsScaleTheGamesMinimumSize) {
+    const Setting& d = byKey("NFSMW_DISTANT");
+    EXPECT_TRUE(d.live);
+    EXPECT_TRUE(&settings()[kDistantObjects] == &d);
+    EXPECT_EQ(sceneryScale(choiceIndex(d, nullptr)), 16u);    // not set: the game's own sizes
+    EXPECT_EQ(sceneryScale(choiceIndex(d, "0")), 16u);
+    EXPECT_EQ(sceneryScale(choiceIndex(d, "1")), 24u);        // x1.5
+    EXPECT_EQ(sceneryScale(choiceIndex(d, "2")), 32u);        // x2
+    EXPECT_EQ(sceneryScale(choiceIndex(d, "9")), 16u);
+}
 MINI_TEST(SettingsMenu, ValueFromTheEnvironment) {
     const Setting& g = byKey("NFSMW_GRAPHICS");
     EXPECT_EQ(choiceIndex(g, "3"), 2);

@@ -55,6 +55,8 @@ Edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.
 - `NFSMW_CAR_SHINE`: reflexo na lataria, `0` suave (padrão) ou `1` como no jogo original.
 - `NFSMW_SMOKE_LIGHT`: `1` dissolve a fumaça perto da câmera (mais leve), `0` normal (padrão).
+- `NFSMW_DISTANT`: objetos distantes, `0` original (padrão), `1` menos ou `2` mínimo. Tira do cenário o que aparece pequeno
+  na tela: alivia o processador, mas alguns objetos surgem mais de perto.
 - `NFSMW_SHOW_FPS`: contador de FPS na tela, `1` ligado ou `0` desligado (padrão).
 - `NFSMW_TEXTURE_FILTER`, `NFSMW_WORLD_DETAIL` e as demais opções avançadas de vídeo do jogo: faixas em `nfsmw.cfg`; vazio
   usa o que o nível gráfico define.

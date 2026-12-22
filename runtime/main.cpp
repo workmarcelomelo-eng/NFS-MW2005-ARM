@@ -160,6 +160,7 @@ static void settingsMenuSetVisible(bool visible) {
     st.visible = visible;
     std::printf("[NFSMW] Settings menu %s\n", visible ? "opened" : "closed");
 }
+extern "C" uint32_t nfs_scenery_scale;      // shims_mw.c
 static void settingsMenuStep(int dx, int dy) {
     if (dy) settings_menu::moveRow(dy);
     if (!dx) return;
@@ -168,6 +169,8 @@ static void settingsMenuStep(int dx, int dy) {
         settings_menu::change(setting, dx, g_settingsFile);
         if (setting == settings_menu::kFrameCap)
             setGuestFrameLimit(settings_menu::framesPerSecond(settings_menu::settings()[setting], settings_menu::state().value[setting]));
+        if (setting == settings_menu::kDistantObjects)
+            nfs_scenery_scale = settings_menu::sceneryScale(settings_menu::state().value[setting]);
     }
     else settings_menu::openPage(settings_menu::state().page == settings_menu::kMainPage ? settings_menu::kAdvancedPage : settings_menu::kMainPage);
 }
@@ -480,6 +483,8 @@ int main(int argc, char** argv) {
     }
 
     g_settingsFile = settings_menu::settingsFile(config.gameDir);
+    const settings_menu::Setting& distant = settings_menu::settings()[settings_menu::kDistantObjects];
+    nfs_scenery_scale = settings_menu::sceneryScale(settings_menu::choiceIndex(distant, std::getenv(distant.key)));
     std::signal(SIGTERM, signalHandler);
     std::signal(SIGINT, signalHandler);
 

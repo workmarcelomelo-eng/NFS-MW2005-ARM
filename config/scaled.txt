@@ -1,0 +1,9 @@
+# Compares of the game whose constant the port multiplies: the constant * variable / 16 (lift/state_pass.py scale_constants).
+# sub_00729120 skips a scenery object smaller on screen than this many pixels; the menu's "Objetos distantes" sets
+# nfs_scenery_scale (runtime/shims_mw.c; 16 = the game's own sizes).
+# VA        constant  variable
+0x00729266 0x20 nfs_scenery_scale other views (reflection, shadow)
+0x00729285 0x17 nfs_scenery_scale main view
+0x00729296 0x12 nfs_scenery_scale main view
+0x00729310 0x20 nfs_scenery_scale other views
+0x00729322 0x20 nfs_scenery_scale other views
