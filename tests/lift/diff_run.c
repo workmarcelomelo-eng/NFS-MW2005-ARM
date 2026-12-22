@@ -36,6 +36,7 @@ __thread V128 g_xmm[8];
 void recomp_unresolved(const char* k, uint32_t v, uint32_t from) { (void)k; (void)v; (void)from; siglongjmp(stop, 1); }
 void recomp_hook(uint32_t v) { (void)v; }
 static int depth_errors;
+void nfs_out_mismatch(int line, int r) { if (depth_errors++ < 5) printf("register %d not in g_cpu: line %d\n", r, line); }
 void nfs_lw_mismatch(int line, int e, int a) { if (depth_errors++ < 5) printf("depth: line %d expected %d got %d\n", line, e, a); }
 
 #define T(va, f, i, fl) void f(void); void ref_##f(void);

@@ -15,7 +15,7 @@ import pefile, sys
 open(sys.argv[2], "wb").write(pefile.PE(sys.argv[1], fast_load=True).get_memory_mapped_image())
 P
 G="$ROOT/runtime/guest"; INC="$ROOT/runtime/sdk/include/recomp32"
-FLAGS="-O2 -mcpu=cortex-a53 -fno-pie -w -fwrapv -fno-strict-aliasing -fexceptions -ffp-contract=off -DRECOMP_STRICT_ICALL -DRECOMP_LOCAL_REGS
+FLAGS="-O2 -mcpu=cortex-a53 -fno-pie -w -fwrapv -fno-strict-aliasing -fexceptions -ffp-contract=off -ftls-model=local-exec -DRECOMP_STRICT_ICALL -DRECOMP_LOCAL_REGS
  -DRECOMP_X87_WINDOW -DRECOMP_MEM_QUAL= -DRECOMP_TLS=__thread -DRECOMP_TLS_STRUCT -DNFS_X87_LOCAL -DNFS_PARALLEL_GUEST
  -DNFS_FIXED_GUEST_BASE=0x1000000000ULL -DNFS_LW_CHECK -I$INC -I$G -I$ROOT/runtime -I$OUT"
 CACHE="${DIFF_CACHE:-$HOME/.cache/nfsmw-diff}"; mkdir -p "$CACHE"      # objects by content: only what changed is compiled

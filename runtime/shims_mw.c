@@ -151,6 +151,13 @@ void nfs_lw_mismatch(int line, int expected, int actual) {
         printf("[X87] caller at host %p, line %d: depth change %d, expected %d\n", __builtin_return_address(0), line, actual, expected);
 }
 
+/* NFS_LW_CHECK builds: a register left out of a write-back was not in g_cpu. */
+void nfs_out_mismatch(int line, int reg) {
+    static int reported;
+    if (__atomic_fetch_add(&reported, 1, __ATOMIC_RELAXED) < 200)
+        printf("[REGS] caller at host %p, line %d: register %d is not in g_cpu\n", __builtin_return_address(0), line, reg);
+}
+
 /* Minimum size on screen of a scenery object, in sixteenths of the game's own (config/scaled.txt; main.cpp sets it). */
 uint32_t nfs_scenery_scale = 16;
 

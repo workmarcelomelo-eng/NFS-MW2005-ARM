@@ -45,7 +45,7 @@ target_compile_definitions(nfs_guest PRIVATE
     RECOMP_TLS=__thread RECOMP_TLS_STRUCT NFS_X87_LOCAL NFS_HOST_SP NFS_PARALLEL_GUEST NFS_FIXED_GUEST_BASE=0x1000000000ULL)
 # Same flags as the Android port's nfs_guest (generated code: warnings suppressed there too).
 target_compile_options(nfs_guest PRIVATE -O2 -w -fwrapv -fno-strict-aliasing -fexceptions -ffp-contract=off
-    -g0 -fvisibility=hidden "SHELL:-include ${GUEST_DIR}/arm64_guest.h")
+    -g0 -fvisibility=hidden -ftls-model=local-exec "SHELL:-include ${GUEST_DIR}/arm64_guest.h")
 
 # Verification build: every call checks that the callee left the x87 stack where lift/state_pass.py says ([X87] in the log).
 option(NFS_LW_CHECK "Check the x87 depth of every lifted call at run time" OFF)

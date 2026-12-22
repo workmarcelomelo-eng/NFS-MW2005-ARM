@@ -100,7 +100,7 @@ recomp_func_t nfs_icall_miss(uint64_t* site, uint32_t va);
 //                                keeps it in registers); `below` caller entries are read or changed; flags 1: reads
 //                                the caller's flags
 //   NFS_DEPTH(n)                 the depth at a label (a constant for the compiler)
-//   NFS_CALL(flags, d, fn), NFS_ICALL(d, va), NFS_TAIL(flags, fn)   d: depth change the callee leaves
+//   NFS_CALL(flags, d, m, fn), NFS_ICALL(d, m, va), NFS_TAIL(flags, m, fn)   d: depth change the callee leaves; m: see NFS_GPR_OUT
 // In a local function g_cpu.fp_sp and fp_top always hold the CALLER's level; only values that cross a call or a return
 // go through the shared window. The other functions (lw 0) work on the shared window with its position in a local.
 // The control word and the exact integer shadows of values that cross a call are not cached (rarely used).
@@ -147,7 +147,16 @@ _Static_assert((uint32_t)NFS_FIXED_GUEST_BASE == 0, "guest base must be a multip
 #define RECOMP_REGS_LOCALS uint32_t l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp; \
     NFS_SP_LOCAL int l_fp_sp, l_fp_top = 0; double *const l_stw = g_cpu.st_win; int64_t *const l_sti = g_cpu.st_i64_win; \
     double l_lw[NFS_LWB + 8]; int64_t l_lwi[NFS_LWB + 8];
-#define NFS_GPR_OUT() (g_eax = l_eax, g_ecx = l_ecx, g_edx = l_edx, g_ebx = l_ebx, NFS_ESP_OUT(), g_esi = l_esi, g_edi = l_edi, g_ebp = l_ebp)
+// m: the registers assigned since g_cpu last held them (state_pass.py dirty_registers(), bits in g_cpu's order); the others
+// are there already. Writing them back anyway cost a load and a store each, and a host register to keep them in.
+#ifdef NFS_LW_CHECK
+void nfs_out_mismatch(int line, int reg);
+#define NFS_OUT1(m, i, r) do { if ((m) >> (i) & 1) g_##r = l_##r; else if (g_##r != l_##r) nfs_out_mismatch(__LINE__, (i)); } while (0)
+#else
+#define NFS_OUT1(m, i, r) do { if ((m) >> (i) & 1) g_##r = l_##r; } while (0)
+#endif
+#define NFS_GPR_OUT(m) ({ NFS_OUT1(m, 0, eax); NFS_OUT1(m, 1, ecx); NFS_OUT1(m, 2, edx); NFS_OUT1(m, 3, ebx); (void)NFS_ESP_OUT(); \
+    NFS_OUT1(m, 5, esi); NFS_OUT1(m, 6, edi); NFS_OUT1(m, 7, ebp); (void)0; })
 #define NFS_GPR_IN()  (l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, NFS_ESP_IN(), l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp)
 // Written out, not as loops: every index is a constant once the depth is, and the arrays vanish.
 #define NFS_X8(M) M(0) M(1) M(2) M(3) M(4) M(5) M(6) M(7)
@@ -171,7 +180,9 @@ _Static_assert((uint32_t)NFS_FIXED_GUEST_BASE == 0, "guest base must be a multip
             NFS_X8(NFS_LW_GET) NFS_X8(NFS_LW_KGET) \
             g_cpu.fp_sp = _s + _n; g_cpu.fp_top -= _n; } \
     } else { l_fp_sp = g_cpu.fp_sp; l_fp_top = g_cpu.fp_top; } 0; })
-#define RECOMP_REGS_OUT() (NFS_GPR_OUT(), NFS_X87_OUT())
+#define NFS_REGS_OUT(m) (NFS_GPR_OUT(m), NFS_X87_OUT())
+#define RECOMP_REGS_OUT() NFS_REGS_OUT(0xFF)
+#define NFS_RETURN(m) do { NFS_REGS_OUT(m); return; } while (0)
 #define RECOMP_REGS_IN()  (NFS_GPR_IN(), NFS_X87_IN(0))
 #undef RECOMP_ENTER
 #define NFS_ENTER(lw, below, flags) enum { l_lwon = (lw), l_lwk = (below) }; \
@@ -211,18 +222,18 @@ _Static_assert((uint32_t)NFS_FIXED_GUEST_BASE == 0, "guest base must be a multip
 #endif
 
 #undef RECOMP_CALL
-#define NFS_CALL(flags, d, func) do { \
+#define NFS_CALL(flags, d, m, func) do { \
     PUSH32(esp, RECOMP_RETADDR); \
     if (flags) RECOMP_FLAGS_OUT(); \
-    RECOMP_REGS_OUT(); NFS_LW_BEFORE(); \
+    NFS_REGS_OUT(m); NFS_LW_BEFORE(); \
     func(); \
     NFS_LW_AFTER(d); \
     NFS_GPR_IN(); NFS_X87_IN(d); \
 } while (0)
-#define RECOMP_CALL(func) NFS_CALL(1, 0, func)
+#define RECOMP_CALL(func) NFS_CALL(1, 0, 0xFF, func)
 // A miss (no target) behaves as a call that returned 0 / 0.0, so the depth stays a constant.
 #undef RECOMP_ICALL
-#define NFS_ICALL_F(flags, d, target_va) do { \
+#define NFS_ICALL_F(flags, d, m, target_va) do { \
     uint32_t _va = (uint32_t)(target_va); \
     NFS_ICALL_RECORD(_va); \
     NFS_ICALL_COUNT(); \
@@ -232,7 +243,7 @@ _Static_assert((uint32_t)NFS_FIXED_GUEST_BASE == 0, "guest base must be a multip
         NFS_CALLER_SAVE \
         PUSH32(esp, RECOMP_RETADDR); \
         if (flags) RECOMP_FLAGS_OUT(); \
-        RECOMP_REGS_OUT(); NFS_LW_BEFORE(); \
+        NFS_REGS_OUT(m); NFS_LW_BEFORE(); \
         nfs_icall_va = _va; \
         _fn(); \
         NFS_LW_AFTER(d); \
@@ -241,14 +252,15 @@ _Static_assert((uint32_t)NFS_FIXED_GUEST_BASE == 0, "guest base must be a multip
     } else { \
         RECOMP_MISS("ICALL", _va); \
         eax = 0; \
+        NFS_GPR_OUT((m) | 1);   /* later masks count from here, as after a call */ \
         if (l_lwon && (d) > 0) fp_push(0.0); \
     } \
 } while (0)
-#define NFS_ICALL(d, target_va) NFS_ICALL_F(0, d, target_va)
-#define RECOMP_ICALL(target_va) NFS_ICALL_F(1, 0, target_va)
+#define NFS_ICALL(d, m, target_va) NFS_ICALL_F(0, d, m, target_va)
+#define RECOMP_ICALL(target_va) NFS_ICALL_F(1, 0, 0xFF, target_va)
 // Jumps out of the function: what the target leaves in g_cpu is the final state, so return at once (a write-back of
 // this function's locals after it would only copy the same registers, and in a local function a stale stack).
-#define NFS_TAIL(flags, func) do { if (flags) RECOMP_FLAGS_OUT(); RECOMP_REGS_OUT(); func(); return; } while (0)
+#define NFS_TAIL(flags, m, func) do { if (flags) RECOMP_FLAGS_OUT(); NFS_REGS_OUT(m); func(); return; } while (0)
 #undef RECOMP_ITAIL
 #define RECOMP_ITAIL(target_va) do { \
     uint32_t _va = (uint32_t)(target_va); \
@@ -262,11 +274,12 @@ _Static_assert((uint32_t)NFS_FIXED_GUEST_BASE == 0, "guest base must be a multip
 } while(0)
 // Loops: the yield hook never changes this thread's x87 state.
 #undef RECOMP_BACKEDGE
-#define RECOMP_BACKEDGE() do { \
+#define RECOMP_BACKEDGE() NFS_BACKEDGE(0xFF)
+#define NFS_BACKEDGE(m) do { \
     if (++g_backedges >= RECOMP_YIELD_EVERY && recomp_yield_hook) { \
         g_backedges = 0; \
-        if (l_lwon) { NFS_GPR_OUT(); recomp_yield_hook(); NFS_GPR_IN(); } \
-        else { RECOMP_REGS_OUT(); recomp_yield_hook(); RECOMP_REGS_IN(); } \
+        if (l_lwon) { NFS_GPR_OUT(m); recomp_yield_hook(); NFS_GPR_IN(); } \
+        else { NFS_REGS_OUT(m); recomp_yield_hook(); RECOMP_REGS_IN(); } \
     } } while (0)
 
 // MSVC's _ftol2 (1012 call sites): ST0 truncated to a 64-bit integer in edx:eax, whatever the rounding mode. Out of

@@ -226,3 +226,36 @@ def test_direct_addresses_stack_pointer_writes():
     assert direct("esp = MEM32(ebp + (-0x18));") == "NFS_SP_SET(NFS_M32(NFS_AT(ebp, -0x18)));"
     assert direct("esp -= 0xFFFFF9C1u;") == "NFS_SP_SET(esp - 0xFFFFF9C1u);"
     assert direct("MEM32(esp + 4) = esp;") == "NFS_M32(NFS_SP(4)) = esp;"
+
+
+EAX, ECX, EDX, EBX, ESP, ESI, EDI, EBP = (1 << i for i in range(8))
+
+
+def dirty(body):
+    """The register masks the pass writes for `body`, in order of appearance."""
+    out = sp.dirty_registers("    NFS_ENTER(0, 0, 0);\n" + body)
+    return [int(a or b or c, 0) for a, b, c in sp.re.findall(
+        r"NFS_I?CALL\(\d+, (?:-?\d+, )?(0x\w+)|NFS_TAIL\(\d+, (0x\w+)|NFS_(?:RETURN|BACKEDGE)\((0x\w+)", out)]
+
+
+def test_dirty_only_what_was_written_since_the_last_exchange():
+    assert dirty("eax = ebx;\nRECOMP_RETURN();") == [EAX | ESP]
+    assert dirty("ecx = esi;\nNFS_CALL(0, 0, sub_1);\nRECOMP_RETURN();") == [ECX | ESP, ESP]
+    assert dirty("edi = 1;\nNFS_ICALL(0, NFS_M32(NFS_AT(eax, 4)));\nebp = eax;\nNFS_TAIL(0, sub_1); RECOMP_RETURN();") == [
+        EDI | ESP, EBP | ESP, EBP | ESP]
+
+
+def test_dirty_follows_every_path():
+    loop = "goto L_00000002;\nL_00000001:\nebx = 1;\nL_00000002:\nRECOMP_BACKEDGE();\nif (x) goto L_00000001;\nRECOMP_RETURN();"
+    assert dirty(loop) == [EBX | ESP, EBX | ESP]
+    assert dirty("esi = 1;\nif (x) goto L_00000001;\nNFS_CALL(0, 0, sub_1);\nL_00000001:\nRECOMP_RETURN();") == [ESI | ESP, ESI | ESP]
+    assert dirty("edx = 1;\nRECOMP_RETURN();\nL_00000001:\nRECOMP_RETURN();") == [EDX | ESP, ESP]
+    assert dirty("if (x) { ecx = 1; NFS_SP_MOVE(4); RECOMP_RETURN(); }\nRECOMP_RETURN();") == [ECX | ESP, ECX | ESP]
+
+
+def test_dirty_sees_every_way_to_write():
+    for text, regs in (("SET_LO8(edx, 1);", EDX), ("ecx--;", ECX), ("edi += (_df * 4);", EDI), ("ebx ^= 1;", EBX), ("ebx >>= 1;", EBX),
+                       ("NFS_FTOL();", EAX | EDX), ("POP32(esp, esi);", ESI), ("POPAD();", 255), ("unknown_thing(3);", 255),
+                       ("RECOMP_HOOK(0x1u);", 255), ("if (eax == 1) { x = 1; }", 0), ("NFS_M32(NFS_AT(ecx, 4)) = edx; /* mov ecx = 1 */", 0),
+                       ("if (ecx <= 1 && edx >= 2 && esi != 3) x = 1;", 0)):
+        assert dirty(text + "\nRECOMP_RETURN();") == [regs | ESP], text

@@ -195,7 +195,7 @@ def lift_range(span):
                         direct=lambda t: t in job.lifted and t not in DISPATCHED)
                     code = state_pass.scale_constants(code, {v: w for v, w in job.scaled.items() if any(
                         s <= v < e for s, e, _, _ in fd["blocks"])})
-                    code = state_pass.direct_addresses(code)
+                    code = state_pass.dirty_registers(state_pass.direct_addresses(code))
         except Exception as ex:  # noqa: BLE001
             failed.append((a, repr(ex)))
             code = (f"/* LIFT FAILED: {ex!r} */\n"

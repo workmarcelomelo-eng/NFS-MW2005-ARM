@@ -518,6 +518,73 @@ def direct_addresses(code):
     return _ACCESS.sub(access, code)
 
 
+REGS = ("eax", "ecx", "edx", "ebx", "esp", "esi", "edi", "ebp")      # bit numbers of the masks (g_cpu's order)
+_ALL, _ESP = 0xFF, 1 << 4
+_R = "|".join(r for r in REGS if r != "esp")
+_COMMENT = re.compile(r"/\*.*?\*/")
+_WRITE = re.compile(rf"\b({_R})\s*(?:\+\+|--|(?:<<|>>|[-+*/%&|^])?=(?!=))|(?:\+\+|--)\s*({_R})\b"
+                    rf"|\b(?:SET_\w+\(|POP32\(esp, )\s*({_R})\b|[(,=]\s*&\s*\(?\s*({_R})\b")
+_NAME = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
+# What generated code calls that leaves the registers alone, or writes only an argument _WRITE sees.
+_KEEPS = re.compile(r"(?:if|while|for|switch|return|sizeof|NFS_(?:M8|M16|M32|M64|AT|SP|SP_MOVE|SP_SET|DEPTH|ENTER|CALL|ICALL|TAIL)"
+                    r"|MEM(?:8|16|32|64|F|D)|ADDR|PUSH(?:16|32)|PUSHAD|POP(?:16|32)_VAL|POP32|CMP_\w+|TEST_\w+|BT_CF|[LH][IO]\d+|SET_\w+"
+                    r"|FK_NARROW|FPU_CMP|fp_\w+|simdv?_\w+|v128_\w+|[rw][dr]m?[vf]?\d+|rdmf\d+|recomp_(?:flags|eflags)\w*|recomp_carry"
+                    r"|recomp_cond\w*|RECOMP_(?:PF|FLAGS_IN|FLAGS_OUT|RETURN|BACKEDGE|ITAIL)|mem(?:move|set)|MEMSET\d+"
+                    r"|sqrt|fabs|sin|cos|tan|pow|log|fmod|atan2|signbit|isnan|isinf|__rdtsc|sub_\w+)$")
+_GOTO = re.compile(r"\bgoto L_([0-9A-F]{8});")
+_EDGE = re.compile(r"\bNFS_I?CALL\(|\bNFS_TAIL\(|\bRECOMP_RETURN\(\);|\bRECOMP_BACKEDGE\(\);")
+_ENDS = re.compile(r"(?:(?:RECOMP_FLAGS_OUT\(\); )?(?:NFS_SP_MOVE\([^;]*\); )?RECOMP_RETURN\(\);|goto L_|NFS_TAIL\()")
+
+
+def _writes(text):
+    mask = 0
+    for m in _WRITE.finditer(text):
+        mask |= 1 << REGS.index(m[1] or m[2] or m[3] or m[4])
+    for name in _NAME.findall(text):
+        if name == "NFS_FTOL":
+            mask |= 1 << REGS.index("eax") | 1 << REGS.index("edx")
+        elif not _KEEPS.match(name):
+            return _ALL
+    return mask
+
+
+def dirty_registers(code):
+    """Calls, returns and loops write back to g_cpu only the registers assigned since g_cpu last held them (at entry and
+    after every call it does). A forward may-analysis over the C text: a line that does anything unknown dirties all.
+    esp always counts. NFS_LW_CHECK builds compare the registers left out with g_cpu at every exchange."""
+    lines = code.split("\n")
+    start = next((i for i, l in enumerate(lines) if l.lstrip().startswith("NFS_ENTER(")), None)
+    if start is None:
+        return code
+    plain = [_COMMENT.sub("", l).strip() for l in lines]
+    writes = [_writes(p) for p in plain]
+    label = [_LABEL.match(p.split(" ")[0]) for p in plain]
+    call = [re.search(r"\bNFS_I?CALL\(", p) is not None for p in plain]
+    at = {}                                           # label -> registers that may be dirty there (absent: not reached)
+    masks, changed = {}, True
+    while changed:
+        changed, state = False, 0
+        for i in range(start + 1, len(lines)):
+            p = plain[i]
+            if label[i]:
+                name = label[i][1]
+                state = (state or 0) | at.get(name, 0)
+                if at.get(name) != state:
+                    at[name], changed = state, True
+            here = (state or 0) | writes[i]
+            masks[i] = here
+            for t in _GOTO.findall(p):
+                if at.get(t, 0) | here != at.get(t):
+                    at[t], changed = at.get(t, 0) | here, True
+            state = None if _ENDS.match(p) else writes[i] if call[i] else here
+    for i, mask in masks.items():
+        if _EDGE.search(plain[i]):
+            m = f"0x{mask | _ESP:02X}"
+            l = re.sub(r"\b(NFS_CALL\(\d+, -?\d+, |NFS_ICALL\(-?\d+, |NFS_TAIL\(\d+, )", rf"\g<1>{m}, ", lines[i])
+            lines[i] = l.replace("RECOMP_RETURN();", f"NFS_RETURN({m});").replace("RECOMP_BACKEDGE();", f"NFS_BACKEDGE({m});")
+    return "\n".join(lines)
+
+
 def scale_constants(code, scaled):
     """`cmp reg, constant` at the given addresses compares with constant * variable / 16 instead.
     scaled: {va: "constant variable"} (config/scaled.txt). Code of another shape is an error, never left as it was."""
