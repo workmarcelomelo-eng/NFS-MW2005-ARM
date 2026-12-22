@@ -1,6 +1,8 @@
 /* Runs every selected function twice from the same random state: as the lifter writes it (ref_sub_*) and as
  * run_lift.py ships it (sub_*). Registers, x87 stack and guest memory must come out the same.
- * Usage: diff_run <image of speed.exe> <shard> <shards> <cases> */
+ * Usage: diff_run <image of speed.exe> <shard> <shards> <cases>
+ * Built with DIFF_BENCH (bench_versions.sh) it holds only the shipped form and times it: the same functions from the same
+ * states in every version, so two versions differ only in their code. Usage: <image> 0 1 <cases> <rounds> <output> */
 #define _GNU_SOURCE
 #include <math.h>
 #include <setjmp.h>
@@ -43,7 +45,11 @@ void nfs_lw_mismatch(int line, int e, int a) { if (depth_errors++ < 5) printf("d
 #include "diff_list.h"
 #undef T
 static const struct { uint32_t va; void (*now)(void), (*ref)(void); int ftol, flags; } tests[] = {
+#ifdef DIFF_BENCH
+#define T(va, f, i, fl) {va, f, NULL, i, fl},
+#else
 #define T(va, f, i, fl) {va, f, ref_##f, i, fl},
+#endif
 #include "diff_list.h"
 };
 
@@ -164,6 +170,54 @@ static const char* different(int ftol, uint32_t va) {
     return NULL;
 }
 
+static void state(size_t t, int c) {
+    rs = 0x9E3779B97F4A7C15ull * (tests[t].va + 977u * (unsigned)c + 1u);
+    const int special = !tests[t].ftol && c % 4 == 3;
+    for (uint32_t i = 0; i < ARENA_SIZE; i += 4) { const uint32_t w = word(special); memcpy(BASE + ARENA + i, &w, 4); }
+    for (uint32_t i = 0; i < 512; i += 4) { const uint32_t w = word(0); memcpy(BASE + STACK + i, &w, 4); }
+    memset(&cpu0, 0, sizeof cpu0);
+    cpu0.r_eax = word(0); cpu0.r_ecx = ARENA + (rnd() % 1024 & ~3u); cpu0.r_edx = word(0); cpu0.r_ebx = word(0);
+    cpu0.r_esi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_edi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_ebp = STACK + 64; cpu0.r_esp = STACK;
+    cpu0.fp_sp = 120; cpu0.fpu_cw = 0x027F;
+    for (int i = 100; i < 140; ++i) cpu0.st_win[i] = (int32_t)rnd() / 65536.0;
+    if (is_audio(tests[t].va)) audio_arguments(tests[t].va, c, 0);
+}
+
+#ifdef DIFF_BENCH
+/* One line per run that finishes: VA, case, least and mean ns. The checksum of what the runs return tells whether two
+ * versions did the same work. Long loops are left out: they would hide everything else. */
+static int bench(int cases, int rounds, const char* path) {
+    enum { N = sizeof tests / sizeof *tests };
+    static struct { float least, sum; int runs, off; } r[N][16];
+    static volatile size_t t; static volatile int c, k; static uint64_t check = 1469598103934665603ull; static long done;
+    uint8_t* const data = malloc(DATA_SIZE); memcpy(data, BASE + DATA, DATA_SIZE);
+    for (k = 0; k < rounds; ++k) {
+        memcpy(BASE + DATA, data, DATA_SIZE);
+        for (t = 0; t < N; ++t) for (c = 0; c < cases; ++c) {
+            if (r[t][c].off) continue;
+            state(t, c);
+            g_cpu = cpu0; g_backedges = 0;
+            struct timespec x, y;
+            if (sigsetjmp(stop, 1)) { r[t][c].off = 1; continue; }
+            clock_gettime(CLOCK_MONOTONIC, &x); tests[t].now(); clock_gettime(CLOCK_MONOTONIC, &y);
+            if (g_backedges > 300) { r[t][c].off = 1; continue; }
+            const float d = (y.tv_sec - x.tv_sec) * 1e9f + (y.tv_nsec - x.tv_nsec);
+            if (!r[t][c].runs++ || d < r[t][c].least) r[t][c].least = d;
+            r[t][c].sum += d; ++done;
+            const uint32_t v[] = {g_cpu.r_ebx, g_cpu.r_esp, g_cpu.r_esi, g_cpu.r_edi, g_cpu.r_ebp, (uint32_t)g_cpu.fp_sp};
+            for (size_t i = 0; i < sizeof v / sizeof *v; ++i) check = (check ^ v[i]) * 1099511628211ull;
+        }
+    }
+    FILE* f = fopen(path, "w"); if (!f) return 2;
+    double least = 0, mean = 0;
+    for (t = 0; t < N; ++t) for (c = 0; c < cases; ++c) if (!r[t][c].off && r[t][c].runs == rounds) {
+        fprintf(f, "%08X %d %.0f %.0f\n", tests[t].va, c, r[t][c].least, r[t][c].sum / rounds); least += r[t][c].least; mean += r[t][c].sum / rounds; }
+    fclose(f);
+    printf("%ld runs, checksum %016llx, least %.0f us, mean %.0f us\n", done, (unsigned long long)check, least / 1e3, mean / 1e3);
+    return 0;
+}
+#endif
+
 int main(int argc, char** argv) {
     const int shard = atoi(argv[2]), shards = atoi(argv[3]), cases = atoi(argv[4]);
     if (mmap(BASE, 1ull << 32, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED, -1, 0) != BASE) return 2;
@@ -184,6 +238,15 @@ int main(int argc, char** argv) {
     const stack_t alt = {.ss_sp = malloc(65536), .ss_size = 65536};
     struct sigaction sa = {.sa_handler = fault, .sa_flags = SA_ONSTACK};
     sigaltstack(&alt, NULL); sigaction(SIGSEGV, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
+#ifdef DIFF_BENCH
+    /* Only the image, the arena and the stack exist: a run that writes all over its 4 GB would eat the console's memory. */
+    mprotect(BASE, 1ull << 32, PROT_NONE);
+    mprotect(BASE + 0x400000u, 0x5C7000u, PROT_READ | PROT_WRITE);
+    mprotect(BASE + ARENA - EDGE, ARENA_SIZE + 2 * EDGE, PROT_READ | PROT_WRITE);
+    mprotect(BASE + STACK - STACK_SIZE, STACK_SIZE + EDGE, PROT_READ | PROT_WRITE);
+    sa.sa_flags |= SA_NODEFER; sigaction(SIGSEGV, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
+    return cases > 16 || argc < 7 ? 2 : bench(cases, atoi(argv[5]), argv[6]);
+#endif
     if (argc > 5) {                                                       /* "bench": the loops against the original, ns per call */
         for (size_t t = 0; t < sizeof tests / sizeof *tests; ++t) {
             if (!is_audio(tests[t].va)) continue;
@@ -205,16 +268,7 @@ int main(int argc, char** argv) {
     for (size_t t = shard; t < sizeof tests / sizeof *tests; t += shards) {
         int ok = 0;
         for (int c = 0; c < (is_audio(tests[t].va) ? AUDIO_CASES : cases); ++c) {
-            rs = 0x9E3779B97F4A7C15ull * (tests[t].va + 977u * (unsigned)c + 1u);
-            const int special = !tests[t].ftol && c % 4 == 3;
-            for (uint32_t i = 0; i < ARENA_SIZE; i += 4) { const uint32_t w = word(special); memcpy(BASE + ARENA + i, &w, 4); }
-            for (uint32_t i = 0; i < 512; i += 4) { const uint32_t w = word(0); memcpy(BASE + STACK + i, &w, 4); }
-            memset(&cpu0, 0, sizeof cpu0);
-            cpu0.r_eax = word(0); cpu0.r_ecx = ARENA + (rnd() % 1024 & ~3u); cpu0.r_edx = word(0); cpu0.r_ebx = word(0);
-            cpu0.r_esi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_edi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_ebp = STACK + 64; cpu0.r_esp = STACK;
-            cpu0.fp_sp = 120; cpu0.fpu_cw = 0x027F;
-            for (int i = 100; i < 140; ++i) cpu0.st_win[i] = (int32_t)rnd() / 65536.0;
-            if (is_audio(tests[t].va)) audio_arguments(tests[t].va, c, 0);
+            state(t, c);
             if (!run(tests[t].ref, ref)) { ++skipped; continue; }
             const char* what = run(tests[t].now, now) ? different(tests[t].ftol, tests[t].va) : "stopped";
             if (!what && now->depth) what = "depth";

@@ -508,6 +508,8 @@ Console, corrida automática (`NFSMW_KEY_SCRIPT`, pasta de saves vazia), duas co
 | 600 a 900 | 17,5 ms | 16,4 ms |
 | 900 a 1200 | 18,7 ms | 17,3 ms |
 
+- **Corrigido depois (seção 26):** com quatro corridas da versão nova em vez de duas, o ganho cai para cerca de 3% e fica dentro da
+  variação do teste.
 - **Ressalva:** cerca de 6 a 7% acima de 600 desenhos, valor aproximado: as corridas não são idênticas e duas da mesma versão
   diferem em até 0,8 ms. Uma terceira corrida da versão anterior ficou de fora porque a cena parou em 1161 desenhos. Não houve
   polícia nessas corridas.
@@ -528,3 +530,29 @@ Sessão na carreira com perseguição (7,7 min), contra a da seção 24 (8,9 min
   cheio, a versão nova dá -0,2 ms por quadro, com incerteza de 0,5: não se distingue de zero. Alguns grupos de trechos
   parecidos melhoraram (-1 a -2 ms) e outros pioraram (+1 a +2 ms).
 - O jogador não notou nada de errado na imagem, nos carros ou na polícia; o jogo fechou normalmente. RAM: pico de 806 MB.
+
+## 26. Chamadas gravam só o que mudou, e um teste que repete o mesmo trabalho (22/12/2026)
+
+- **Causa:** antes de cada chamada, retorno e volta de laço, os 8 registradores do jogo eram gravados em `g_cpu`, mesmo os que não
+  tinham mudado: uma leitura e uma gravação à toa por registrador. E cada função gastava 4 instruções, uma delas uma leitura,
+  para achar o `g_cpu` da thread.
+- **Feito:** `dirty_registers()` em `lift/state_pass.py` acompanha, por todos os caminhos, o que foi alterado desde a última troca, e as
+  macros gravam só isso; forma desconhecida grava todos. `-ftls-model=local-exec` em `nfs_guest`. Código: 37,7 → 34,8 MB.
+- **Teste:** `check_state_pass.sh` sem diferença; a compilação com `NFS_LW_CHECK` confere em cada troca que o registrador deixado de
+  fora já estava em `g_cpu` (com um erro proposital na regra, acusa centenas de casos). Demais testes do PC passaram.
+- **Corrida automática não serve para ganhos pequenos:** duas corridas da mesma versão diferem em até 2,2 ms por quadro
+  (trânsito e trajeto mudam). `tests/lift/bench_versions.sh` compila as funções do teste em cada versão e as cronometra a partir
+  dos mesmos estados; a soma de verificação mostra que fizeram o mesmo trabalho.
+
+RG52 Mini, 2,0 GHz, 3392 casos, 4 passadas intercaladas:
+
+| Versão | Tempo | Pesado pelo perfil da perseguição |
+|---|---|---|
+| Seção 24 (som) | 3,1 ms | referência |
+| Seção 25 (acesso em uma instrução) | -4,1% | -0,3% |
+| Seção 26 (esta) | -10,7% | -7,8% |
+
+- **Ressalva:** o teste só alcança funções sem chamada indireta nem importação: 268 das que aparecem na perseguição, 9% das
+  amostras do código traduzido. O efeito no jogo inteiro ainda depende de uma sessão real.
+- **Cuidado:** a primeira versão desse teste deixava funções gravarem pelos 4 GB do jogo, esgotou a RAM do console e o deixou sem
+  responder por alguns minutos. Agora só a imagem, a arena e a pilha existem (55 MB).
