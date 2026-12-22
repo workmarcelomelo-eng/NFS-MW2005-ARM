@@ -1,4 +1,5 @@
-NEED FOR SPEED: MOST WANTED NO CONSOLE - MONTADOR PARA WINDOWS
+COMPILE SEU NFS MW
+Need for Speed: Most Wanted (PC, 2005) no console portátil, a partir do seu jogo
 
 O que você precisa
 - Windows 10 ou 11 de 64 bits. Com 8 GB de memória ou mais, vai mais rápido.
@@ -6,25 +7,29 @@ O que você precisa
 - Espaço livre em disco: 2,5 GB mais o tamanho do jogo.
 
 Como usar
-1. Extraia este zip inteiro em uma pasta de caminho curto, por exemplo C:\NFSMW-montador.
-2. Arraste a PASTA DO JOGO (a que tem o speed.exe) para cima do arquivo Montar.bat.
-   Outra forma: dê dois cliques no Montar.bat e cole o caminho da pasta.
-3. Espere terminar. Pode fechar e abrir de novo: ele continua de onde parou.
-4. Copie tudo o que está dentro da pasta "pronto" para roms\ports no cartão do console.
-5. No console, abra NFSMW na lista de ports.
+1. Extraia este zip inteiro em uma pasta de caminho curto, por exemplo C:\COMPILE-SEU-NFS-MW.
+2. Dê dois cliques em "COMPILE SEU NFS MW". Abre uma janela.
+3. Em "Onde está o jogo", escolha a pasta que tem o speed.exe. Também dá para arrastar a pasta para a janela.
+4. Em "Onde salvar", escolha o cartão SD do console (o jogo vai direto para a pasta ports) ou uma pasta do PC.
+5. Clique em COMPILAR e espere a barra encher. Pode parar e abrir de novo: ele continua de onde estava.
+6. Se salvou no PC, copie tudo o que está na pasta para a pasta ports (ou roms\ports) do cartão.
+7. Ejete o cartão com segurança, coloque no console e abra NFSMW na lista de ports.
+
+Já tem o port no cartão? Pode salvar por cima: seus ajustes e seu progresso ficam como estão.
+Se o cartão não aparece no Windows, salve em uma pasta do PC e copie para o console pela rede.
 
 Em qual console
 Testado no RG52 Mini (RK3562) com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, em ROCKNIX ou dArkOS, mas
 sem garantia. Em aparelhos com 1 GB de memória, como o R36S, é provável que não rode bem: o jogo usa perto de 800 MB.
 
 Se algo der errado
-- A janela diz em qual etapa parou. O detalhe fica no arquivo montador.log.
+- A janela diz o que aconteceu. O detalhe fica no arquivo montador.log, no botão "Ver detalhes".
 - "Este speed.exe é de outra versão": o port só aceita a versão 1.3 indicada na mensagem.
 - Se o Windows perguntar se você confia no arquivo, é porque ele veio da internet e não tem assinatura.
 
 Bom saber
 - Nada é instalado no Windows e nada pede administrador. Para remover, apague a pasta.
-- Depois de copiar para o cartão, a pasta "trabalho" pode ser apagada.
+- Quando terminar, a pasta "trabalho" pode ser apagada.
 - O programa gerado contém código do seu jogo. É para o seu uso: não distribua.
 
 Ajustes, botões e problemas comuns no console: port\package\README.md

@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Montador do port de Need for Speed: Most Wanted para Windows: gera a pasta pronta para o console a partir da sua
-cópia do jogo. Aberto por Montar.bat; também: python montar.py "<pasta do jogo>".
+cópia do jogo. Aberto pela janela (janela.ps1); também: python montar.py "<pasta do jogo>" ["<pasta de saída>"].
 
 Tudo fica dentro da pasta do montador: ferramentas/ (Python e compilador), port/ (o código), trabalho/ (o que se pode
-apagar depois) e pronto/ (o resultado). Rodar de novo continua de onde parou.
+apagar depois) e pronto/ (o resultado, se nenhuma outra pasta for escolhida). Rodar de novo continua de onde parou.
+
+A janela usa dois modos, com as pastas em um arquivo JSON {"jogo": ..., "saida": ...}:
+    --conferir <arquivo>   diz se as pastas servem, em uma linha JSON
+    --janela <arquivo>     monta, com uma linha JSON por novidade
 """
 import ctypes
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -47,7 +53,7 @@ class Screen:
         self.note(self.text)
         print(self.text.ljust(44, "."), end="", flush=True)
 
-    def progress(self, text):
+    def progress(self, text, fraction=None):
         if self.live:
             print("\r" + self.text.ljust(44, ".") + " " + text.ljust(26), end="", flush=True)
 
@@ -57,6 +63,64 @@ class Screen:
         text = text or f"ok ({took})"
         self.note(f"   {text}, {took}")
         print(("\r" + self.text.ljust(44, ".") if self.live else "") + " " + text.ljust(26), flush=True)
+
+
+    def failed(self, text):
+        print(f"\n\nNão deu certo.\n{text}\nDetalhes: {self.log.name}")
+
+    def finished(self, place):
+        print(f"\nPronto! O jogo está em\n  {place}")
+        if os.path.basename(place).lower() != "ports":
+            print("Copie tudo o que está dentro dela para a pasta ports (ou roms\\ports) do cartão do console.")
+
+
+class WindowScreen(Screen):
+    """The same news as JSON lines, for the window."""
+
+    # where each step begins and ends in the whole bar, from the time each one takes
+    PARTS = {1: (0, 1), 2: (1, 47), 3: (47, 88), 4: (88, 100)}
+
+    def __init__(self, log):
+        super().__init__(log)
+        self.step = 1
+
+    def send(self, **news):
+        print(json.dumps(news), flush=True)
+
+    def place(self, fraction):
+        a, b = self.PARTS[self.step]
+        return round(a + (b - a) * min(max(fraction, 0), 1), 1)
+
+    def begin(self, number, text):
+        self.step, self.started = number, time.time()
+        self.note(f"== {number}/4 {text} ")
+        self.send(etapa=number, total=self.place(0), texto="")
+
+    def progress(self, text, fraction=None):
+        if fraction is not None:
+            self.send(etapa=self.step, total=self.place(fraction), texto=text)
+
+    def end(self, text=None):
+        self.note(f"   {text or 'ok'}, {int(time.time() - self.started)} s")
+        self.send(etapa=self.step, total=self.place(1), texto=text or "ok")
+
+    def failed(self, text):
+        self.send(erro=text)
+
+    def finished(self, place):
+        self.send(pronto=place)
+
+
+def translation_fraction(line):
+    """How far the translation is, from what the translator says; None when the line does not tell."""
+    m = re.search(r"Disassembling function (\d+)/(\d+)", line)
+    if m:
+        return 0.04 + 0.24 * int(m[1]) / int(m[2])
+    for text, fraction in (("Discovery round 2", 0.3), ("Data scan: probed", 0.45), ("Successfully disassembled", 0.6),
+                           (" functions in ", 0.76), ("x87 stack in locals", 0.86), (" lifted (", 0.97)):
+        if text in line:
+            return fraction
+    return None
 
 
 def find(folder, name):
@@ -92,6 +156,67 @@ def check_game(folder):
         raise Stop("Este speed.exe é de outra versão do jogo e não serve para o port.\n"
                    f"Precisa ser a versão 1.3 com SHA-1 {SPEED_SHA1}.\nO seu tem SHA-1 {sha1}.")
     return exe
+
+
+def is_card_root(path):
+    """The top of a removable drive."""
+    if os.name != "nt" or os.path.splitdrive(path)[1] not in ("", "\\", "/"):
+        return False
+    return ctypes.windll.kernel32.GetDriveTypeW(os.path.splitdrive(path)[0] + "\\") == 2
+
+
+def destination(path):
+    """Where the game goes for the folder the player chose: the ports folder, when that is a card or its roms folder."""
+    path = os.path.abspath(path)
+    for names in (("roms", "ports"), ("ports",)):
+        place = path
+        for name in names:
+            place = place and os.path.isdir(place) and find(place, name)
+        if place and os.path.isdir(place):
+            return place
+    if is_card_root(path):
+        raise Stop("Não achei a pasta ports neste cartão. Se ele tem mais de uma unidade no Windows, escolha a que guarda os jogos.")
+    return path
+
+
+def inside(path, folder):
+    path, folder = (os.path.normcase(os.path.realpath(p)) for p in (path, folder))
+    return path == folder or path.startswith(folder.rstrip("\\/") + os.sep)
+
+
+def game_files(game):
+    """[(path, size)] of what goes to the console, the path from the game's folder."""
+    found = []
+    for entry in sorted(os.listdir(game)):
+        if entry.lower() not in COPIED:
+            continue
+        top = os.path.join(game, entry)
+        paths = [top] if os.path.isfile(top) else [os.path.join(d, f) for d, _, fs in os.walk(top) for f in fs]
+        found += [(os.path.relpath(p, game), os.path.getsize(p)) for p in paths]
+    return found
+
+
+def check_output(game, chosen):
+    """The folder to write to, once it is known to take the game."""
+    if not (chosen or "").strip():
+        raise Stop("Escolha onde salvar.")
+    place = destination(chosen.strip().strip('"'))
+    if inside(place, game):
+        raise Stop("A saída não pode ficar dentro da pasta do jogo.")
+    base = place
+    while not os.path.exists(base) and os.path.dirname(base) != base:
+        base = os.path.dirname(base)
+    try:
+        with tempfile.TemporaryFile(dir=base):
+            pass
+    except OSError as problem:
+        raise Stop(f"Não consigo gravar em {place}. O cartão está travado, cheio ou foi removido?") from problem
+    data = os.path.join(place, "nfsmw", "gamedata")
+    need = sum(size for name, size in game_files(game) if not same_file(os.path.join(game, name), os.path.join(data, name)))
+    free = shutil.disk_usage(base).free
+    if need + 200 * MB > free:
+        raise Stop(f"Falta espaço em {place}: são precisos {(need + 200 * MB) / GB:.1f} GB livres e há {free / GB:.1f} GB.")
+    return place
 
 
 def digest(root, names):
@@ -146,23 +271,28 @@ def clean_environment(extra):
 
 
 class Builder:
-    def __init__(self, root, screen, compiler=None):
+    def __init__(self, root, screen, compiler=None, output=None):
         # Relative paths from here on: the compiler never sees the accents or spaces of the player's folder names.
+        output = output and os.path.abspath(output)
         os.chdir(root)
         self.root, self.screen, self.log = root, screen, screen.log
         self.compiler = compiler or "ferramentas/gcc/bin/aarch64-none-linux-gnu-"
-        self.work, self.ready = "trabalho", "pronto"
+        self.work, self.ready = "trabalho", output or "pronto"
         os.makedirs(self.work, exist_ok=True)
 
     def tool(self, name):
         path = self.compiler + name + (".exe" if os.name == "nt" else "")
         return os.path.normpath(path) if "/" in path else path
 
-    def run(self, args, env=None):
+    def run(self, args, env=None, news=None):
         """Runs a step of the translation with its output in the log; a failure stops the builder."""
         self.screen.note("> " + " ".join(args))
-        r = subprocess.run(args, stdout=self.log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env,
-                           creationflags=LOW_PRIORITY | NO_WINDOW)
+        with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env,
+                              encoding="utf-8", errors="replace", creationflags=LOW_PRIORITY | NO_WINDOW) as r:
+            for line in r.stdout:
+                self.screen.note(line)
+                if news:
+                    news(line)
         if r.returncode:
             raise Stop(f"O comando falhou (código {r.returncode}): {os.path.basename(args[1] if len(args) > 1 else args[0])}")
 
@@ -180,12 +310,14 @@ class Builder:
         env = clean_environment({"PCRECOMP": os.path.abspath("port/third_party/pcrecomp"), "MW_EXE_SHA1": SPEED_SHA1,
                                  "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"})
         python = [sys.executable, "-u"]
-        done = threading.Event()
+        done, reached = threading.Event(), [0.0]
+
+        def news(line):
+            reached[0] = max(reached[0], translation_fraction(line) or 0)
 
         def clock():
             while not done.wait(1):
-                s = int(time.time() - self.screen.started)
-                self.screen.progress(f"{s // 60}:{s % 60:02d}")
+                self.screen.progress(f"{int(100 * reached[0])}%", reached[0])
         ticker = threading.Thread(target=clock, daemon=True)
         ticker.start()
         try:
@@ -197,9 +329,9 @@ class Builder:
                     seeds += json.load(f)
             with open(w + "/seeds_all.json", "w", encoding="utf-8") as f:
                 json.dump(seeds, f)
-            self.run(python + [lift + "/run_lift.py", "catalog", analysis, w + "/seeds_all.json", w + "/catalog.json"], env)
+            self.run(python + [lift + "/run_lift.py", "catalog", analysis, w + "/seeds_all.json", w + "/catalog.json"], env, news)
             shutil.rmtree("port/gen", ignore_errors=True)
-            self.run(python + [lift + "/run_lift.py", "lift", analysis, w + "/catalog.json", "port/gen"], env)
+            self.run(python + [lift + "/run_lift.py", "lift", analysis, w + "/catalog.json", "port/gen"], env, news)
         finally:
             done.set()
             ticker.join()
@@ -263,13 +395,13 @@ class Builder:
                     failed.append(waiting[future])
                     self.screen.note(f"falhou: {waiting[future][0]}\n{error}")
                 finished += 1
-                self.screen.progress(f"{finished} de {len(files)}")
+                self.screen.progress(f"{finished} de {len(files)}", finished / (len(files) + 2))
         for item in failed:          # one at a time: a lack of memory or an antivirus may have been the cause
             error = self.compile_one(plan, item)
             if error:
                 self.screen.note(f"falhou de novo: {item[0]}\n{error}")
                 raise Stop(f"O arquivo {item[0]} não compilou.")
-        self.screen.progress("juntando tudo")
+        self.screen.progress("juntando tudo", len(files) / (len(files) + 2))
         self.link(plan, output)
         self.screen.end()
 
@@ -300,29 +432,23 @@ class Builder:
         target = self.ready + "/nfsmw"
         data = target + "/gamedata"
         os.makedirs(data, exist_ok=True)
-        copies = []
-        for entry in sorted(os.listdir(game)):
-            source = os.path.join(game, entry)
-            if entry.lower() not in COPIED:
-                continue
-            if os.path.isfile(source):
-                copies.append((source, os.path.join(data, entry)))
-            for folder, _, names in os.walk(source):
-                copies += [(os.path.join(folder, n), os.path.join(data, os.path.relpath(os.path.join(folder, n), game))) for n in names]
-        pending = [(s, d) for s, d in copies if not same_file(s, d)]
-        size = sum(os.path.getsize(s) for s, _ in pending)
+        copies = [(os.path.join(game, name), os.path.join(data, name), size) for name, size in game_files(game)]
+        pending = [c for c in copies if not same_file(c[0], c[1])]
+        size = sum(c[2] for c in pending)
         free = shutil.disk_usage(self.ready).free
         if size + 200 * MB > free:
             raise Stop(f"Falta espaço no disco: são precisos {(size + 200 * MB) / GB:.1f} GB livres e há {free / GB:.1f} GB.")
         done = 0
-        for source, destination in pending:
-            os.makedirs(os.path.dirname(destination), exist_ok=True)
-            shutil.copy2(source, destination + ".parte")
-            os.replace(destination + ".parte", destination)
-            done += os.path.getsize(destination)
-            self.screen.progress(f"{100 * done // max(size, 1)}%")
+        for source, target_file, _ in pending:
+            os.makedirs(os.path.dirname(target_file), exist_ok=True)
+            shutil.copy2(source, target_file + ".parte")
+            os.replace(target_file + ".parte", target_file)
+            done += os.path.getsize(target_file)
+            self.screen.progress(f"{done / GB:.1f} de {size / GB:.1f} GB", done / max(size, 1))
         for name in os.listdir("port/package"):
             place = self.ready if name == "NFSMW.sh" else target
+            if name == "nfsmw.cfg" and os.path.exists(os.path.join(place, name)):
+                continue          # the player's own settings
             shutil.copyfile(os.path.join("port/package", name), os.path.join(place, name))
         shutil.copyfile(self.work + "/nfsmw.aarch64", target + "/nfsmw.aarch64")
         self.screen.end()
@@ -345,20 +471,29 @@ def check_binary(path):
         raise Stop("O programa gerado não está como deveria (formato ou tamanho).")
 
 
-def build(root, argument):
+def keep_awake(on):
+    """The PC does not go to sleep in the middle; the screen may turn off."""
+    if os.name == "nt":
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if on else 0x80000000)
+
+
+def build(root, argument, output=None, screen_type=Screen):
     log = open(os.path.join(root, "montador.log"), "a", encoding="utf-8", errors="replace")
-    screen = Screen(log)
+    screen = screen_type(log)
     screen.note(f"\n===== {time.strftime('%d/%m/%Y %H:%M:%S')} Python {sys.version.split()[0]}, {os.cpu_count()} processadores, "
                 f"{free_memory() / GB:.1f} GB de memória livre")
+    keep_awake(True)
     try:
         game = game_folder(argument)
         screen.note(f"jogo: {game}")
         screen.begin(1, "Conferindo o jogo")
         exe = check_game(game)
+        place = check_output(game, output or os.path.join(root, "pronto"))
+        screen.note(f"saída: {place}")
         free = shutil.disk_usage(root).free
         if free < 1.5 * GB and not os.path.exists(os.path.join(root, "trabalho", "nfsmw.aarch64")):
-            raise Stop(f"Falta espaço no disco do montador: são precisos 1,5 GB para trabalhar e há {free / GB:.1f} GB.")
-        builder = Builder(root, screen)
+            raise Stop(f"Falta espaço no disco deste programa: são precisos 1,5 GB para trabalhar e há {free / GB:.1f} GB.")
+        builder = Builder(root, screen, output=place)
         screen.end("ok")
         screen.begin(2, "Traduzindo o jogo")
         builder.translate(exe)
@@ -368,33 +503,64 @@ def build(root, argument):
         builder.assemble(game)
     except Stop as problem:
         screen.note(f"PAROU: {problem}")
-        print(f"\n\nNão deu certo.\n{problem}\nDetalhes: {os.path.join(root, 'montador.log')}")
+        screen.failed(str(problem))
         return 1
     except KeyboardInterrupt:
         print("\n\nInterrompido. Rode de novo para continuar de onde parou.")
         return 1
     except Exception as problem:  # noqa: BLE001 - whatever it is, the player gets a line and the log the rest
         screen.note(traceback.format_exc())
-        print(f"\n\nNão deu certo: {problem}\nDetalhes: {os.path.join(root, 'montador.log')}")
+        screen.failed(str(problem) or type(problem).__name__)
         return 1
-    print(f"\nPronto! Copie tudo o que está dentro de\n  {os.path.join(root, 'pronto')}\npara a pasta roms\\ports do cartão do console.")
+    finally:
+        keep_awake(False)
+    screen.finished(place)
     return 0
 
 
-def main():
+def check(request):
+    """What the window shows under each folder, before anything is done."""
+    answer = {"jogo_ok": False, "jogo": "", "saida_ok": False, "saida": "", "destino": ""}
+    game = None
+    try:
+        game = game_folder(request.get("jogo"))
+        check_game(game)
+        answer["jogo_ok"], answer["jogo"] = True, "Jogo encontrado, versão certa."
+    except (Stop, OSError) as problem:
+        answer["jogo"] = str(problem)
+    try:
+        if answer["jogo_ok"]:
+            answer["destino"] = check_output(game, request.get("saida"))
+            answer["saida_ok"] = True
+        elif (request.get("saida") or "").strip():
+            answer["destino"] = destination(request["saida"])
+    except (Stop, OSError) as problem:
+        answer["saida"] = str(problem)
+    print(json.dumps(answer), flush=True)
+    return 0
+
+
+def main(arguments=None):
+    arguments = sys.argv[1:] if arguments is None else arguments
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # port/montador/montar.py
+    if len(arguments) == 2 and arguments[0] in ("--conferir", "--janela"):
+        with open(arguments[1], encoding="utf-8-sig") as f:
+            request = json.load(f)
+        if arguments[0] == "--conferir":
+            return check(request)
+        return build(root, request.get("jogo"), request.get("saida"), WindowScreen)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # port/montador/montar.py
-    print("Montador do Need for Speed: Most Wanted para o console\n")
-    argument = " ".join(sys.argv[1:])
-    if not argument:
+    print("COMPILE SEU NFS MW\n")
+    game, output = (list(arguments) + ["", ""])[:2]
+    if not game:
         print("Arraste a pasta do jogo para esta janela (ou cole o caminho) e aperte Enter:")
         try:
-            argument = input("> ")
+            game = input("> ")
         except EOFError:
-            argument = ""
+            game = ""
         print()
-    return build(root, argument)
+    return build(root, game, output)
 
 
 if __name__ == "__main__":

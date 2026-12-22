@@ -1,6 +1,7 @@
 """The Windows builder (montador/montar.py): what it refuses, what it copies, and going on from where it stopped."""
 import hashlib
 import io
+import json
 import os
 import sys
 
@@ -94,3 +95,79 @@ def test_wrong_program_is_refused(tmp_path):
     (tmp_path / "p").write_bytes(b"MZ" + bytes(100))
     with pytest.raises(montar.Stop):
         montar.check_binary(str(tmp_path / "p"))
+
+
+def test_card_root_goes_to_its_ports_folder(tmp_path):
+    (tmp_path / "rom/ports").mkdir(parents=True)
+    (tmp_path / "a/ROMS/Ports").mkdir(parents=True)
+    assert montar.destination(str(tmp_path / "rom")) == str(tmp_path / "rom/ports")
+    assert montar.destination(str(tmp_path / "a")) == str(tmp_path / "a/ROMS/Ports")
+    assert montar.destination(str(tmp_path / "a/ROMS/Ports")) == str(tmp_path / "a/ROMS/Ports")
+
+
+def test_any_other_folder_is_used_as_it_is(tmp_path):
+    assert montar.destination(str(tmp_path / "nova pasta")) == str(tmp_path / "nova pasta")
+
+
+def test_card_without_ports_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(montar, "is_card_root", lambda p: True)
+    with pytest.raises(montar.Stop, match="ports"):
+        montar.destination(str(tmp_path))
+
+
+def test_output_inside_the_game_is_refused(game):
+    with pytest.raises(montar.Stop, match="dentro da pasta do jogo"):
+        montar.check_output(str(game), str(game / "CARS"))
+
+
+def test_output_that_cannot_be_written_is_refused(game, tmp_path):
+    (tmp_path / "arquivo").write_bytes(b"x")
+    with pytest.raises(montar.Stop, match="gravar"):
+        montar.check_output(str(game), str(tmp_path / "arquivo"))
+
+
+def test_check_leaves_nothing_behind(game, tmp_path):
+    montar.check_output(str(game), str(tmp_path / "nova/pasta"))
+    assert not (tmp_path / "nova").exists()
+
+
+def test_update_keeps_settings_and_save_of_the_card(game, builder, tmp_path):
+    builder.ready = str(tmp_path / "cartao")
+    builder.assemble(str(game))
+    (tmp_path / "cartao/nfsmw/nfsmw.cfg").write_bytes(b"mine")
+    save = tmp_path / "cartao/nfsmw/gamedata/Documents/save"
+    save.parent.mkdir()
+    save.write_bytes(b"career")
+    builder.assemble(str(game))
+    assert (tmp_path / "cartao/nfsmw/nfsmw.cfg").read_bytes() == b"mine"
+    assert save.read_bytes() == b"career"
+
+
+def test_translation_progress_only_grows():
+    lines = ["[*] speed.analysis.exe", "[*] Disassembling function 1000/26028...", "[*] Disassembling function 26000/26028...",
+             "[*] Discovery round 2: 6287 new", "[*] 40082 functions in 174s", "[*] x87 stack in locals: 1/2", "[*] 40082 lifted (50s)"]
+    seen = [f for f in map(montar.translation_fraction, lines) if f is not None]
+    assert len(seen) == 6 and seen == sorted(seen) and 0 < seen[0] and seen[-1] < 1
+
+
+def test_window_lines(capsys):
+    screen = montar.WindowScreen(io.StringIO())
+    screen.begin(3, "Compilando")
+    screen.progress("50 de 100", 0.5)
+    screen.end()
+    out = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [o["etapa"] for o in out] == [3, 3, 3]
+    assert out[0]["total"] < out[1]["total"] < out[2]["total"] <= 100
+    assert out[1]["texto"] == "50 de 100"
+
+
+def test_window_check(game, tmp_path, capsys):
+    request = tmp_path / "pedido.json"
+    request.write_text(json.dumps({"jogo": str(game), "saida": str(tmp_path / "sai")}), encoding="utf-8-sig")
+    assert montar.main(["--conferir", str(request)]) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["jogo_ok"] and answer["saida_ok"] and answer["destino"] == str(tmp_path / "sai")
+    request.write_text(json.dumps({"jogo": str(tmp_path), "saida": ""}), encoding="utf-8")
+    assert montar.main(["--conferir", str(request)]) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert not answer["jogo_ok"] and "speed.exe" in answer["jogo"] and not answer["saida_ok"]

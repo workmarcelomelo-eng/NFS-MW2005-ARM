@@ -1,7 +1,14 @@
-# Montador para Windows
+# COMPILE SEU NFS MW (montador para Windows)
 
-`Montar.bat` chama `montar.py` com o Python que vai junto. São quatro etapas: conferir o jogo, traduzir o `speed.exe` para C
-(`lift/`), compilar com o GCC da Arm e montar a pasta para o cartão. As instruções para o jogador estão em `LEIA-ME.txt`.
+`COMPILE SEU NFS MW.bat` abre a janela (`janela.ps1`, PowerShell e WPF, que todo Windows 10 e 11 já tem). Ela só mostra e
+pergunta; quem trabalha é `montar.py`, com o Python que vai junto, em quatro etapas: conferir o jogo, traduzir o `speed.exe`
+para C (`lift/`), compilar com o GCC da Arm e salvar na pasta escolhida. As instruções para o jogador estão em `LEIA-ME.txt`.
+
+Sem a janela, no Prompt de Comando, dentro da pasta extraída:
+
+```
+ferramentas\python\python.exe port\montador\montar.py "C:\pasta do jogo" "E:\"
+```
 
 ## Como gerar o zip
 

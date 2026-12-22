@@ -17,6 +17,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+NAME = "COMPILE-SEU-NFS-MW"
 PORT = ("LICENSE", "THIRD_PARTY_NOTICES.md", "config", "lift", "montador", "package", "runtime")
 TRIPLE = "aarch64-none-linux-gnu"
 # of the compiler: only what C and C++ need (the whole is 1 GB)
@@ -41,7 +42,7 @@ def text_copy(source, target):
     """Scripts of the console need LF, whatever the checkout has."""
     with open(source, "rb") as f:
         data = f.read()
-    if b"\0" not in data and not source.endswith(".bat"):
+    if b"\0" not in data and not source.endswith((".bat", ".ps1")):
         data = data.replace(b"\r\n", b"\n")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "wb") as f:
@@ -61,7 +62,7 @@ def main():
     ap.add_argument("--wheel", action="append", default=[])
     ap.add_argument("--zip", action="store_true")
     a = ap.parse_args()
-    top = os.path.join(a.target, "NFSMW-montador")
+    top = os.path.join(a.target, NAME)
     if os.path.exists(top):
         sys.exit(f"{top} already exists")
     for n in tracked(ROOT, *PORT):
@@ -69,7 +70,7 @@ def main():
             text_copy(os.path.join(ROOT, n), os.path.join(top, "port", n))
     for n in tracked(a.pcrecomp, "LICENSE", "tools/cpp", "tools/disasm", "tools/lift", "tools/pe", "tools/__init__.py"):
         text_copy(os.path.join(a.pcrecomp, n), os.path.join(top, "port/third_party/pcrecomp", n))
-    copy(os.path.join(HERE, "Montar.bat"), os.path.join(top, "Montar.bat"))
+    copy(os.path.join(HERE, "COMPILE SEU NFS MW.bat"), os.path.join(top, "COMPILE SEU NFS MW.bat"))
     copy(os.path.join(HERE, "LEIA-ME.txt"), os.path.join(top, "LEIA-ME.txt"))
     seen = set()
     with zipfile.ZipFile(a.gcc) as z:
@@ -100,7 +101,7 @@ def main():
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(top) for f in fs)
     print(f"{top}: {size / 1e6:.0f} MB")
     if a.zip:
-        out = shutil.make_archive(top, "zip", a.target, "NFSMW-montador")
+        out = shutil.make_archive(top, "zip", a.target, NAME)
         print(f"{out}: {os.path.getsize(out) / 1e6:.0f} MB")
 
 
