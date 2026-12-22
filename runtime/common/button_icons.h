@@ -5,6 +5,7 @@
 // follows runtime/sdl_gamepad.h; tests/runtime/test_button_icons.cpp holds the two together.
 #include "button_icon_art.h"
 #include <cstddef>
+#include <string>
 #include <vector>
 
 namespace button_icons {
@@ -114,6 +115,24 @@ enum Position : int { kBottom = 0, kRight, kLeft, kTop };
 inline const char* name(Position p, Style style) {
     static const char* const names[3][4] = {{"B", "A", "Y", "X"}, {"A", "B", "X", "Y"}, {"X", "O", "Quadrado", "Triângulo"}};
     return names[style == kXbox || style == kPlayStation ? style : kConsole][p];
+}
+
+// The title screen asks for a mouse click ("CLICK to continue"): the same line with the accept button. A text that is not
+// the game's own (a mod, another translation) stays. Bytes in the encoding of the game's language files.
+inline std::string titlePrompt(const std::string& original, Style style) {
+    static const char* const lines[][3] = {   // original, before the button, after it
+        {"CLICK to continue", "Press ", " to continue"},
+        {"Haz CLICK para continuar", "Pulsa ", " para continuar"},
+        {"CLIQUER pour continuer", "Appuyez sur ", " pour continuer"},
+        {"KLICKEN zum Fortfahren", "", " dr\xfc" "cken zum Fortfahren"},
+        {"Fai click per continuare", "Premi ", " per continuare"},
+        {"KLIKNIJ, aby kontynuowa\x82", "", ", aby kontynuowa\x82"},
+        {"KLICKA f\xf6r att forts\xe4tta", "Tryck ", " f\xf6r att forts\xe4tta"},
+        {"Jatka painamalla jotain n\xe4pp\xe4int\xe4", "Jatka painamalla ", ""},
+    };
+    if (style != kKeyboard)
+        for (const auto& l : lines) if (original == l[0]) return std::string(l[1]) + name(kBottom, style) + l[2];
+    return original;
 }
 
 }  // namespace button_icons

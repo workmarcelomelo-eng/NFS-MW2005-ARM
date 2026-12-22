@@ -135,6 +135,34 @@ static void mw_race_resolution(void) {
     RETN(0, 2);
 }
 
+/* sub_0057E960(chunk), cdecl: the game's texts, once per language file. Records of a hash and an offset, sorted by hash;
+ * the game turns the offsets into addresses. Here one record is then pointed at a text of ours: the title screen's
+ * prompt, which names the button to press (main.cpp nfs_title_prompt) instead of asking for a mouse click. */
+extern void nfs_title_prompt(const char* original, char* out, size_t size);
+static uint32_t title_prompt_text;            /* guest address of our text */
+static char title_prompt_original[64];
+void nfs_title_prompt_refresh(void) {         /* the button icons setting changed */
+    if (title_prompt_text) nfs_title_prompt(title_prompt_original, (char*)gp(title_prompt_text), sizeof title_prompt_original);
+}
+static void mw_language_loaded(void) {
+    const uint32_t chunk = ARG(0), title = 0x9B580B7Eu;   /* LS_TITLE_SCREEN_START_PROMPT_PC */
+    if (MEM32(chunk) != 0x39000u) { RETC(0); return; }
+    const uint32_t head = chunk + 8u, count = MEM32(head + 4u), table = MEM32(head + 8u) + head, texts = MEM32(head + 12u) + head;
+    MEM32(0x91CF78u) = count; MEM32(0x91CF84u) = MEM32(head) + head; MEM32(0x91CF80u) = table; MEM32(0x91CF7Cu) = texts;
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint32_t record = table + 8u * i, text = MEM32(record + 4u) + texts;
+        MEM32(record + 4u) = text;
+        if (MEM32(record) != title || strlen((const char*)gp(text)) >= sizeof title_prompt_original) continue;
+        strcpy(title_prompt_original, (const char*)gp(text));
+        if (!title_prompt_text) title_prompt_text = nfs_mw_alloc(sizeof title_prompt_original);
+        if (!title_prompt_text) continue;
+        nfs_title_prompt_refresh();
+        MEM32(record + 4u) = title_prompt_text;
+    }
+    g_ecx = count; g_edx = texts;
+    RETC(1);
+}
+
 /* sub_007F91BD(y, u, v, dst, dst_end), cdecl: one row of a story movie. The tables are filled by the game. */
 static void mw_movie_row(void) {
     const MovieRow row = {gp(ARG(0)), gp(ARG(1)), gp(ARG(2)), gp(0x908648u), gp(0x908E48u), gp(0x909648u)};
@@ -180,6 +208,7 @@ void (*nfs_override_lookup(uint32_t va))(void) {
     switch (va) {
     case 0x006C27D0u: return mw_race_resolution;
     case 0x007F91BDu: return mw_movie_row;
+    case 0x0057E960u: return mw_language_loaded;
     case 0x007B4580u: return mw_quick_play_message;
     case 0x007C4ADCu: return mw_memmove_back_tail_7;
     case 0x007C4AE4u: return mw_memmove_back_tail_6;

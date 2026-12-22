@@ -23,6 +23,7 @@ extern "C" int __llvm_profile_write_file(void) __attribute__((weak));  // clang 
 #include "runtime_log.h"
 #include "vkbd.h"
 #include "settings_menu.h"
+#include "button_icons.h"
 #include "sdl_gamepad.h"
 #include "guest_resolution.h"
 #include "render_size.h"
@@ -105,6 +106,20 @@ static void preparePadMapping(int index) {
     if (mapping) SDL_free(mapping);
 }
 
+// The title screen's prompt (shims_mw.c mw_language_loaded): the accept button of the chosen icons, or the game's own text
+// without a pad. Written again when the setting or the pad changes.
+extern "C" void nfs_title_prompt_refresh(void);
+extern "C" void nfs_title_prompt(const char* original, char* out, size_t size) {
+    const int style = settings_menu::state().value[settings_menu::kButtonIcons].load();
+    const std::string text = guestPadConnected() ? button_icons::titlePrompt(original, style < 0 ? button_icons::kConsole : static_cast<button_icons::Style>(style)) : original;
+    std::snprintf(out, size, "%s", text.c_str());
+    std::printf("[NFSMW] Title screen prompt: %s\n", out);
+}
+static void padConnected(bool connected) {
+    setGuestPadConnected(connected);
+    nfs_title_prompt_refresh();
+}
+
 static SDL_GameController* openPad(int index) {
     preparePadMapping(index);
     if (!SDL_IsGameController(index)) return nullptr;
@@ -112,7 +127,7 @@ static SDL_GameController* openPad(int index) {
     if (c) {
         std::printf("Connected GameController: %s\n", SDL_GameControllerName(c));
         if (char* m = SDL_GameControllerMapping(c)) { std::printf("[NFSMW PAD] active mapping: %s\n", m); SDL_free(m); }
-        setGuestPadConnected(true);
+        padConnected(true);
     }
     return c;
 }
@@ -169,6 +184,7 @@ static void settingsMenuStep(int dx, int dy) {
         settings_menu::change(setting, dx, g_settingsFile);
         if (setting == settings_menu::kFrameCap)
             setGuestFrameLimit(settings_menu::framesPerSecond(settings_menu::settings()[setting], settings_menu::state().value[setting]));
+        if (setting == settings_menu::kButtonIcons) nfs_title_prompt_refresh();
         if (setting == settings_menu::kDistantObjects)
             nfs_scenery_scale = settings_menu::sceneryScale(settings_menu::state().value[setting]);
     }
@@ -813,7 +829,7 @@ int main(int argc, char** argv) {
                     v.push_back({f, len, b, a, value, name});
                 }
                 std::printf("[NFSMW] pad script: %zu taps\n", v.size());
-                setGuestPadConnected(true);
+                padConnected(true);
                 return v;
             }();
             const uint32_t fr = getD3D9PresentCount();
@@ -887,7 +903,7 @@ int main(int argc, char** argv) {
                         controller = nullptr;
                         g_gamepad.releaseAll(padSetKey);
                         publishGamepad();
-                        setGuestPadConnected(false);
+                        padConnected(false);
                     }
                     break;
 

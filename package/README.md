@@ -85,7 +85,8 @@ em cada tela.
 | L1 e L3 | M e T | Funções extras de algumas telas |
 | Direcional | Setas | Escolher; girar o carro no Showcase |
 
-Na corrida, "Enter" é o direcional para cima e "Esc" é o START, e os ícones acompanham.
+Na corrida, "Enter" é o direcional para cima e "Esc" é o START, e os ícones acompanham. A tela inicial também pede o botão de aceitar
+("Press B to continue") no lugar do clique do mouse.
 
 ## Log e problemas comuns
 
