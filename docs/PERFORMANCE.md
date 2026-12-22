@@ -462,3 +462,25 @@ Nenhuma das 200 funções mais quentes cresceu.
 - `/proc/self/io` não existe no kernel do console: o antigo contador `process reads` marcava sempre 0. O novo é
   `loader threads read`.
 - RAM: pico de 795 MB, estável em 19 minutos.
+
+## 24. O som na perseguição (22/12/2026)
+
+- **Perfil de uma perseguição** (`perf` a 397 Hz; o gravador derrubou o jogo para 11 a 20 FPS, então só valem as proporções):
+  thread do jogo 19,8 ms por quadro sem polícia e 36,7 com polícia, espalhados em centenas de funções de física e IA; thread
+  de som 3,2 e 9,5 ms, concentrados em poucas.
+- **Feito:** mistura, mudança de tom e decodificação ADPCM em C/NEON (`runtime/common/audio_math.h`), com amostras iguais bit a
+  bit às do original (`check_state_pass.sh`). No RG52 Mini: 874 → 291 ns, 3208 → 1458 ns e 5833 → 2041 ns por chamada. As
+  cadeias geradas do mixer são lidas direto da memória, sem o decodificador byte a byte (ganho não medido em separado).
+- **Corrigido:** os shims eram compilados sem `-ffp-contract=off`, então as funções nativas podiam arredondar diferente do teste.
+
+| Sessões na carreira | Antes (17 min) | Depois (9 min) |
+|---|---|---|
+| Trechos de 4 s a 29,5 FPS ou mais | 53% | 88% |
+| Idem, só os 5 primeiros minutos, ambos a 2,0 GHz | 69% | 83% |
+| Pior trecho | 19,5 | 25,0 |
+| Engasgos por minuto | 5,3 | 3,0 |
+| Thread de som, 1200 a 1500 desenhos | 4,2 ms | 2,9 ms |
+| Espera `events/threads` do jogo, idem | 3,4 ms | 2,3 ms |
+
+- **Ressalva:** não é a mesma perseguição. A segunda sessão começou fria (39 °C contra uma sequência de testes), ficou sempre a
+  2,0 GHz e teve cenas mais leves. A comparação dos 5 primeiros minutos é a mais justa, mas também não é idêntica.
