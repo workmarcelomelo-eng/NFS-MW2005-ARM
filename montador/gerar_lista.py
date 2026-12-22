@@ -50,6 +50,8 @@ def make(build):
     names = sorted({line.split()[-1] for line in symbols.splitlines()})
     libraries = {lib: [n for n in names if re.match(prefix, n)] for lib, prefix in LIBRARIES}
     options = [a for a in link[1:] if a.startswith("-") and a not in ("-o", "-lm", "-ldl", "-lpthread")]
+    # Ubuntu's compiler asks the linker for this by default and Arm's does not: a workaround for a Cortex-A53 erratum
+    options.append("-mfix-cortex-a53-843419")
     return {"groups": groups, "files": files, "libraries": {k: v for k, v in libraries.items() if v}, "link": options}
 
 
