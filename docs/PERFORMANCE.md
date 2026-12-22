@@ -510,4 +510,21 @@ Console, corrida automática (`NFSMW_KEY_SCRIPT`, pasta de saves vazia), duas co
 
 - **Ressalva:** cerca de 6 a 7% acima de 600 desenhos, valor aproximado: as corridas não são idênticas e duas da mesma versão
   diferem em até 0,8 ms. Uma terceira corrida da versão anterior ficou de fora porque a cena parou em 1161 desenhos. Não houve
-  polícia nessas corridas: a perseguição ainda precisa ser medida.
+  polícia nessas corridas.
+
+Sessão na carreira com perseguição (7,7 min), contra a da seção 24 (8,9 min):
+
+| | Seção 24 | Esta |
+|---|---|---|
+| Trechos de 4 s a 29,5 FPS ou mais | 88% | 62% |
+| Trechos a 28 FPS ou mais | 95% | 91% |
+| Pior trecho | 25,0 | 23,3 |
+| Engasgos por minuto | 3,0 | 4,2 |
+| Desenhos por quadro, som por quadro | 948, 2,7 ms | 1010, 3,1 ms |
+| Temperatura média, menor clock | 71 °C, 2016 MHz | 79 °C, 1416 MHz |
+
+- **Ganho não confirmado na perseguição.** A sessão foi mais pesada e mais quente (começou a 57 °C, logo depois das corridas
+  automáticas; a outra a 41 °C). Descontando desenhos e som (usado como medida indireta da quantidade de carros) e só com o clock
+  cheio, a versão nova dá -0,2 ms por quadro, com incerteza de 0,5: não se distingue de zero. Alguns grupos de trechos
+  parecidos melhoraram (-1 a -2 ms) e outros pioraram (+1 a +2 ms).
+- O jogador não notou nada de errado na imagem, nos carros ou na polícia; o jogo fechou normalmente. RAM: pico de 806 MB.
