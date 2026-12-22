@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 #undef RECOMP_GENERATED_CODE
 #include "arm64_guest.h"
@@ -76,6 +77,32 @@ typedef struct { int done, depth; RecompCpu cpu; uint8_t data[DATA_SIZE], arena[
 static Result *ref, *now;
 static RecompCpu cpu0;
 
+static void put(uint32_t va, uint32_t v) { memcpy(BASE + va, &v, 4); }
+static void putf(uint32_t va, float f) { memcpy(BASE + va, &f, 4); }
+/* The sound mixer's loops take counts and buffers no random state gives them: real-looking arguments, with the odd
+ * ones (no samples, unaligned or overlapping buffers, raw blocks) in some of the cases. */
+#define AUDIO_CASES 200
+static int is_audio(uint32_t va) { return va == 0x00825270u || va == 0x00827860u || va == 0x00828CE9u; }
+static void audio_arguments(uint32_t va, int c, int typical) {
+    const uint32_t a = STACK + 4, src = ARENA + 0x1000, dst = ARENA + 0x4000;
+    const uint32_t odd = !typical && c % 3 == 1 ? 4u * (1 + rnd() % 3) : 0;
+    for (uint32_t i = 0; i < 0x3000; i += 4) { putf(src + i, (int16_t)rnd()); putf(dst + i, (int16_t)rnd() * 0.5f); }
+    if (va == 0x00825270u) {                                     /* n, gain, source, destination (added to) */
+        put(a, typical ? 256 : c % 10 == 0 ? 0 : c % 2 ? 1 + rnd() % 256 : 16 * (1 + rnd() % 16));
+        putf(a + 4, (rnd() % 1000) / 1000.0f); put(a + 8, src + odd);
+        put(a + 12, !typical && c % 7 == 3 ? src + 4 * (rnd() % 24) : dst + (c % 5 == 2 ? 4 : 0));
+    } else if (va == 0x00827860u) {              /* n, source, destination, &index, &fraction, whole step, fraction step */
+        put(a, typical ? 256 : rnd() % 270); put(a + 4, src); put(a + 8, dst + odd);
+        put(a + 12, ARENA + 64); put(a + 16, ARENA + 68); put(ARENA + 64, rnd() % 4); put(ARENA + 68, rnd() << 8 ^ rnd());
+        put(a + 20, typical ? 1 : rnd() % 4); put(a + 24, c % 6 == 0 ? 0 : rnd() << 8 ^ rnd());
+    } else {                                                     /* {samples left, last, one before, source, destination} */
+        put(a, ARENA + 64); put(ARENA + 64, typical ? 28 * 9 : (int)(rnd() % 260) - 10);
+        putf(ARENA + 68, (int16_t)rnd()); putf(ARENA + 72, (int16_t)rnd()); put(ARENA + 76, src + odd + (typical ? 0 : rnd() % 4)); put(ARENA + 80, dst);
+        for (uint32_t i = 0; i < 0x1000; ++i) BASE[src + i] = (uint8_t)(rnd() % (typical ? 0x40 : 0x100));
+        if (!typical && c % 4 == 0) for (uint32_t i = 0; i < 0x1000; i += 1 + rnd() % 20) BASE[src + i] = 0xEE;
+    }
+}
+
 /* Random state can recurse without end: that is a run that gave up, like a loop that never ends. */
 static void fault(int n) { (void)n; siglongjmp(stop, 1); }
 /* In a child: whatever address a random pointer hits, the next run starts from the same memory. */
@@ -120,6 +147,7 @@ static const char* different(int ftol, uint32_t va) {
     if (!same(&n->st_win[r->fp_sp], &r->st_win[r->fp_sp], 8 * sizeof(double))) return "x87 values";
     if (n->r_ebx != r->r_ebx || n->r_esp != r->r_esp || n->r_esi != r->r_esi || n->r_edi != r->r_edi || n->r_ebp != r->r_ebp) return "saved registers";
     if (!same(now->arena, ref->arena, ARENA_SIZE)) return "arena";
+    if (va == 0x00827860u) memcpy(now->data + (0x90C8E0u - DATA), ref->data + (0x90C8E0u - DATA), 0x50);  /* its scratch */
     if (!same(now->data, ref->data, DATA_SIZE)) return "data";
     if (r->r_esp <= STACK + 512 && r->r_esp > STACK - STACK_SIZE)      /* below esp it is dead */
     {
@@ -145,10 +173,27 @@ int main(int argc, char** argv) {
     const stack_t alt = {.ss_sp = malloc(65536), .ss_size = 65536};
     struct sigaction sa = {.sa_handler = fault, .sa_flags = SA_ONSTACK};
     sigaltstack(&alt, NULL); sigaction(SIGSEGV, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
+    if (argc > 5) {                                                       /* "bench": the loops against the original, ns per call */
+        for (size_t t = 0; t < sizeof tests / sizeof *tests; ++t) {
+            if (!is_audio(tests[t].va)) continue;
+            double ns[2] = {1e30, 1e30};
+            for (int k = 0; k < 2000; ++k) {
+                memset(&cpu0, 0, sizeof cpu0); cpu0.r_esp = STACK; cpu0.fp_sp = 120; cpu0.fpu_cw = 0x027F;
+                rs = 0x9E3779B97F4A7C15ull * (k / 2 + 1u);
+                audio_arguments(tests[t].va, 6, 1);
+                struct timespec x, y; g_cpu = cpu0; g_backedges = 0;
+                if (sigsetjmp(stop, 1)) { printf("bench stopped\n"); return 1; }
+                clock_gettime(CLOCK_MONOTONIC, &x); (k & 1 ? tests[t].now : tests[t].ref)(); clock_gettime(CLOCK_MONOTONIC, &y);
+                const double d = (y.tv_sec - x.tv_sec) * 1e9 + (y.tv_nsec - x.tv_nsec); if (d < ns[k & 1]) ns[k & 1] = d;
+            }
+            printf("%08X: %.0f ns before, %.0f ns now (x%.2f)\n", tests[t].va, ns[0], ns[1], ns[0] / ns[1]);
+        }
+        return 0;
+    }
     long ran = 0, skipped = 0, never = 0; int bad = check_ftol(); (void)argc;
     for (size_t t = shard; t < sizeof tests / sizeof *tests; t += shards) {
         int ok = 0;
-        for (int c = 0; c < cases; ++c) {
+        for (int c = 0; c < (is_audio(tests[t].va) ? AUDIO_CASES : cases); ++c) {
             rs = 0x9E3779B97F4A7C15ull * (tests[t].va + 977u * (unsigned)c + 1u);
             const int special = !tests[t].ftol && c % 4 == 3;
             for (uint32_t i = 0; i < ARENA_SIZE; i += 4) { const uint32_t w = word(special); memcpy(BASE + ARENA + i, &w, 4); }
@@ -158,6 +203,7 @@ int main(int argc, char** argv) {
             cpu0.r_esi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_edi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_ebp = STACK + 64; cpu0.r_esp = STACK;
             cpu0.fp_sp = 120; cpu0.fpu_cw = 0x027F;
             for (int i = 100; i < 140; ++i) cpu0.st_win[i] = (int32_t)rnd() / 65536.0;
+            if (is_audio(tests[t].va)) audio_arguments(tests[t].va, c, 0);
             if (!run(tests[t].ref, ref)) { ++skipped; continue; }
             const char* what = run(tests[t].now, now) ? different(tests[t].ftol, tests[t].va) : "stopped";
             if (!what && now->depth) what = "depth";
@@ -170,6 +216,7 @@ int main(int argc, char** argv) {
             if (what) { if (++bad <= 20) printf("DIFFERENT %08X case %d: %s (eax %08X/%08X ecx %08X/%08X edx %08X/%08X)\n", tests[t].va, c, what,
                     ref->cpu.r_eax, now->cpu.r_eax, ref->cpu.r_ecx, now->cpu.r_ecx, ref->cpu.r_edx, now->cpu.r_edx); break; }
         }
+        if (is_audio(tests[t].va)) { printf("%08X: %d sound cases compared\n", tests[t].va, ok); if (ok < AUDIO_CASES / 2) ++bad; }
         never += !ok;
     }
     printf("shard %d: %ld runs compared, %ld gave up, %ld functions never finished, %d different\n",

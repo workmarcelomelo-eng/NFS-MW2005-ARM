@@ -167,6 +167,7 @@ void mw_box_in_frustum(void) {
     const float* planes = (const float*)ADDR(MEM32(g_ecx) + 0x140u);
     RETN(hot_box_in_frustum(planes, (const float*)ADDR(ARG(0)), (const float*)ADDR(ARG(1)), gp(ARG(2))), 3);
 }
+#include "common/audio_natives.inc"
 
 void (*nfs_override_lookup(uint32_t va))(void) {
     switch (va) {

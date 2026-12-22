@@ -63,7 +63,7 @@ if(EXISTS "${SHIM_SOURCES}")
     target_compile_definitions(nfs_shims PRIVATE
         RECOMP_STRICT_ICALL RECOMP_LOCAL_REGS RECOMP_X87_WINDOW "RECOMP_MEM_QUAL="
         RECOMP_TLS=__thread RECOMP_TLS_STRUCT NFS_X87_LOCAL NFS_PARALLEL_GUEST NFS_FIXED_GUEST_BASE=0x1000000000ULL)
-    target_compile_options(nfs_shims PRIVATE -O2 -fexceptions -Wall -Wextra)
+    target_compile_options(nfs_shims PRIVATE -O2 -fexceptions -ffp-contract=off -Wall -Wextra)  # rounds as the lifted code
 endif()
 
 # --- Executable -----------------------------------------------------------------------------------------

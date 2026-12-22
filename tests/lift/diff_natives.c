@@ -15,5 +15,6 @@ void mw_box_in_frustum(void) {
     g_eax = hot_box_in_frustum(planes, (const float*)ADDR(ARG(0)), (const float*)ADDR(ARG(1)), gp(ARG(2)));
     g_esp += 16u;
 }
+#include "common/audio_natives.inc"
 void mw_d3dx_matrix_multiply(void) {}
 void mw_d3dx_vec4_transform(void) {}

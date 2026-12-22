@@ -8,3 +8,6 @@
 0x006CF2B0 native:mw_box_in_frustum box against the view's planes, one per mesh and view (hot_math.h)
 0x007E7D5E native:mw_d3dx_matrix_multiply import thunk of D3DXMatrixMultiply
 0x007E7D64 native:mw_d3dx_vec4_transform import thunk of D3DXVec4Transform
+0x00825270 native:mw_mix_add sound: one voice added to the mix (runtime/common/audio_math.h)
+0x00827860 native:mw_resample sound: a voice at another pitch, linear interpolation (audio_math.h)
+0x00828CE9 native:mw_adpcm_decode sound: EA-XA ADPCM blocks to floats (audio_math.h)

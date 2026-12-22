@@ -899,7 +899,33 @@ void dynamicThunk(){
     };
     auto byte=[&](){return *static_cast<const uint8_t*>(ptr(pc++,1));};
     auto word=[&](){uint32_t value=read32(pc);pc+=4;return value;};
+    // The forms the mixer's chains are made of, straight from memory (the general decoder below, a byte at a time, was a
+    // sixth of the sound thread). Anything else, and every check that can fail, falls through to it with pc untouched.
+    const uint8_t* const flat=static_cast<const uint8_t*>(ptr(start,65536+16))-start;
+    auto at32=[&](uint32_t va){uint32_t value;std::memcpy(&value,flat+va,4);return value;};
     for(unsigned steps=0;steps<4096&&pc-start<65536;++steps){
+        const uint8_t* const code=flat+pc;
+        switch(code[0]){
+        case 0x56:
+            if(!saved||code[1]!=0xe8)break;
+            ++arguments;++totalArguments;stackCleared=false;++steps;pc+=6;                         // push esi; call
+            eax=callTarget(pc+at32(pc-4));pending=false;continue;
+        case 0x89:
+            if(code[1]==0x46){write32(esi+uint32_t(int32_t(int8_t(code[2]))),eax);pc+=3;continue;}  // mov [esi+d8],eax
+            if(code[1]==0x86){write32(esi+at32(pc+2),eax);pc+=6;continue;}
+            break;
+        case 0x83:
+            if(code[1]==0xc6){esi+=int8_t(code[2]);compared=false;pc+=3;continue;}                  // add esi,d8
+            break;
+        case 0x81:
+            if(code[1]==0xc6){esi+=at32(pc+2);compared=false;pc+=6;continue;}
+            break;
+        case 0x8b:
+            if(code[1]==0x46){eax=read32(esi+uint32_t(int32_t(int8_t(code[2]))));pc+=3;continue;}   // mov eax,[esi+d8]
+            if(code[1]==0x06){eax=read32(esi);pc+=2;continue;}
+            break;
+        default:break;
+        }
         uint32_t instruction=pc;uint8_t op=byte();
         if(op==0x56){if(!saved){saved=1;}else{++arguments;++totalArguments;pending=true;stackCleared=false;}continue;}
         if(op==0xe8&&pending){int32_t delta=static_cast<int32_t>(word());uint32_t target=pc+delta;
