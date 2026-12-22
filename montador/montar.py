@@ -111,13 +111,23 @@ class WindowScreen(Screen):
         self.send(pronto=place)
 
 
+# what the translator says, and the part of its time gone by then (measured on a PC with 6 cores)
+MARKS = (("Discovery round 2", 0.3), ("Data scan: probed", 0.38), ("Successfully disassembled", 0.43), (" functions in ", 0.76),
+         ("x87 stack in locals", 0.86), (" lifted (", 0.97))
+
+
+def glide(reached, seconds):
+    """Between two marks the bar keeps moving, slower and slower, and never gets to the next one."""
+    ahead = min([f for _, f in MARKS if f > reached] + [1.0])
+    return reached + 0.95 * (ahead - reached) * (1 - 1 / (1 + seconds / 50))
+
+
 def translation_fraction(line):
     """How far the translation is, from what the translator says; None when the line does not tell."""
     m = re.search(r"Disassembling function (\d+)/(\d+)", line)
     if m:
         return 0.04 + 0.24 * int(m[1]) / int(m[2])
-    for text, fraction in (("Discovery round 2", 0.3), ("Data scan: probed", 0.45), ("Successfully disassembled", 0.6),
-                           (" functions in ", 0.76), ("x87 stack in locals", 0.86), (" lifted (", 0.97)):
+    for text, fraction in MARKS:
         if text in line:
             return fraction
     return None
@@ -310,14 +320,17 @@ class Builder:
         env = clean_environment({"PCRECOMP": os.path.abspath("port/third_party/pcrecomp"), "MW_EXE_SHA1": SPEED_SHA1,
                                  "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"})
         python = [sys.executable, "-u"]
-        done, reached = threading.Event(), [0.0]
+        done, reached = threading.Event(), [0.0, time.time()]
 
         def news(line):
-            reached[0] = max(reached[0], translation_fraction(line) or 0)
+            fraction = translation_fraction(line) or 0
+            if fraction > reached[0]:
+                reached[:] = [fraction, time.time()]
 
         def clock():
             while not done.wait(1):
-                self.screen.progress(f"{int(100 * reached[0])}%", reached[0])
+                fraction = glide(reached[0], time.time() - reached[1])
+                self.screen.progress(f"{int(100 * fraction)}%", fraction)
         ticker = threading.Thread(target=clock, daemon=True)
         ticker.start()
         try:

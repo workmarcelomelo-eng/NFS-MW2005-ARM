@@ -171,3 +171,8 @@ def test_window_check(game, tmp_path, capsys):
     assert montar.main(["--conferir", str(request)]) == 0
     answer = json.loads(capsys.readouterr().out)
     assert not answer["jogo_ok"] and "speed.exe" in answer["jogo"] and not answer["saida_ok"]
+
+
+def test_bar_moves_between_marks_without_passing_the_next():
+    seen = [montar.glide(0.43, seconds) for seconds in (0, 10, 60, 600, 100000)]
+    assert seen[0] == 0.43 and seen == sorted(seen) and seen[2] > 0.55 and seen[-1] < 0.76
