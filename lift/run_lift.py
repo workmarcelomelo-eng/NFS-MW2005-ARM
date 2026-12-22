@@ -8,7 +8,7 @@ Origin and licence: THIRD_PARTY_NOTICES.md.
       function's BASIC BLOCK ranges, so lifting can re-decode without paying
       for the whole discovery again.
 
-  run_lift.py lift  <analysis.exe> <catalog.json> <outdir> [--split N] [--names names.json] [--prefix P]
+  run_lift.py lift  <analysis.exe> <catalog.json> <outdir> [--split N] [--prefix P] [--plain] [--only VA,VA]
       Lift every catalogued function with lift32.Lifter and write:
         recomp_NNNN.c          the functions, N per file
         recomp_funcs.h         declarations
@@ -34,6 +34,7 @@ PCRECOMP = os.environ.get(
 for sub in ("pe", "disasm", "lift"):
     sys.path.insert(0, os.path.join(PCRECOMP, "tools", sub))
 
+import state_pass                                   # noqa: E402
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32  # noqa: E402
 from pe_analyze import analyze_pe, build_iat_map   # noqa: E402
 import disasm32                                     # noqa: E402,F401
@@ -69,7 +70,7 @@ def cmd_catalog(exe, seeds_path, out):
     print(f"[*] wrote {out}")
 
 
-def rebuild(md, img, base, fd):
+def rebuild(md, img, base, fd, decode=True):
     """A disasm32.Function with full capstone operands, from a catalog entry."""
     f = Function(address=fd["address"], end=fd["end"], size=fd["size"],
                  name=f"sub_{fd['address']:08X}", is_thunk=fd["is_thunk"],
@@ -78,7 +79,7 @@ def rebuild(md, img, base, fd):
     f.calls_to = set(fd["calls_to"])
     for s, e, succ, ex in fd["blocks"]:
         b = BasicBlock(start=s, end=e, successors=list(succ), is_exit=bool(ex))
-        for ins in md.disasm(img[s - base:e - base], s):
+        for ins in md.disasm(img[s - base:e - base], s) if decode else ():
             b.instructions.append(Instruction(ins.address, ins.size, ins.mnemonic,
                                               ins.op_str, bytes(ins.bytes),
                                               list(ins.operands)))
@@ -97,74 +98,103 @@ def read_va_list(path):
     return out
 
 
-def cmd_lift(exe, catalog, outdir, split=400, names_path=None, prefix=""):
-    import pefile
+FTOL2 = 0x007C4B80            # MSVC _ftol2: inlined at every call (arm64_guest.h NFS_FTOL)
+# Reached only through a table whose entry the host may replace at run time (shims_mw.c nfs_override_lookup).
+DISPATCHED = {0x007B4580}
+
+
+class LiftJob:
+    """Everything a worker needs; each process builds its own capstone and Lifter from it."""
+
+    def __init__(self, exe, catalog):
+        import pefile
+        info = analyze_pe(exe)
+        self.iat = build_iat_map(info)
+        pe = pefile.PE(exe, fast_load=True)
+        self.base = pe.OPTIONAL_HEADER.ImageBase
+        self.img = pe.get_memory_mapped_image()
+        self.fds = json.load(open(catalog))["functions"]
+        self.lifted = {fd["address"] for fd in self.fds}
+        cfg = os.path.join(HERE, "..", "config")
+        self.overrides = read_va_list(os.path.join(cfg, "overrides.txt"))
+        self.excluded = read_va_list(os.path.join(cfg, "exclude.txt"))
+        self.scaled = read_va_list(os.path.join(cfg, "scaled.txt"))
+        lost = [v for v in self.scaled if not any(s <= v < e for fd in self.fds for s, e, _, _ in fd["blocks"])]
+        if lost:
+            raise SystemExit(f"config/scaled.txt: not in any function: {[hex(v) for v in lost]}")
+        self.natives = {a: r.split()[0][7:] for a, r in self.overrides.items() if r.startswith("native:")}
+        # Each speed.exe build has its own hook sites, keyed by the full SHA-1.
+        sha1 = os.environ.get("MW_EXE_SHA1", "")
+        self.hooks = read_va_list(os.path.join(cfg, f"hooks-{sha1}.txt") if sha1 else
+                                  os.path.join(cfg, "hooks.txt"))
+        self.facts = None
+
+    def decoder(self):
+        md = Cs(CS_ARCH_X86, CS_MODE_32)
+        md.detail = True
+        return md
+
+
+JOB = None                    # set before the worker processes fork
+
+
+def summarize_range(span):
+    md, out = JOB.decoder(), {}
+    for fd in JOB.fds[span[0]:span[1]]:
+        f = rebuild(md, b"", 0, fd, decode=False)
+        out[f.address] = state_pass.summarize(
+            f, lambda b: md.disasm(JOB.img[b.start - JOB.base:b.end - JOB.base], b.start))
+    return out
+
+
+def find_facts(pool, spans):
+    summaries = {}
+    for part in pool.imap(summarize_range, spans):
+        summaries.update(part)
+    natives = {a: (0, 0) for a in JOB.overrides}
+    natives[FTOL2] = (-1, 1)
+    # A hook site hands the host the shared x87 stack in the middle of a function.
+    locked = [fd["address"] for fd in JOB.fds if any(s <= h < e for s, e, _, _ in fd["blocks"] for h in JOB.hooks)]
+    facts, indirect = state_pass.analyze(summaries, natives, locked)
+    if indirect:
+        print("[*] some indirect call reads the callee's flags: every function returns them", flush=True)
+    return facts
+
+
+def lift_range(span):
+    """C text of the functions fds[span] and what the statistics need."""
     from lift32 import Lifter
-    info = analyze_pe(exe)
-    iat = build_iat_map(info)
-    module = os.path.basename(exe)
-    pe = pefile.PE(exe, fast_load=True)
-    base = pe.OPTIONAL_HEADER.ImageBase
-    img = pe.get_memory_mapped_image()
-    cat = json.load(open(catalog))
-    fds = cat["functions"]
-    lifted = {fd["address"] for fd in fds}
-    names = {}
-    if names_path and os.path.exists(names_path):
-        names = {int(k, 16): v for k, v in json.load(open(names_path)).items()}
-    cfg = os.path.join(HERE, "..", "config")
-    overrides = read_va_list(os.path.join(cfg, "overrides.txt"))
-    excluded = read_va_list(os.path.join(cfg, "exclude.txt"))
-    # Each speed.exe build has its own hook sites, keyed by the full SHA-1.
-    sha1 = os.environ.get("MW_EXE_SHA1", "")
-    hooks = read_va_list(os.path.join(cfg, f"hooks-{sha1}.txt") if sha1 else
-                         os.path.join(cfg, "hooks.txt"))
-    md = Cs(CS_ARCH_X86, CS_MODE_32)
-    md.detail = True
-    lifter = Lifter(iat_map=iat, func_names={}, lifted=lifted, precise_carry=True,
-                    hook_sites=set(hooks))
-    os.makedirs(outdir, exist_ok=True)
-    for fn in os.listdir(outdir):
-        if fn.startswith(prefix + "recomp_") and fn.endswith((".c", ".h")):
-            os.remove(os.path.join(outdir, fn))
-
-    stats = collections.Counter()
-    unimpl = collections.Counter()
-    unimpl_sites = collections.defaultdict(list)
-    failed = []
-    entries = []
-    t0 = time.time()
-    chunk, idx, lines_total = [], 0, 0
-
-    def flush():
-        nonlocal chunk, idx, lines_total
-        if not chunk:
-            return
-        p = os.path.join(outdir, f"{prefix}recomp_{idx:04d}.c")
-        with open(p, "w", newline="\n") as fh:
-            fh.write(f"/* AUTO-GENERATED from {module} by run_lift.py (pcrecomp lift32). DO NOT EDIT, DO NOT COMMIT. */\n")
-            fh.write(f'#define RECOMP_GENERATED_CODE\n#include "recomp_types.h"\n#include "{prefix}recomp_funcs.h"\n#include <math.h>\n#include <string.h>\n\n')
-            body = "\n\n".join(chunk)
-            fh.write(body)
-            lines_total += body.count("\n")
-        idx += 1
-        chunk = []
-
-    for n, fd in enumerate(fds):
+    job, md = JOB, JOB.decoder()
+    lifter = Lifter(iat_map=job.iat, func_names={}, lifted=job.lifted, precise_carry=True,
+                    hook_sites=set(job.hooks))
+    chunk, stats, failed = [], collections.Counter(), []
+    unimpl, unimpl_sites = collections.Counter(), collections.defaultdict(list)
+    for fd in job.fds[span[0]:span[1]]:
         a = fd["address"]
         try:
-            if a in overrides:
-                code = (f"/* OVERRIDE: {overrides[a]} */\n"
+            if a in job.natives:
+                code = (f"/* NATIVE: {job.overrides[a]} */\nvoid {job.natives[a]}(void);\n"
+                        f"void sub_{a:08X}(void) {{ {job.natives[a]}(); }}")
+                stats["overridden"] += 1
+            elif a in job.overrides:
+                code = (f"/* OVERRIDE: {job.overrides[a]} */\n"
                         f"void sub_{a:08X}(void) {{ recomp_func_t _f = recomp_lookup_manual(0x{a:08X}u);"
                         f" if (_f) {{ _f(); return; }} RECOMP_UNIMPL(0x{a:08X}u, \"override missing\"); }}")
                 stats["overridden"] += 1
-            elif a in excluded:
-                code = (f"/* EXCLUDED: {excluded[a]} */\n"
+            elif a in job.excluded:
+                code = (f"/* EXCLUDED: {job.excluded[a]} */\n"
                         f"void sub_{a:08X}(void) {{ RECOMP_UNIMPL(0x{a:08X}u, \"excluded: not code\"); }}")
                 stats["excluded"] += 1
             else:
-                f = rebuild(md, img, base, fd)
-                code = lifter.lift_function(f)
+                code = lifter.lift_function(rebuild(md, job.img, job.base, fd))
+                if job.facts:
+                    code = state_pass.rewrite(
+                        code, job.facts[a],
+                        of=lambda t: None if t in job.overrides else job.facts.get(t),
+                        inlined={FTOL2: "NFS_FTOL();"},
+                        direct=lambda t: t in job.lifted and t not in DISPATCHED)
+                    code = state_pass.scale_constants(code, {v: w for v, w in job.scaled.items() if any(
+                        s <= v < e for s, e, _, _ in fd["blocks"])})
         except Exception as ex:  # noqa: BLE001
             failed.append((a, repr(ex)))
             code = (f"/* LIFT FAILED: {ex!r} */\n"
@@ -175,19 +205,60 @@ def cmd_lift(exe, catalog, outdir, split=400, names_path=None, prefix=""):
                 unimpl[key] += 1
                 if len(unimpl_sites[key]) < 10:
                     unimpl_sites[key].append(f"{a:08X}")
-            if "RECOMP_ICALL(" in line:
+            if "RECOMP_ICALL(" in line or "NFS_ICALL(" in line:
                 stats["icall_sites"] += 1
-            if "RECOMP_ITAIL(" in line:
+            if "RECOMP_ITAIL(" in line or "NFS_TAIL(" in line:
                 stats["itail_sites"] += 1
-        if names.get(a):
-            code = f"/* {names[a]} */\n" + code
         chunk.append(code)
-        entries.append(a)
-        if len(chunk) >= split:
-            flush()
-            el = time.time() - t0
-            print(f"[*] {n + 1}/{len(fds)} lifted ({el:.0f}s)", flush=True)
-    flush()
+    return chunk, stats, unimpl, dict(unimpl_sites), failed
+
+
+def cmd_lift(exe, catalog, outdir, split=400, prefix="", plain=False, only=None, facts=None):
+    """plain: the lifter's own calls, without lift/state_pass.py (the reference of tests/lift/check_state_pass.sh);
+    only: a set of functions to write (the analysis still sees the whole program);
+    facts: the analysis, when the caller has it."""
+    global JOB
+    import multiprocessing
+    module = os.path.basename(exe)
+    JOB = LiftJob(exe, catalog)
+    if plain:
+        JOB.overrides, JOB.natives = {}, {}
+    os.makedirs(outdir, exist_ok=True)
+    for fn in os.listdir(outdir):
+        if fn.startswith(prefix + "recomp_") and fn.endswith((".c", ".h")):
+            os.remove(os.path.join(outdir, fn))
+    iat = JOB.iat
+    t0 = time.time()
+    fork = multiprocessing.get_context("fork")
+    workers = min(8, os.cpu_count() or 1)
+    if facts and not plain:
+        JOB.facts = facts
+    elif not plain:
+        with fork.Pool(workers) as pool:
+            JOB.facts = find_facts(pool, [(i, i + 400) for i in range(0, len(JOB.fds), 400)])
+        local = sum(f.lw for f in JOB.facts.values())
+        print(f"[*] x87 stack in locals: {local}/{len(JOB.fds)} functions ({time.time() - t0:.0f}s)", flush=True)
+    if only:
+        JOB.fds = [fd for fd in JOB.fds if fd["address"] in only]
+    entries = [fd["address"] for fd in JOB.fds]
+    spans = [(i, i + split) for i in range(0, len(JOB.fds), split)]
+    stats, unimpl, unimpl_sites = collections.Counter(), collections.Counter(), collections.defaultdict(list)
+    failed, idx, lines_total = [], 0, 0
+    with fork.Pool(workers) as pool:                  # forked after the analysis: the workers see JOB.facts
+        for chunk, s, u, sites, bad in pool.imap(lift_range, spans):
+            stats += s
+            unimpl += u
+            for k, v in sites.items():
+                unimpl_sites[k] = (unimpl_sites[k] + v)[:10]
+            failed += bad
+            with open(os.path.join(outdir, f"{prefix}recomp_{idx:04d}.c"), "w", newline="\n") as fh:
+                fh.write(f"/* AUTO-GENERATED from {module} by run_lift.py (pcrecomp lift32). DO NOT EDIT, DO NOT COMMIT. */\n")
+                fh.write(f'#define RECOMP_GENERATED_CODE\n#include "recomp_types.h"\n#include "{prefix}recomp_funcs.h"\n#include <math.h>\n#include <string.h>\n\n')
+                body = "\n\n".join(chunk)
+                fh.write(body)
+                lines_total += body.count("\n")
+            idx += 1
+    print(f"[*] {len(entries)} lifted ({time.time() - t0:.0f}s)", flush=True)
 
     with open(os.path.join(outdir, f"{prefix}recomp_funcs.h"), "w", newline="\n") as fh:
         fh.write("/* AUTO-GENERATED. DO NOT EDIT. */\n#pragma once\n#include <stdint.h>\n")
@@ -226,8 +297,8 @@ if __name__ == "__main__":
         cmd_catalog(a[1], a[2], a[3])
     elif a and a[0] == "lift":
         split = int(a[a.index("--split") + 1]) if "--split" in a else 400
-        names = a[a.index("--names") + 1] if "--names" in a else None
+        only = {int(v, 16) for v in a[a.index("--only") + 1].split(",")} if "--only" in a else None
         prefix = a[a.index("--prefix") + 1] if "--prefix" in a else ""
-        cmd_lift(a[1], a[2], a[3], split, names, prefix)
+        cmd_lift(a[1], a[2], a[3], split, prefix, "--plain" in a, only)
     else:
         sys.exit(__doc__)

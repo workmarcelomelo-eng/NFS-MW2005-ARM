@@ -82,38 +82,6 @@ recomp_func_t nfs_icall_miss(uint64_t* site, uint32_t va);
     else \
         (_fn) = nfs_icall_miss(_ic, (_va)); \
 } while (0)
-#undef RECOMP_ICALL
-#define RECOMP_ICALL(target_va) do { \
-    uint32_t _va = (uint32_t)(target_va); \
-    NFS_ICALL_RECORD(_va); \
-    NFS_ICALL_COUNT(); \
-    recomp_func_t _fn; \
-    NFS_ICALL_RESOLVE(_va, _fn); \
-    if (_fn) { \
-        NFS_CALLER_SAVE \
-        PUSH32(esp, RECOMP_RETADDR); \
-        RECOMP_FLAGS_OUT(); \
-        RECOMP_REGS_OUT(); \
-        nfs_icall_va = _va; \
-        _fn(); \
-        RECOMP_REGS_IN(); \
-        NFS_CALLER_RESTORE \
-    } else { \
-        RECOMP_MISS("ICALL", _va); \
-        eax = 0; \
-    } \
-} while(0)
-#undef RECOMP_ITAIL
-#define RECOMP_ITAIL(target_va) do { \
-    uint32_t _va = (uint32_t)(target_va); \
-    NFS_ICALL_RECORD(_va); \
-    NFS_ICALL_COUNT(); \
-    recomp_func_t _fn; \
-    NFS_ICALL_RESOLVE(_va, _fn); \
-    if (_fn) { RECOMP_FLAGS_OUT(); RECOMP_REGS_OUT(); nfs_icall_va = _va; _fn(); RECOMP_REGS_IN(); } \
-    else if (_va == RECOMP_RETADDR) { } \
-    else { RECOMP_MISS("ITAIL", _va); } \
-} while(0)
 #endif
 
 // g_cur_func (the VA of the running lifted function) only feeds diagnostics (import logs, crash reports).
@@ -124,210 +92,128 @@ recomp_func_t nfs_icall_miss(uint64_t* site, uint32_t va);
 #else
 #define NFS_CALLER_SAVE
 #define NFS_CALLER_RESTORE
-#undef RECOMP_CALL
-#define RECOMP_CALL(func) do { \
-    PUSH32(esp, RECOMP_RETADDR); \
-    RECOMP_FLAGS_OUT(); \
-    RECOMP_REGS_OUT(); \
-    func(); \
-    RECOMP_REGS_IN(); \
-} while(0)
 #endif
 
-// x87 stack push/pop always inline (gcc kept an out-of-line fp_push clone in hot float code).
-#ifdef RECOMP_X87_WINDOW
-static inline __attribute__((always_inline)) void nfs_fp_push(int* top, double val) {
-    if (g_fp_sp <= 8) fp_window_recentre();
-    --g_fp_sp;
-    g_st_win[g_fp_sp] = val;
-    g_st_i64_win[g_fp_sp] = 0;
-    (*top)++;
-}
-static inline __attribute__((always_inline)) double nfs_fp_pop(int* top) {
-    double val = g_st_win[g_fp_sp];
-    ++g_fp_sp;
-    if (g_fp_sp > RECOMP_X87_SLOTS - 9) fp_window_recentre();
-    (*top)--;
-    return val;
-}
-#undef fp_push
-#undef fp_pop
-#define fp_push(val) nfs_fp_push(&_fp_top, (val))
-#define fp_pop()     nfs_fp_pop(&_fp_top)
-#endif
-
-// NFS_X87_LOCAL (needs RECOMP_TLS_STRUCT, RECOMP_LOCAL_REGS, RECOMP_X87_WINDOW): the x87 window position
-// (fp_sp), TOP and the control word are locals of each lifted function, like the general registers: loaded
-// at entry, written back around every call and return (RECOMP_REGS_OUT/IN). In memory, every guest store
-// (an integer-derived pointer) could alias them, so GCC reloaded fp_sp after each one and stored it on each
-// push/pop. The stack values themselves stay in g_cpu.st_win.
-#if defined(NFS_X87_LOCAL) && defined(RECOMP_TLS_STRUCT) && defined(RECOMP_LOCAL_REGS) && defined(RECOMP_X87_WINDOW)
+// ---- Registers, x87 stack and flags at the edges of a lifted function ----
+// lift/state_pass.py proves what each function needs, and run_lift.py writes it into the generated calls:
+//   NFS_ENTER(lw, below, flags)  lw 1: one stack depth per instruction, so the x87 stack lives in locals (the compiler
+//                                keeps it in registers); `below` caller entries are read or changed; flags 1: reads
+//                                the caller's flags
+//   NFS_DEPTH(n)                 the depth at a label (a constant for the compiler)
+//   NFS_CALL(flags, d, fn), NFS_ICALL(d, va), NFS_TAIL(flags, fn)   d: depth change the callee leaves
+// In a local function g_cpu.fp_sp and fp_top always hold the CALLER's level; only values that cross a call or a return
+// go through the shared window. The other functions (lw 0) work on the shared window with its position in a local.
+// The control word and the exact integer shadows of values that cross a call are not cached (rarely used).
+#define NFS_LWB 8
+void nfs_lw_mismatch(int line, int expected, int actual);   // NFS_LW_CHECK builds only
 #undef RECOMP_REGS_LOCALS
 #undef RECOMP_REGS_OUT
 #undef RECOMP_REGS_IN
-// l_stw / l_sti: the window's address (thread-local) computed once per function; GCC otherwise
-// rematerialised it (tp + hi12 + lo12) at every stack access (-7.6% instructions in x87 code).
 #define RECOMP_REGS_LOCALS uint32_t l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp; \
-    int l_fp_sp = g_cpu.fp_sp, l_fp_top = g_cpu.fp_top; uint16_t l_fpu_cw = g_cpu.fpu_cw; \
-    double *const l_stw = g_cpu.st_win; int64_t *const l_sti = g_cpu.st_i64_win;
-#define RECOMP_REGS_OUT() (g_eax = l_eax, g_ecx = l_ecx, g_edx = l_edx, g_ebx = l_ebx, g_esp = l_esp, g_esi = l_esi, g_edi = l_edi, g_ebp = l_ebp, \
-    g_cpu.fp_sp = l_fp_sp, g_cpu.fp_top = l_fp_top, g_cpu.fpu_cw = l_fpu_cw)
-#define RECOMP_REGS_IN() (l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp, \
-    l_fp_sp = g_cpu.fp_sp, l_fp_top = g_cpu.fp_top, l_fpu_cw = g_cpu.fpu_cw)
+    int l_fp_sp, l_fp_top = 0; double *const l_stw = g_cpu.st_win; int64_t *const l_sti = g_cpu.st_i64_win; \
+    double l_lw[NFS_LWB + 8]; int64_t l_lwi[NFS_LWB + 8];
+#define NFS_GPR_OUT() (g_eax = l_eax, g_ecx = l_ecx, g_edx = l_edx, g_ebx = l_ebx, g_esp = l_esp, g_esi = l_esi, g_edi = l_edi, g_ebp = l_ebp)
+#define NFS_GPR_IN()  (l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp)
+// Written out, not as loops: every index is a constant once the depth is, and the arrays vanish.
+#define NFS_X8(M) M(0) M(1) M(2) M(3) M(4) M(5) M(6) M(7)
+#define NFS_LW_PUT(i)  if (_n > (i)) l_stw[_s + (i)] = l_lw[NFS_LWB - _n + (i)];
+#define NFS_LW_GET(i)  if (_n > (i)) { l_lw[NFS_LWB - _n + (i)] = l_stw[_s + (i)]; l_lwi[NFS_LWB - _n + (i)] = 0; }
+#define NFS_LW_KPUT(k) if (l_lwk > (k) && (k) >= -_n) l_stw[_s + _n + (k)] = l_lw[NFS_LWB + (k)];
+#define NFS_LW_KGET(k) if (l_lwk > (k) && (k) >= -_n) { l_lw[NFS_LWB + (k)] = l_stw[_s + _n + (k)]; l_lwi[NFS_LWB + (k)] = 0; }
+#define NFS_X87_OUT() ({ if (l_lwon) { \
+        const int _n = NFS_LWB - l_fp_sp; \
+        if (_n != 0 || l_lwk) { \
+            int _s = g_cpu.fp_sp - _n; \
+            if (__builtin_expect(_s <= 8 || _s > RECOMP_X87_SLOTS - 9, 0)) { fp_window_recentre(); _s = g_cpu.fp_sp - _n; } \
+            NFS_X8(NFS_LW_PUT) NFS_X8(NFS_LW_KPUT) \
+            g_cpu.fp_sp = _s; g_cpu.fp_top += _n; } \
+    } else { g_cpu.fp_sp = l_fp_sp; g_cpu.fp_top = l_fp_top; } 0; })
+#define NFS_X87_IN(d) ({ if (l_lwon) { \
+        l_fp_sp -= (d); \
+        const int _n = NFS_LWB - l_fp_sp; \
+        if (_n != 0 || l_lwk) { \
+            const int _s = g_cpu.fp_sp; \
+            NFS_X8(NFS_LW_GET) NFS_X8(NFS_LW_KGET) \
+            g_cpu.fp_sp = _s + _n; g_cpu.fp_top -= _n; } \
+    } else { l_fp_sp = g_cpu.fp_sp; l_fp_top = g_cpu.fp_top; } 0; })
+#define RECOMP_REGS_OUT() (NFS_GPR_OUT(), NFS_X87_OUT())
+#define RECOMP_REGS_IN()  (NFS_GPR_IN(), NFS_X87_IN(0))
+#undef RECOMP_ENTER
+#define NFS_ENTER(lw, below, flags) enum { l_lwon = (lw), l_lwk = (below) }; \
+    if (l_lwon) { l_fp_sp = NFS_LWB; const int _n = 0, _s = g_cpu.fp_sp; NFS_X8(NFS_LW_KGET) } \
+    else { l_fp_sp = g_cpu.fp_sp; l_fp_top = g_cpu.fp_top; } \
+    if (flags) RECOMP_FLAGS_IN()
+#define RECOMP_ENTER(va) NFS_ENTER(0, 0, 1)
+#define NFS_DEPTH(n) (l_fp_sp = NFS_LWB - (n))
 #undef _st
-#define _st (l_stw + l_fp_sp)
+#define _st ((l_lwon ? l_lw : l_stw) + l_fp_sp)
 #undef g_st_i64
-#define g_st_i64 (l_sti + l_fp_sp)
+#define g_st_i64 ((l_lwon ? l_lwi : l_sti) + l_fp_sp)
 #undef _fp_top
-#define _fp_top l_fp_top
+#define _fp_top (l_lwon ? g_cpu.fp_top + (NFS_LWB - l_fp_sp) : l_fp_top)
 #undef _fpu_cw
-#define _fpu_cw l_fpu_cw
+#define _fpu_cw (g_cpu.fpu_cw)
 #define NFS_FP_RECENTRE() do { g_cpu.fp_sp = l_fp_sp; fp_window_recentre(); l_fp_sp = g_cpu.fp_sp; } while (0)
 #undef fp_push
 #undef fp_pop
-// A push no longer clears the slot's int64 shadow: its only reader, fistp qword (fp_st0_to_i64, 4 sites in
-// the game), uses the shadow only while st0 == (double)shadow, which a stale shadow can satisfy only for
-// |values| >= 2^53, where the double model is inexact anyway. One store less per push (-7% more).
+// On the shared window a push does not clear the slot's int64 shadow: its only reader, fistp qword (fp_st0_to_i64),
+// uses it only while st0 == (double)shadow, which a stale shadow can satisfy only for |values| >= 2^53, where the
+// double model is inexact anyway.
 #define fp_push(val) do { const double _fpv = (val); \
-    if (__builtin_expect(l_fp_sp <= 8, 0)) NFS_FP_RECENTRE(); \
-    --l_fp_sp; l_stw[l_fp_sp] = _fpv; ++l_fp_top; } while (0)
-#define fp_pop() ({ const double _fpv = l_stw[l_fp_sp]; ++l_fp_sp; \
-    if (__builtin_expect(l_fp_sp > RECOMP_X87_SLOTS - 9, 0)) NFS_FP_RECENTRE(); \
-    --l_fp_top; _fpv; })
-#endif
-
-// ---- NFS_X87_LW: per-function local x87 window (needs NFS_X87_LOCAL; src/recomp/gen/nfs_lw.h) ----
-// The x86 ABI keeps the FPU stack nearly empty across calls, and compiler output has one stack depth at every
-// instruction. An optional analysis pass proves that per function (consistent depth at every label and return,
-// only direct calls whose depth change is known, at most 8 entries either way) and genheader.py writes
-// NFS_LW_<entry VA> (1: in the scheme) and NFS_FPD_<function> (the depth change a call to it leaves).
-// In such a function the stack lives in a local array whose index starts at a constant, so GCC's constant
-// propagation resolves every stack slot and keeps the values in registers. The live entries meet the
-// shared window only at calls and returns:
-// - entry: the caller's 8 top entries are copied in (unused copies are dead and vanish);
-// - before a call or return: the function's own entries are written out, and caller entries only if they
-//   changed (compare with the entry snapshot);
-// - after a call: the index moves by the callee's known delta and the own entries are read back
-//   (the callee may have consumed or replaced them; intrinsics take arguments in ST0).
-// Loop back edges (yield hook) keep the stack local. Functions outside the scheme use the shared window as before.
-#ifdef NFS_X87_LW
-#include "nfs_lw.h"
-#ifdef NFS_LW_CHECK
-#define NFS_LW_VA_DECL(va) const uint32_t l_lwva = (va);
-#else
-#define NFS_LW_VA_DECL(va)
-#endif
-#define NFS_LWB 16
-static inline __attribute__((always_inline)) uint64_t nfs_dbits(double v) { uint64_t u; __builtin_memcpy(&u, &v, 8); return u; }
-#undef RECOMP_REGS_LOCALS
-#define RECOMP_REGS_LOCALS uint32_t l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp; \
-    int l_fp_sp = g_cpu.fp_sp, l_fp_top = g_cpu.fp_top; uint16_t l_fpu_cw = g_cpu.fpu_cw; \
-    double *const l_stw = g_cpu.st_win; int64_t *const l_sti = g_cpu.st_i64_win; \
-    double l_lw[NFS_LWB + 8]; int64_t l_lwi[NFS_LWB + 8]; double l_lws[8]; int64_t l_lwis[8]; int l_g0 = 0, l_lwdelta = 0;
-#undef RECOMP_ENTER
-// l_lwk: caller entries the function may read or change (8), or 0 when the analysis proved it never goes below
-// its entry depth (most functions): then nothing is copied in at entry nor compared at calls and returns.
-#define RECOMP_ENTER(va) enum { l_lwon = NFS_LW_##va, l_lwk = NFS_LWK_##va }; NFS_LW_VA_DECL(va) \
-    if (l_lwon) { l_g0 = l_fp_sp; l_fp_sp = NFS_LWB; \
-        for (int _k = 0; _k < l_lwk; ++_k) { l_lw[NFS_LWB + _k] = l_lws[_k] = l_stw[l_g0 + _k]; l_lwi[NFS_LWB + _k] = l_lwis[_k] = l_sti[l_g0 + _k]; } } \
-    do { \
-        NFS_SET_CUR_FUNC(va); RECOMP_FLAGS_IN(); \
-    } while(0)
-// x87 part of REGS_OUT / REGS_IN
-#define NFS_LW_OUT() ({ if (l_lwon) { \
-        const int _sp = l_g0 + (l_fp_sp - NFS_LWB); \
-        for (int _k = l_fp_sp; _k < NFS_LWB; ++_k) { l_stw[_sp + _k - l_fp_sp] = l_lw[_k]; l_sti[_sp + _k - l_fp_sp] = l_lwi[_k]; } \
-        for (int _k = 0; _k < l_lwk; ++_k) if (NFS_LWB + _k >= l_fp_sp && \
-            (nfs_dbits(l_lw[NFS_LWB + _k]) != nfs_dbits(l_lws[_k]) || l_lwi[NFS_LWB + _k] != l_lwis[_k])) { \
-            l_stw[l_g0 + _k] = l_lws[_k] = l_lw[NFS_LWB + _k]; l_sti[l_g0 + _k] = l_lwis[_k] = l_lwi[NFS_LWB + _k]; } \
-        g_cpu.fp_sp = _sp; \
-        if (__builtin_expect(_sp <= 8 || _sp > RECOMP_X87_SLOTS - 9, 0)) { fp_window_recentre(); l_g0 += g_cpu.fp_sp - _sp; } \
-    } else g_cpu.fp_sp = l_fp_sp; 0; })
-#define NFS_LW_IN() ({ if (l_lwon) { \
-        l_fp_sp -= l_lwdelta; l_lwdelta = 0; \
-        l_g0 = g_cpu.fp_sp - (l_fp_sp - NFS_LWB); \
-        for (int _k = l_fp_sp; _k < NFS_LWB; ++_k) { l_lw[_k] = l_stw[l_g0 + _k - NFS_LWB]; l_lwi[_k] = l_sti[l_g0 + _k - NFS_LWB]; } \
-    } else l_fp_sp = g_cpu.fp_sp; 0; })
-#undef RECOMP_REGS_OUT
-#undef RECOMP_REGS_IN
-#define NFS_REGS_OUT_INT() (g_eax = l_eax, g_ecx = l_ecx, g_edx = l_edx, g_ebx = l_ebx, g_esp = l_esp, g_esi = l_esi, g_edi = l_edi, g_ebp = l_ebp, \
-    g_cpu.fp_top = l_fp_top, g_cpu.fpu_cw = l_fpu_cw)
-#define NFS_REGS_IN_INT() (l_eax = g_eax, l_ecx = g_ecx, l_edx = g_edx, l_ebx = g_ebx, l_esp = g_esp, l_esi = g_esi, l_edi = g_edi, l_ebp = g_ebp, \
-    l_fp_top = g_cpu.fp_top, l_fpu_cw = g_cpu.fpu_cw)
-#define RECOMP_REGS_OUT() (NFS_REGS_OUT_INT(), NFS_LW_OUT())
-#define RECOMP_REGS_IN() (NFS_REGS_IN_INT(), NFS_LW_IN())
-#undef _st
-#define _st (l_lwon ? l_lw + l_fp_sp : l_stw + l_fp_sp)
-#undef g_st_i64
-#define g_st_i64 (l_lwon ? l_lwi + l_fp_sp : l_sti + l_fp_sp)
-#undef fp_push
-#undef fp_pop
-#define fp_push(val) do { const double _fpv = (val); \
-    if (l_lwon) { --l_fp_sp; l_lw[l_fp_sp] = _fpv; l_lwi[l_fp_sp] = 0; ++l_fp_top; } \
+    if (l_lwon) { --l_fp_sp; l_lw[l_fp_sp] = _fpv; l_lwi[l_fp_sp] = 0; } \
     else { if (__builtin_expect(l_fp_sp <= 8, 0)) NFS_FP_RECENTRE(); --l_fp_sp; l_stw[l_fp_sp] = _fpv; ++l_fp_top; } } while (0)
 #define fp_pop() ({ double _fpv; \
-    if (l_lwon) { _fpv = l_lw[l_fp_sp]; ++l_fp_sp; --l_fp_top; } \
+    if (l_lwon) { _fpv = l_lw[l_fp_sp]; ++l_fp_sp; } \
     else { _fpv = l_stw[l_fp_sp]; ++l_fp_sp; if (__builtin_expect(l_fp_sp > RECOMP_X87_SLOTS - 9, 0)) NFS_FP_RECENTRE(); --l_fp_top; } \
     _fpv; })
-// direct calls: the callee's depth change (NFS_FPD_<callee>) moves the local index after the call
-// NFS_LW_CHECK (verification builds): after every call of a function in the scheme, the shared window's
-// sp must have moved by the delta the analysis assumed (a callee that recentred the window is skipped);
-// mismatches are reported by nfs_lw_mismatch (src/runtime/native_math.c).
+
 #ifdef NFS_LW_CHECK
-void nfs_lw_mismatch(uint32_t va, int expected, int actual);
-#define NFS_LW_SP0() const int _lwsp0 = g_cpu.fp_sp
-#define NFS_LW_VERIFY(d) do { if (l_lwon) { const int _a = _lwsp0 - g_cpu.fp_sp; \
-    if (_a != (d) && g_cpu.fp_sp != RECOMP_X87_SLOTS / 2 - 4) nfs_lw_mismatch(l_lwva, (d), _a); } } while (0)
+#define NFS_LW_BEFORE() const int _lw0 = g_cpu.fp_sp
+#define NFS_LW_AFTER(d) do { if (l_lwon && _lw0 - g_cpu.fp_sp != (d)) nfs_lw_mismatch(__LINE__, (d), _lw0 - g_cpu.fp_sp); } while (0)
 #else
-#define NFS_LW_SP0() ((void)0)
-#define NFS_LW_VERIFY(d) ((void)0)
+#define NFS_LW_BEFORE() ((void)0)
+#define NFS_LW_AFTER(d) ((void)0)
 #endif
+
 #undef RECOMP_CALL
-#define RECOMP_CALL(func) do { \
+#define NFS_CALL(flags, d, func) do { \
     PUSH32(esp, RECOMP_RETADDR); \
-    RECOMP_FLAGS_OUT(); \
-    RECOMP_REGS_OUT(); NFS_LW_SP0(); \
+    if (flags) RECOMP_FLAGS_OUT(); \
+    RECOMP_REGS_OUT(); NFS_LW_BEFORE(); \
     func(); \
-    NFS_LW_VERIFY(NFS_FPD_##func); \
-    l_lwdelta = NFS_FPD_##func; \
-    RECOMP_REGS_IN(); \
-} while(0)
-// a direct call whose callee's depth change is unknown to the analysis (a dynamic tail-jump thunk): the
-// change inferred at this call site
-#define RECOMP_CALL_LW(d, func) do { \
-    PUSH32(esp, RECOMP_RETADDR); \
-    RECOMP_FLAGS_OUT(); \
-    RECOMP_REGS_OUT(); NFS_LW_SP0(); \
-    func(); \
-    NFS_LW_VERIFY(d); \
-    l_lwdelta = (d); \
-    RECOMP_REGS_IN(); \
-} while(0)
-// indirect call with the depth change inferred at this site; a miss (no target) behaves as a call that
-// returned 0 / 0.0, so the depth stays a compile-time constant
-#define RECOMP_ICALL_LW(d, target_va) do { \
+    NFS_LW_AFTER(d); \
+    NFS_GPR_IN(); NFS_X87_IN(d); \
+} while (0)
+#define RECOMP_CALL(func) NFS_CALL(1, 0, func)
+// A miss (no target) behaves as a call that returned 0 / 0.0, so the depth stays a constant.
+#undef RECOMP_ICALL
+#define NFS_ICALL_F(flags, d, target_va) do { \
     uint32_t _va = (uint32_t)(target_va); \
     NFS_ICALL_RECORD(_va); \
     NFS_ICALL_COUNT(); \
     recomp_func_t _fn; \
     NFS_ICALL_RESOLVE(_va, _fn); \
     if (_fn) { \
+        NFS_CALLER_SAVE \
         PUSH32(esp, RECOMP_RETADDR); \
-        RECOMP_FLAGS_OUT(); \
-        RECOMP_REGS_OUT(); NFS_LW_SP0(); \
+        if (flags) RECOMP_FLAGS_OUT(); \
+        RECOMP_REGS_OUT(); NFS_LW_BEFORE(); \
         nfs_icall_va = _va; \
         _fn(); \
-        NFS_LW_VERIFY(d); \
-        l_lwdelta = (d); \
-        RECOMP_REGS_IN(); \
+        NFS_LW_AFTER(d); \
+        NFS_GPR_IN(); NFS_X87_IN(d); \
+        NFS_CALLER_RESTORE \
     } else { \
         RECOMP_MISS("ICALL", _va); \
         eax = 0; \
-        if (l_lwon && (d) > 0) { l_fp_sp -= (d); l_lw[l_fp_sp] = 0; l_lwi[l_fp_sp] = 0; l_fp_top += (d); } \
+        if (l_lwon && (d) > 0) fp_push(0.0); \
     } \
-} while(0)
-// tail jumps: in a function of the scheme the callee's state is the final state, so return right away
-// (the generated RECOMP_RETURN after it would write the stale local stack back)
+} while (0)
+#define NFS_ICALL(d, target_va) NFS_ICALL_F(0, d, target_va)
+#define RECOMP_ICALL(target_va) NFS_ICALL_F(1, 0, target_va)
+// Jumps out of the function: what the target leaves in g_cpu is the final state, so return at once (a write-back of
+// this function's locals after it would only copy the same registers, and in a local function a stale stack).
+#define NFS_TAIL(flags, func) do { if (flags) RECOMP_FLAGS_OUT(); RECOMP_REGS_OUT(); func(); return; } while (0)
 #undef RECOMP_ITAIL
 #define RECOMP_ITAIL(target_va) do { \
     uint32_t _va = (uint32_t)(target_va); \
@@ -335,21 +221,23 @@ void nfs_lw_mismatch(uint32_t va, int expected, int actual);
     NFS_ICALL_COUNT(); \
     recomp_func_t _fn; \
     NFS_ICALL_RESOLVE(_va, _fn); \
-    if (_fn) { RECOMP_FLAGS_OUT(); RECOMP_REGS_OUT(); nfs_icall_va = _va; _fn(); if (l_lwon) return; RECOMP_REGS_IN(); } \
+    if (_fn) { RECOMP_FLAGS_OUT(); RECOMP_REGS_OUT(); nfs_icall_va = _va; _fn(); return; } \
     else if (_va == RECOMP_RETADDR) { } \
     else { RECOMP_MISS("ITAIL", _va); } \
 } while(0)
-// back edges: the yield hook never changes this thread's x87 state; the stack stays local
+// Loops: the yield hook never changes this thread's x87 state.
 #undef RECOMP_BACKEDGE
 #define RECOMP_BACKEDGE() do { \
     if (++g_backedges >= RECOMP_YIELD_EVERY && recomp_yield_hook) { \
         g_backedges = 0; \
-        if (l_lwon) { NFS_REGS_OUT_INT(); g_cpu.fp_sp = l_g0 + (l_fp_sp - NFS_LWB); recomp_yield_hook(); NFS_REGS_IN_INT(); } \
+        if (l_lwon) { NFS_GPR_OUT(); recomp_yield_hook(); NFS_GPR_IN(); } \
         else { RECOMP_REGS_OUT(); recomp_yield_hook(); RECOMP_REGS_IN(); } \
     } } while (0)
-#endif
-// Annotated call forms in builds without the local x87 window
-#ifndef NFS_X87_LW
-#define RECOMP_CALL_LW(d, func) RECOMP_CALL(func)
-#define RECOMP_ICALL_LW(d, target_va) RECOMP_ICALL(target_va)
-#endif
+
+// MSVC's _ftol2 (1012 call sites): ST0 truncated to a 64-bit integer in edx:eax, whatever the rounding mode. Out of
+// range and NaN give the x87's integer indefinite. It leaves ecx and the flags undefined, so they stay as they were.
+static inline int64_t nfs_ftol(double v) {
+    const int64_t q = (int64_t)v;
+    return __builtin_expect(q == INT64_MAX || v != v, 0) ? INT64_MIN : q;
+}
+#define NFS_FTOL() do { const int64_t _q = nfs_ftol(fp_pop()); eax = (uint32_t)_q; edx = (uint32_t)((uint64_t)_q >> 32); } while (0)

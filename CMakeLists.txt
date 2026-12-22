@@ -36,8 +36,8 @@ endif()
 
 # The defines below must match the runtime's APP_DEFS in runtime/CMakeLists.txt (one guest ABI for both sides):
 # RECOMP_TLS=__thread with RECOMP_TLS_STRUCT (guest CPU state in g_cpu), NFS_FIXED_GUEST_BASE (guest memory
-# reserved at 0x1000000000), NFS_X87_LOCAL (x87 window in locals, as on the R36S without the nfs_lw.h
-# per-function windows, which this lift does not produce).
+# reserved at 0x1000000000), NFS_X87_LOCAL (x87 stack in locals; lift/state_pass.py says
+# in each function how, see arm64_guest.h).
 add_library(nfs_guest OBJECT ${GEN_SOURCES})
 target_include_directories(nfs_guest PRIVATE "${GEN_DIR}" "${RECOMP_INC}" "${GUEST_DIR}")
 target_compile_definitions(nfs_guest PRIVATE
@@ -46,6 +46,12 @@ target_compile_definitions(nfs_guest PRIVATE
 # Same flags as the Android port's nfs_guest (generated code: warnings suppressed there too).
 target_compile_options(nfs_guest PRIVATE -O2 -w -fwrapv -fno-strict-aliasing -fexceptions -ffp-contract=off
     -g0 -fvisibility=hidden "SHELL:-include ${GUEST_DIR}/arm64_guest.h")
+
+# Verification build: every call checks that the callee left the x87 stack where lift/state_pass.py says ([X87] in the log).
+option(NFS_LW_CHECK "Check the x87 depth of every lifted call at run time" OFF)
+if(NFS_LW_CHECK)
+    target_compile_definitions(nfs_guest PRIVATE NFS_LW_CHECK)
+endif()
 
 # --- Shims for the Win32/D3DX/CRT imports the lifted code calls (runtime/shims_mw.c) ----------------------
 set(SHIM_SOURCES "${RUNTIME_DIR}/shims_mw.c")

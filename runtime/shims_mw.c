@@ -27,6 +27,7 @@
 #include "arm64_guest.h"
 #include "common/quick_play.h"
 #include "common/movie_row.h"
+#include "common/hot_math.h"
 #include "mat4.h"
 
 /* Provided by guest_runtime.cpp (C linkage): guest heap and runtime error state, and a stop that the
@@ -141,6 +142,30 @@ static void mw_movie_row(void) {
     movie_row(gp(dst), &row, pairs);
     g_ecx = ARG(0) + 2u * pairs; g_edx = ARG(1) + pairs;   /* as the original leaves them */
     RETC(0);
+}
+
+/* NFS_LW_CHECK builds: a call left the x87 stack at another depth than the lifted caller assumes. */
+void nfs_lw_mismatch(int line, int expected, int actual) {
+    static int reported;
+    if (__atomic_fetch_add(&reported, 1, __ATOMIC_RELAXED) < 200)
+        printf("[X87] caller at host %p, line %d: depth change %d, expected %d\n", __builtin_return_address(0), line, actual, expected);
+}
+
+/* Minimum size on screen of a scenery object, in sixteenths of the game's own (config/scaled.txt; main.cpp sets it). */
+uint32_t nfs_scenery_scale = 16;
+
+/* Bodies that run_lift.py calls straight from the lifted code (config/overrides.txt, "native:"): no lookup.
+ * sub_006BE800(matrix, min, max), cdecl; ecx and edx as the original leaves them. */
+void mw_box_transform(void) {
+    const uint32_t m = ARG(0), mn = ARG(1), mx = ARG(2);
+    hot_box_transform((const float*)ADDR(m), (float*)ADDR(mn), (float*)ADDR(mx));
+    g_ecx = mn + 12u; g_edx = m + 0x38u;
+    g_esp += 4u;
+}
+/* sub_006CF2B0(min, max, matrix or 0), thiscall on the camera (its planes at +0x140); callee pops the 3 arguments. */
+void mw_box_in_frustum(void) {
+    const float* planes = (const float*)ADDR(MEM32(g_ecx) + 0x140u);
+    RETN(hot_box_in_frustum(planes, (const float*)ADDR(ARG(0)), (const float*)ADDR(ARG(1)), gp(ARG(2))), 3);
 }
 
 void (*nfs_override_lookup(uint32_t va))(void) {
@@ -1104,5 +1129,9 @@ int nfs_mw_shim_is_pure(void (*fn)(void)) {
            fn == sh_D3DXMatrixInverse || fn == sh_D3DXMatrixTranslation || fn == sh_D3DXVec3TransformCoordArray ||
            fn == sh_D3DXVec3Normalize || fn == sh_D3DXVec3TransformNormal || fn == sh_D3DXMatrixTranspose;
 }
+
+/* The game reaches these through one-jump import thunks (sub_007E7D5E, sub_007E7D64): called straight from the lift. */
+void mw_d3dx_matrix_multiply(void) { sh_D3DXMatrixMultiply(); }
+void mw_d3dx_vec4_transform(void) { sh_D3DXVec4Transform(); }
 
 size_t nfs_mw_shim_count(void) { return sizeof kMwShims / sizeof kMwShims[0]; }

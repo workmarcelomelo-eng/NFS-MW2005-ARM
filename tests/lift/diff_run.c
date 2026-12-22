@@ -1,0 +1,178 @@
+/* Runs every selected function twice from the same random state: as the lifter writes it (ref_sub_*) and as
+ * run_lift.py ships it (sub_*). Registers, x87 stack and guest memory must come out the same.
+ * Usage: diff_run <image of speed.exe> <shard> <shards> <cases> */
+#define _GNU_SOURCE
+#include <math.h>
+#include <setjmp.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#undef RECOMP_GENERATED_CODE
+#include "arm64_guest.h"
+
+#define BASE ((uint8_t*)NFS_FIXED_GUEST_BASE)
+#define DATA 0x008EA000u
+#define DATA_SIZE 0x000DD000u
+#define ARENA 0x20000000u
+#define ARENA_SIZE 0x8000u
+#define STACK 0x30000000u          /* esp starts here; arguments above it */
+#define STACK_SIZE 0x20000u
+
+__thread RecompCpu g_cpu;
+ptrdiff_t g_mem_base = (ptrdiff_t)NFS_FIXED_GUEST_BASE;
+static sigjmp_buf stop;
+static void give_up(void) { siglongjmp(stop, 1); }
+recomp_func_t nfs_icall_miss(uint64_t* s, uint32_t v) { (void)s; (void)v; siglongjmp(stop, 1); }
+recomp_func_t recomp_lookup_manual(uint32_t v) { (void)v; siglongjmp(stop, 1); }
+recomp_func_t recomp_lookup(uint32_t v) { (void)v; siglongjmp(stop, 1); }
+void recomp_unimpl(uint32_t v, const char* w) { (void)v; (void)w; siglongjmp(stop, 1); }
+__thread V128 g_xmm[8];
+void recomp_unresolved(const char* k, uint32_t v, uint32_t from) { (void)k; (void)v; (void)from; siglongjmp(stop, 1); }
+void recomp_hook(uint32_t v) { (void)v; }
+static int depth_errors;
+void nfs_lw_mismatch(int line, int e, int a) { if (depth_errors++ < 5) printf("depth: line %d expected %d got %d\n", line, e, a); }
+
+#define T(va, f, i, fl) void f(void); void ref_##f(void);
+#include "diff_list.h"
+#undef T
+static const struct { uint32_t va; void (*now)(void), (*ref)(void); int ftol, flags; } tests[] = {
+#define T(va, f, i, fl) {va, f, ref_##f, i, fl},
+#include "diff_list.h"
+};
+
+/* The lifter's _ftol2 saturates out of range where the x87 gives the integer indefinite (and it leaves junk in ecx): the
+ * reference uses the shipped conversion, and check_ftol tests that one against the definition. */
+void ref_sub_007C4B80(void) {
+    const int64_t q = nfs_ftol(g_cpu.st_win[g_cpu.fp_sp]);
+    g_cpu.fp_sp++; g_cpu.fp_top--;
+    g_cpu.r_eax = (uint32_t)q; g_cpu.r_edx = (uint32_t)((uint64_t)q >> 32); g_cpu.r_esp += 4;
+}
+static int check_ftol(void) {
+    static const struct { double v; int64_t q; } k[] = {{0.0, 0}, {-0.0, 0}, {0.999, 0}, {-0.999, 0}, {1.5, 1}, {-1.5, -1}, {2.5, 2},
+        {4294967296.0, 4294967296}, {-4294967297.5, -4294967297}, {9007199254740993.0, 9007199254740992}, {1e19, INT64_MIN},
+        {-1e19, INT64_MIN}, {-9223372036854775808.0, INT64_MIN}, {9223372036854774784.0, 9223372036854774784}, {NAN, INT64_MIN},
+        {INFINITY, INT64_MIN}, {-INFINITY, INT64_MIN}};
+    for (size_t i = 0; i < sizeof k / sizeof *k; ++i)
+        if (nfs_ftol(k[i].v) != k[i].q) { printf("ftol %g: got %lld\n", k[i].v, (long long)nfs_ftol(k[i].v)); return 1; }
+    return 0;
+}
+
+static uint64_t rs;
+static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (uint32_t)(rs >> 16); }
+static uint32_t word(int special) {
+    const uint32_t k = rnd() % 100;
+    float f = ((int32_t)rnd() / 2147483648.0f) * (float)(1 << rnd() % 12);
+    if (k < 45) { uint32_t u; if (rnd() % 8 == 0) f = (float)(int)f; memcpy(&u, &f, 4); return u; }
+    if (k < 75) return ARENA + ((rnd() % (ARENA_SIZE / 2)) & ~3u);
+    if (k < 90) return rnd() % 9;
+    if (k < 92 && special) { static const uint32_t s[] = {0x7FC00000u, 0x7F800000u, 0xFF800000u, 0x80000000u, 1u}; return s[rnd() % 5]; }
+    return 0;
+}
+typedef struct { int done, depth; RecompCpu cpu; uint8_t data[DATA_SIZE], arena[ARENA_SIZE], stack[STACK_SIZE + 512]; } Result;
+static Result *ref, *now;
+static RecompCpu cpu0;
+
+/* Random state can recurse without end: that is a run that gave up, like a loop that never ends. */
+static void fault(int n) { (void)n; siglongjmp(stop, 1); }
+/* In a child: whatever address a random pointer hits, the next run starts from the same memory. */
+static int run(void (*f)(void), Result* out) {
+    out->done = 0;
+    fflush(stdout);
+    const pid_t pid = fork();
+    if (pid == 0) {
+        g_cpu = cpu0; g_backedges = 0; depth_errors = 0;
+        if (!sigsetjmp(stop, 1)) {
+            f();
+            out->cpu = g_cpu; out->depth = depth_errors;
+            memcpy(out->data, BASE + DATA, DATA_SIZE); memcpy(out->arena, BASE + ARENA, ARENA_SIZE);
+            memcpy(out->stack, BASE + STACK - STACK_SIZE, sizeof out->stack);
+            out->done = 1;
+        }
+        fflush(stdout);
+        _exit(0);
+    }
+    waitpid(pid, NULL, 0);
+    return out->done;
+}
+/* Two NaNs are the same result: which sign and payload comes out depends on the operand order the compiler picks (and
+ * the x87's own default NaN has the other sign), in the reference as well. */
+static int same_word(uint32_t x, uint32_t y) { return x == y || ((x & 0x7FFFFFFFu) > 0x7F800000u && (y & 0x7FFFFFFFu) > 0x7F800000u); }
+static int same(const void* a, const void* b, size_t n) {
+    if (!memcmp(a, b, n)) return 1;
+    for (size_t i = 0; i + 4 <= n; i += 4) {
+        uint32_t x, y; memcpy(&x, (const uint8_t*)a + i, 4); memcpy(&y, (const uint8_t*)b + i, 4);
+        if (!same_word(x, y)) return 0;
+    }
+    return 1;
+}
+static void show(const uint8_t* a, const uint8_t* b, size_t n, uint32_t va) {
+    int k = 0;
+    for (size_t i = 0; i + 4 <= n && k < 3; i += 4)
+        if (memcmp(a + i, b + i, 4)) { uint32_t x, y; memcpy(&x, a + i, 4); memcpy(&y, b + i, 4); printf("  at %08X: %08X, got %08X\n", va + (uint32_t)i, x, y); ++k; }
+}
+static const char* different(int ftol, uint32_t va) {
+    const RecompCpu *r = &ref->cpu, *n = &now->cpu;
+    if (n->fp_sp != r->fp_sp || ((n->fp_top ^ r->fp_top) & 7)) return "x87 depth";
+    if (!same(&n->st_win[r->fp_sp], &r->st_win[r->fp_sp], 8 * sizeof(double))) return "x87 values";
+    if (n->r_ebx != r->r_ebx || n->r_esp != r->r_esp || n->r_esi != r->r_esi || n->r_edi != r->r_edi || n->r_ebp != r->r_ebp) return "saved registers";
+    if (!same(now->arena, ref->arena, ARENA_SIZE)) return "arena";
+    if (!same(now->data, ref->data, DATA_SIZE)) return "data";
+    if (r->r_esp <= STACK + 512 && r->r_esp > STACK - STACK_SIZE)      /* below esp it is dead */
+    {
+        const uint32_t at = r->r_esp - (STACK - STACK_SIZE);
+        if (va == 0x006BE800u) memcpy(now->stack + at, ref->stack + at, 4);   /* it keeps a temporary in its own argument */
+        if (!same(ref->stack + at, now->stack + at, STACK + 512 - r->r_esp)) return "stack";
+    }
+    if (va == 0x006BE800u) return NULL;                                 /* eax: the junk of its last fnstsw */
+    if (!same_word(n->r_eax, r->r_eax)) return "eax";
+    if (!ftol && va != 0x006CF2B0u && (!same_word(n->r_ecx, r->r_ecx) || !same_word(n->r_edx, r->r_edx))) return "ecx/edx";
+    return NULL;
+}
+
+int main(int argc, char** argv) {
+    const int shard = atoi(argv[2]), shards = atoi(argv[3]), cases = atoi(argv[4]);
+    if (mmap(BASE, 1ull << 32, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED, -1, 0) != BASE) return 2;
+    FILE* fh = fopen(argv[1], "rb");
+    if (!fh || fread(BASE + 0x400000u, 1, 0x5C7000u, fh) == 0) return 2;
+    fclose(fh);
+    ref = mmap(NULL, sizeof *ref, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    now = mmap(NULL, sizeof *now, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    recomp_yield_hook = give_up;
+    const stack_t alt = {.ss_sp = malloc(65536), .ss_size = 65536};
+    struct sigaction sa = {.sa_handler = fault, .sa_flags = SA_ONSTACK};
+    sigaltstack(&alt, NULL); sigaction(SIGSEGV, &sa, NULL); sigaction(SIGBUS, &sa, NULL);
+    long ran = 0, skipped = 0, never = 0; int bad = check_ftol(); (void)argc;
+    for (size_t t = shard; t < sizeof tests / sizeof *tests; t += shards) {
+        int ok = 0;
+        for (int c = 0; c < cases; ++c) {
+            rs = 0x9E3779B97F4A7C15ull * (tests[t].va + 977u * (unsigned)c + 1u);
+            const int special = !tests[t].ftol && c % 4 == 3;
+            for (uint32_t i = 0; i < ARENA_SIZE; i += 4) { const uint32_t w = word(special); memcpy(BASE + ARENA + i, &w, 4); }
+            for (uint32_t i = 0; i < 512; i += 4) { const uint32_t w = word(0); memcpy(BASE + STACK + i, &w, 4); }
+            memset(&cpu0, 0, sizeof cpu0);
+            cpu0.r_eax = word(0); cpu0.r_ecx = ARENA + (rnd() % 1024 & ~3u); cpu0.r_edx = word(0); cpu0.r_ebx = word(0);
+            cpu0.r_esi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_edi = ARENA + (rnd() % 4096 & ~3u); cpu0.r_ebp = STACK + 64; cpu0.r_esp = STACK;
+            cpu0.fp_sp = 120; cpu0.fpu_cw = 0x027F;
+            for (int i = 100; i < 140; ++i) cpu0.st_win[i] = (int32_t)rnd() / 65536.0;
+            if (!run(tests[t].ref, ref)) { ++skipped; continue; }
+            const char* what = run(tests[t].now, now) ? different(tests[t].ftol, tests[t].va) : "stopped";
+            if (!what && now->depth) what = "depth";
+            ++ran; ++ok;
+            if (what && ref->done && now->done) {
+                show(ref->arena, now->arena, ARENA_SIZE, ARENA); show(ref->data, now->data, DATA_SIZE, DATA);
+                if (ref->cpu.r_esp > STACK - STACK_SIZE && ref->cpu.r_esp < STACK + 512)
+                    show(ref->stack + (ref->cpu.r_esp - (STACK - STACK_SIZE)), now->stack + (ref->cpu.r_esp - (STACK - STACK_SIZE)), STACK + 512 - ref->cpu.r_esp, ref->cpu.r_esp);
+            }
+            if (what) { if (++bad <= 20) printf("DIFFERENT %08X case %d: %s (eax %08X/%08X ecx %08X/%08X edx %08X/%08X)\n", tests[t].va, c, what,
+                    ref->cpu.r_eax, now->cpu.r_eax, ref->cpu.r_ecx, now->cpu.r_ecx, ref->cpu.r_edx, now->cpu.r_edx); break; }
+        }
+        never += !ok;
+    }
+    printf("shard %d: %ld runs compared, %ld gave up, %ld functions never finished, %d different\n",
+           shard, ran, skipped, never, bad);
+    return bad ? 1 : 0;
+}

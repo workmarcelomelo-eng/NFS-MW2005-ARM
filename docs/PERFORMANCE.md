@@ -399,3 +399,31 @@ Meta: 60 FPS em corrida não é alcançável (a GPU já passa de 85% nas cenas l
 - Corridas do jogador com limite de 30, quatro núcleos, mesma pista: trechos de 2 s em 30 FPS, 27% com o detalhe do
   reflexo no carro em Alto e 66% em Baixo.
   Sobram quedas para 28 a 29 nas cenas mais cheias.
+
+## 22. Tradução mais enxuta e objetos distantes (22/12/2026)
+
+**Ainda não medido no console.** Os números abaixo são tamanho de código (instruções ARM), não tempo.
+
+| Código | Antes | Depois |
+|---|---|---|
+| Todas as funções traduzidas | 12,70 mi | 8,86 mi |
+| 1.953 funções do perfil da corrida (77% da thread do jogo), média pesada pelo tempo | 1 | 0,57 |
+| `sub_006E0200` (laço de desenho) | 3.708 | 2.796 |
+| `sub_00729120` (objeto do cenário) | 2.286 | 1.083 |
+| `sub_0045F490` (conta vetorial) | 518 | 117 |
+| Executável | 58,1 MB | 42,4 MB |
+
+Nenhuma das 200 funções mais quentes cresceu.
+
+- **Pilha x87 em variáveis locais** (`lift/state_pass.py`, `NFS_ENTER`/`NFS_DEPTH`/`NFS_CALL` em `arm64_guest.h`): a
+  análise prova a profundidade da pilha em cada bloco e chamada de 39.269 das 40.082 funções, e o compilador passa a usar
+  registradores. As demais seguem na pilha em memória. Função que sai com profundidades diferentes (o `exp` da
+  biblioteca C, `sub_007CF3AE`) nunca é adivinhada: quem a chama também fica na pilha em memória.
+- **Flags do x86** só atravessam chamadas e retornos onde alguém as lê (112 funções as recebem, 10 as devolvem).
+- **Sem busca em tabela:** `_ftol2` embutida em cada uso, caixa contra a câmera (`hot_math.h`) e matrizes do D3DX em C.
+- **Objetos distantes** (`NFSMW_DISTANT`, menu do port, na hora): multiplica por 1,5 ou 2 o tamanho mínimo na tela que o jogo
+  já exige de um objeto do cenário (`config/scaled.txt`). Padrão: original.
+- **Diferença conhecida:** `_ftol2` fora da faixa agora devolve o valor indefinido do x87 (como no PC); antes saturava.
+- Testes: `tests/lift/check_state_pass.sh` compara cerca de 2.150 funções com a tradução sem a análise, a partir de estados
+  aleatórios (registradores, pilha e memória; dois NaN contam como iguais). Só entram funções sem chamada indireta nem
+  importada. Compilar com `-DNFS_LW_CHECK=ON` confere cada chamada com o jogo rodando (`[X87]` no log).

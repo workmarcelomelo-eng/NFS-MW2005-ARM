@@ -1,5 +1,10 @@
 # Guest functions whose body is replaced by hand-written C (runtime/shims_mw.c).
 # run_lift.py emits sub_<VA> as a call into recomp_lookup_manual for each one.
+# "native:NAME" as the first word: the lifted code calls NAME directly instead (hot functions, no lookup).
 # VA        reason
 0x006C27D0 race and menu resolution: the host render size (shims_mw.c mw_race_resolution)
 0x007F91BD movie row YUV to BGRA: NEON with the same result (runtime/common/movie_row.h)
+0x006BE800 native:mw_box_transform box through a matrix, one per mesh and view (runtime/common/hot_math.h)
+0x006CF2B0 native:mw_box_in_frustum box against the view's planes, one per mesh and view (hot_math.h)
+0x007E7D5E native:mw_d3dx_matrix_multiply import thunk of D3DXMatrixMultiply
+0x007E7D64 native:mw_d3dx_vec4_transform import thunk of D3DXVec4Transform
