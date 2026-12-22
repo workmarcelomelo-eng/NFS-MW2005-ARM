@@ -44,7 +44,16 @@ Limitações conhecidas:
 - O jogo usa perto de 800 MB de memória. Aparelhos com 1 GB, como o R36S, não foram testados.
 - Sem modo online.
 
-## Como compilar
+## Jeito fácil, no Windows
+
+O montador gera a pasta pronta para o cartão a partir do seu jogo, sem instalar nada: extraia o zip, arraste a pasta do jogo
+para cima de `Montar.bat` e copie o que sair em `pronto` para `roms/ports`. Como usar: [montador/LEIA-ME.txt](montador/LEIA-ME.txt).
+Como o zip é feito e o que vai dentro: [montador/README.md](montador/README.md).
+
+Testado no RG52 Mini (RK3562) com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, em ROCKNIX ou dArkOS, mas sem
+garantia. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem.
+
+## Como compilar no Linux
 
 Você precisa de Ubuntu 22.04 (serve no WSL) e do `speed.exe` com este SHA-1; outra versão é recusada:
 

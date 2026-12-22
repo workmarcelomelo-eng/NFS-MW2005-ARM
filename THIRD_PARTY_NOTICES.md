@@ -17,6 +17,19 @@ The `LICENSE` file (MIT) covers the code of this repository, except the parts be
 MIT text for the parts under MIT: see `LICENSE`. zlib text: see `runtime/licenses/mojoshader-LICENSE.txt`.
 DXVK is used only for its headers: the port does not run DXVK or Vulkan.
 
+## Tools inside the Windows builder zip
+
+Not in this repository; `montador/empacotar.py` adds them unmodified to the zip. Versions, checksums and links:
+[montador/README.md](montador/README.md).
+
+| Tool | Licence |
+|---|---|
+| Arm GNU Toolchain 11.3.Rel1 (GCC, binutils, glibc; only the C and C++ parts) | GPL-3.0 with the GCC Runtime Library Exception, GPL-3.0, LGPL-2.1; source code on Arm's download page |
+| Python 3.12 embeddable | PSF, `ferramentas/python/LICENSE.txt` |
+| capstone | BSD-3-Clause |
+| pefile | MIT |
+| pcrecomp | MIT, `port/third_party/pcrecomp/LICENSE` |
+
 ## The game
 
 Need for Speed, Most Wanted, EA and the related names, logos, cars and artwork belong to Electronic Arts Inc. and their

@@ -18,6 +18,9 @@ def game(tmp_path, monkeypatch):
     (folder / "SPEED.EXE").write_bytes(b"exe")
     (folder / "CARS/BMW/GEOMETRY.BIN").write_bytes(b"car")
     (folder / "Uninstall/x.txt").write_bytes(b"x")
+    (folder / "fotos").mkdir()
+    (folder / "fotos/minha.jpg").write_bytes(b"x")
+    (folder / "dinput8.dll").write_bytes(b"mod")
     monkeypatch.setattr(montar, "SPEED_SHA1", hashlib.sha1(b"exe").hexdigest())
     return folder
 

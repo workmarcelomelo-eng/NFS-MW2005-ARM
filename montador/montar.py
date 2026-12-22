@@ -20,8 +20,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 SPEED_SHA1 = "eb0a5d2c505ca0f18dee1c33988a1de413a0c824"
 NEEDED = ("GLOBAL", "CARS", "TRACKS", "SOUND")
-# what the game folder holds and the console does not need (names in lower case)
-SKIP = {"uninstall", "uninstall.exe", "support", "change_language.exe", "documents", "port", "ferramentas", "trabalho", "pronto"}
+# what goes to the console: the game's own folders and speed.exe; mods, the uninstaller and anything personal stay
+COPIED = {"speed.exe", "global", "cars", "tracks", "sound", "frontend", "languages", "movies", "nis", "subtitles", "credits", "memcard"}
 MB, GB = 1 << 20, 1 << 30
 LOW_PRIORITY = 0x4000 if os.name == "nt" else 0      # BELOW_NORMAL: the PC stays usable
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
@@ -303,7 +303,7 @@ class Builder:
         copies = []
         for entry in sorted(os.listdir(game)):
             source = os.path.join(game, entry)
-            if entry.lower() in SKIP or os.path.abspath(source) == os.path.abspath(self.root):
+            if entry.lower() not in COPIED:
                 continue
             if os.path.isfile(source):
                 copies.append((source, os.path.join(data, entry)))

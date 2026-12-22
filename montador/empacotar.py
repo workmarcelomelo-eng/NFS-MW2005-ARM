@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Monta a pasta (e o zip) que o jogador baixa. Roda no Windows ou no Linux, com o que já foi baixado:
 
-    python montador/empacotar.py <destino> --gcc <pasta do GCC da Arm> --python <zip embutido do Python>
+    python montador/empacotar.py <destino> --gcc <zip do GCC da Arm> --python <zip embutido do Python>
            --pcrecomp <checkout com os patches> --wheel <capstone.whl> --wheel <pefile.whl> [--zip]
 
 Nada do jogo entra: só arquivos registrados no git, o tradutor pcrecomp e as ferramentas (versões e SHA-256 em
@@ -71,11 +71,20 @@ def main():
         text_copy(os.path.join(a.pcrecomp, n), os.path.join(top, "port/third_party/pcrecomp", n))
     copy(os.path.join(HERE, "Montar.bat"), os.path.join(top, "Montar.bat"))
     copy(os.path.join(HERE, "LEIA-ME.txt"), os.path.join(top, "LEIA-ME.txt"))
-    for folder, _, names in os.walk(a.gcc):
-        for n in names:
-            path = os.path.relpath(os.path.join(folder, n), a.gcc).replace("\\", "/")
-            if GCC_KEEP.match(path):
-                copy(os.path.join(folder, n), os.path.join(top, "ferramentas/gcc", path))
+    seen = set()
+    with zipfile.ZipFile(a.gcc) as z:
+        for info in z.infolist():
+            path = info.filename.split("/", 1)[-1]
+            # kernel headers whose names differ only in case cannot live together on Windows, and nothing here uses them
+            if info.is_dir() or not GCC_KEEP.match(path) or "/include/linux/netfilter" in path:
+                continue
+            if path.lower() in seen:
+                sys.exit(f"two files with one name on Windows: {path}")
+            seen.add(path.lower())
+            target = os.path.join(top, "ferramentas/gcc", path)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with z.open(info) as source, open(target, "wb") as out:
+                shutil.copyfileobj(source, out)
     python = os.path.join(top, "ferramentas/python")
     with zipfile.ZipFile(a.python) as z:
         z.extractall(python)
