@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monta a pasta (e o zip) que o jogador baixa. Roda no Windows ou no Linux, com o que já foi baixado:
+"""Monta a pasta (e o zip) que o jogador baixa. Roda no Windows, com o que já foi baixado:
 
     python montador/empacotar.py <destino> --gcc <zip do GCC da Arm> --python <zip embutido do Python>
            --pcrecomp <checkout com os patches> --wheel <capstone.whl> --wheel <pefile.whl> [--zip]
@@ -54,6 +54,14 @@ def tracked(repository, *names):
     return [n for n in out.decode().split("\0") if n]
 
 
+def make_program(target):
+    """The little program with the icon that opens the window, with the C# compiler every Windows has."""
+    csc = os.path.join(os.environ["SystemRoot"], r"Microsoft.NET\Framework64\v4.0.30319\csc.exe")
+    subprocess.run([csc, "/nologo", "/target:winexe", "/optimize+", "/platform:anycpu", "/reference:System.Windows.Forms.dll",
+                    "/win32icon:" + os.path.join(HERE, "icone.ico"), "/out:" + os.path.abspath(target), os.path.join(HERE, "abrir.cs")],
+                   check=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("target")
@@ -70,7 +78,7 @@ def main():
             text_copy(os.path.join(ROOT, n), os.path.join(top, "port", n))
     for n in tracked(a.pcrecomp, "LICENSE", "tools/cpp", "tools/disasm", "tools/lift", "tools/pe", "tools/__init__.py"):
         text_copy(os.path.join(a.pcrecomp, n), os.path.join(top, "port/third_party/pcrecomp", n))
-    copy(os.path.join(HERE, "COMPILE SEU NFS MW.bat"), os.path.join(top, "COMPILE SEU NFS MW.bat"))
+    make_program(os.path.join(top, "COMPILE SEU NFS MW.exe"))
     copy(os.path.join(HERE, "LEIA-ME.txt"), os.path.join(top, "LEIA-ME.txt"))
     seen = set()
     with zipfile.ZipFile(a.gcc) as z:

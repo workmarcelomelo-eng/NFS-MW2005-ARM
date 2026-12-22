@@ -17,3 +17,5 @@
 *.jpg binary
 *.ps1 -text
 *.bat -text
+*.ico binary
+*.cs -text

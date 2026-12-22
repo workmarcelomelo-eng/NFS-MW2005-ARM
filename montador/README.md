@@ -1,6 +1,6 @@
 # COMPILE SEU NFS MW (montador para Windows)
 
-`COMPILE SEU NFS MW.bat` abre a janela (`janela.ps1`, PowerShell e WPF, que todo Windows 10 e 11 já tem). Ela só mostra e
+`COMPILE SEU NFS MW.exe` (feito de `abrir.cs`, com o ícone de `make_icone.py`) abre a janela (`janela.ps1`, PowerShell e WPF, que todo Windows 10 e 11 já tem). Ela só mostra e
 pergunta; quem trabalha é `montar.py`, com o Python que vai junto, em quatro etapas: conferir o jogo, traduzir o `speed.exe`
 para C (`lift/`), compilar com o GCC da Arm e salvar na pasta escolhida. As instruções para o jogador estão em `LEIA-ME.txt`.
 

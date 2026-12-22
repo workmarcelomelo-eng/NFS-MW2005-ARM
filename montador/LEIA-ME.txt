@@ -25,7 +25,8 @@ sem garantia. Em aparelhos com 1 GB de memória, como o R36S, é provável que n
 Se algo der errado
 - A janela diz o que aconteceu. O detalhe fica no arquivo montador.log, no botão "Ver detalhes".
 - "Este speed.exe é de outra versão": o port só aceita a versão 1.3 indicada na mensagem.
-- Se o Windows perguntar se você confia no arquivo, é porque ele veio da internet e não tem assinatura.
+- "O Windows protegeu o computador": aparece porque o programa veio da internet e não tem assinatura paga. Clique em
+  "Mais informações" e em "Executar assim mesmo". Se nem assim abrir, use port\montador\abrir.bat, que faz o mesmo.
 
 Bom saber
 - Nada é instalado no Windows e nada pede administrador. Para remover, apague a pasta.

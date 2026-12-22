@@ -105,13 +105,7 @@ foreach ($n in $xaml.SelectNodes('//*[@*[local-name()="Name"]]')) {
 }
 $janela.MaxHeight = [System.Windows.SystemParameters]::WorkArea.Height
 
-# O ícone: um chip com uma seta, desenhado aqui mesmo
-$traco = [Windows.Media.Geometry]::Parse('M6,2 h20 a4,4 0 0 1 4,4 v20 a4,4 0 0 1 -4,4 h-20 a4,4 0 0 1 -4,-4 v-20 a4,4 0 0 1 4,-4 Z M13,7 v10 h-5 l8,9 l8,-9 h-5 v-10 Z')
-$desenho = New-Object Windows.Media.DrawingVisual
-$c = $desenho.RenderOpen(); $c.PushTransform((New-Object Windows.Media.ScaleTransform 2, 2))
-$c.DrawGeometry(([Windows.Media.BrushConverter]::new().ConvertFrom('#F5B324')), $null, $traco); $c.Close()
-$imagem = New-Object Windows.Media.Imaging.RenderTargetBitmap 64, 64, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
-$imagem.Render($desenho); $janela.Icon = $imagem
+$janela.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri](Join-Path $PSScriptRoot 'icone.ico'))
 
 $verde, $vermelho, $claro, $apagado = '#7BD88F', '#FF8A80', '#E9ECEF', '#7C8791'
 $script:conferencia = $null    # o processo que confere as pastas
