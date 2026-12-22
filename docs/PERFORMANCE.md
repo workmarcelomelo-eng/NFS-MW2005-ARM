@@ -556,3 +556,19 @@ RG52 Mini, 2,0 GHz, 3392 casos, 4 passadas intercaladas:
   amostras do código traduzido. O efeito no jogo inteiro ainda depende de uma sessão real.
 - **Cuidado:** a primeira versão desse teste deixava funções gravarem pelos 4 GB do jogo, esgotou a RAM do console e o deixou sem
   responder por alguns minutos. Agora só a imagem, a arena e a pilha existem (55 MB).
+
+Sessão real na carreira com perseguição (5,3 min, começou a 47 °C):
+
+| | Seção 24 | Seção 25 | Esta |
+|---|---|---|---|
+| Trechos de 4 s a 29,5 FPS ou mais | 88% | 62% | 81% |
+| Trechos a 28 FPS ou mais | 95% | 91% | 97% |
+| Pior trecho | 25,0 | 23,3 | 26,4 |
+| Só trechos com mais som (4 ms ou mais): trechos, FPS médio | 4, 27,0 | 14, 27,0 | 5, 28,3 |
+| Desenhos e som por quadro | 948, 2,7 ms | 1010, 3,1 ms | 939, 2,8 ms |
+| RAM, pico | 786 MB | 806 MB | 777 MB |
+
+- **Ganho na partida:** descontando desenhos e som, com clock cheio, a thread do jogo gasta 1,3 ms a menos por quadro que na seção 24
+  (incerteza 0,5) e 1,1 a menos que na 25 (incerteza 0,5): cerca de 5 a 6%.
+- **Ressalva:** sessões curtas e diferentes; os trechos mais pesados são poucos (5), e neles o jogo ainda fica em 26 a 29 FPS.
+- A parada de 1,6 s é o envio das texturas ao carregar a pista; aparece igual nas três sessões (1,6, 1,4 e 1,6 s).
