@@ -20,8 +20,8 @@ Se ele veio da versão 1.0, ligue o "Limite de FPS" em 30 no menu do port (Selec
 Se o cartão não aparece no Windows, salve em uma pasta do PC e copie para o console pela rede.
 
 Em qual console
-Testado no RG52 Mini (RK3562) com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, em ROCKNIX ou dArkOS, mas
-sem garantia. Em aparelhos com 1 GB de memória, como o R36S, é provável que não rode bem: o jogo usa perto de 800 MB.
+Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, mas sem
+garantia. Em aparelhos com 1 GB de memória, como o R36S, é provável que não rode bem: o jogo usa perto de 800 MB.
 
 Se algo der errado
 - A janela diz o que aconteceu. O detalhe fica no arquivo montador.log, no botão "Ver detalhes".

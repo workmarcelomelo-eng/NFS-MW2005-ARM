@@ -1,9 +1,9 @@
 # NFS Most Wanted (2005) para ARM64
 
-![Port nativo ARM64 de Need for Speed: Most Wanted para o RG52 Mini. Outros consoles com processador Rockchip: testar](docs/img/capa.jpg)
+![Port nativo ARM64 de Need for Speed: Most Wanted para o RG52 Mini, em português, testado com dArkOS e ROCKNIX. Outros consoles com processador Rockchip: testar](docs/img/capa.jpg)
 
 Port nativo da versão de PC de *Need for Speed: Most Wanted* (2005) para consoles portáteis Linux ARM64. Foi feito e
-testado no **RG52 Mini** (RK3562, Mali-G52, 2 GB de RAM) com **ROCKNIX**.
+testado no **RG52 Mini** (RK3562, Mali-G52, 2 GB de RAM) com **dArkOS** e **ROCKNIX**.
 
 O código x86 do jogo é traduzido para C e compilado para ARM64, e o Direct3D 9 vira OpenGL ES. Não usa Wine, Box86, FEX
 nem DXVK.
@@ -25,6 +25,10 @@ included: you build it from your own `speed.exe`, on Windows with the program in
 |---|---|
 | ![SMS da carreira](docs/img/sms.jpg) | ![Bio de um rival](docs/img/bio.jpg) |
 
+| Mapa | Peças de desempenho |
+|---|---|
+| ![Mapa](docs/img/mapa.jpg) | ![Peças de desempenho](docs/img/pecas.jpg) |
+
 | Escolha da corrida rápida | Corrida rápida na cidade |
 |---|---|
 | ![Escolha da corrida rápida](docs/img/corrida-rapida.jpg) | ![Corrida rápida na cidade](docs/img/corrida-cidade.jpg) |
@@ -35,14 +39,27 @@ included: you build it from your own `speed.exe`, on Windows with the program in
 
 Imagens capturadas durante os testes.
 
-## Estado atual
+## Tradução
 
 **Em português do Brasil:** legendas nos vídeos da carreira, menus, mensagens, SMS, bios da Blacklist e dicas. A tradução é deste
 projeto e nenhum arquivo do jogo é alterado. As vozes continuam em inglês, e as falas do rádio da polícia não têm legenda.
 
+São 2.326 textos. No menu do port, **Textos e legendas** troca entre português e o inglês original; vale ao abrir o jogo de novo.
+Nomes de pistas, carros e marcas ficam como no original.
+
+## Atalhos do port
+
+| Atalho | O que faz |
+|---|---|
+| Select + X (botão de cima) | Abre o menu de ajustes do port |
+| Select + R3 | Liga ou desliga o contador de FPS |
+| Select + Start | Sai do jogo |
+
+## Estado atual
+
 Funciona: menus, vídeos, corrida rápida, começo do modo carreira, som, controle e perfil salvo no cartão.
 
-Com o limite de 30 FPS ligado, no RG52 Mini em 1280x720 e nível gráfico 1 com reflexos (versão de 22/12/2026):
+Com o limite de 30 FPS ligado, no RG52 Mini em 1280x720 e nível gráfico 1 com reflexos, no ROCKNIX (versão de 22/12/2026):
 
 | Sessão | FPS |
 |---|---|
@@ -75,8 +92,7 @@ O **COMPILE SEU NFS MW** gera o port a partir do seu jogo, sem instalar nada:
 pasta do jogo e onde salvar (o cartão SD do console ou uma pasta do PC) e clique em COMPILAR. Passo a passo:
 [montador/LEIA-ME.txt](montador/LEIA-ME.txt). Como o zip é feito e o que vai dentro: [montador/README.md](montador/README.md).
 
-Testado no RG52 Mini (RK3562) com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, em ROCKNIX ou dArkOS, mas sem
-garantia. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem.
+Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, mas sem garantia. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem.
 
 ## Como compilar no Linux
 
@@ -135,15 +151,7 @@ Só para quem compilou no Linux; o programa do Windows já faz isto.
 
 Detalhes, ajustes e problemas comuns: [package/README.md](package/README.md).
 
-| Atalho | O que faz |
-|---|---|
-| Select + X (botão de cima) | Abre o menu de ajustes do port |
-| Select + R3 | Liga ou desliga o contador de FPS |
-| Select + Start | Sai do jogo |
-
 O jogo vem com o limite de 30 FPS ligado: o console esquenta menos e o jogo fica mais estável. No menu do port, **Limite de FPS** troca entre 30 FPS e sem limite na hora, sem reabrir o jogo.
-
-No mesmo menu, **Textos e legendas** troca entre português e o inglês original. Vale ao abrir o jogo de novo.
 
 O jogo é a versão de PC e mostraria teclas de teclado nos menus. O port mostra no lugar os botões do console. Em
 **Ícones dos botões**, no mesmo menu, dá para trocar por Xbox, PlayStation ou pelas teclas originais. A frase da tela inicial acompanha.

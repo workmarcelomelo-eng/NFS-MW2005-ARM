@@ -92,7 +92,7 @@ trap {
     </StackPanel></Border>
 
     <TextBlock Style="{StaticResource Explica}" FontSize="12.5" Margin="0,2,0,0"
-      Text="Testado no RG52 Mini (RK3562) com ROCKNIX. Pode funcionar em outros consoles Rockchip com ROCKNIX ou dArkOS, sem garantia. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem. O resultado contém código do seu jogo: é para o seu uso, não distribua."/>
+      Text="Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles Rockchip, sem garantia. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem. O resultado contém código do seu jogo: é para o seu uso, não distribua."/>
   </StackPanel></ScrollViewer>
 </Window>
 '@

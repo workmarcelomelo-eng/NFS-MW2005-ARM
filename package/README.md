@@ -1,11 +1,11 @@
-# Need for Speed: Most Wanted no RG52 Mini (ROCKNIX / PortMaster)
+# Need for Speed: Most Wanted no RG52 Mini (dArkOS, ROCKNIX / PortMaster)
 
-Este pacote roda o NFS Most Wanted (PC, 2005) no AISLPC RG52 Mini com ROCKNIX.
+Este pacote roda o NFS Most Wanted (PC, 2005) no AISLPC RG52 Mini com dArkOS ou ROCKNIX.
 O jogo não vem no pacote. Você precisa ter a sua própria cópia do jogo para PC.
 
 ## O que você precisa
 
-- RG52 Mini com ROCKNIX (fork AveyondFly) e o cartão SD com a pasta `roms/ports/`.
+- RG52 Mini com dArkOS ou ROCKNIX (fork AveyondFly) e o cartão SD com a pasta `roms/ports/`.
 - Os arquivos do jogo para PC, copiados da sua instalação: `speed.exe`, `GLOBAL/`, `CARS/`, `TRACKS/`, `SOUND/`.
 - O binário `nfsmw.aarch64` (gerado a partir do seu `speed.exe`; não é distribuído aqui).
 
@@ -87,7 +87,7 @@ em cada tela.
 | Direcional | Setas | Escolher; girar o carro no Showcase |
 
 Na corrida, "Enter" é o direcional para cima e "Esc" é o START, e os ícones acompanham. A tela inicial também pede o botão de aceitar
-("Press B to continue") no lugar do clique do mouse.
+("Aperte B para continuar") no lugar do clique do mouse.
 
 ## Log e problemas comuns
 
@@ -99,4 +99,4 @@ Na corrida, "Enter" é o direcional para cima e "Esc" é o START, e os ícones a
 
 ## Estado do projeto
 
-Testado no RG52 Mini com ROCKNIX: menus, corrida rápida, vídeos, perfil salvo e o começo do modo carreira. O pacote não altera os arquivos do jogo e não contém código para contornar a proteção do disco. Compilação, licença e números de desempenho: README na raiz do repositório.
+Testado no RG52 Mini com dArkOS e ROCKNIX: menus, corrida rápida, vídeos, perfil salvo e o começo do modo carreira. O pacote não altera os arquivos do jogo e não contém código para contornar a proteção do disco. Compilação, licença e números de desempenho: README na raiz do repositório.
