@@ -37,7 +37,7 @@ make_port() {
 # stub: records its arguments and the render setting, then exits 0
 echo "game" >> "$NFSMW_STUB_OUT.sys"
 { echo "args=$*"; echo "render=${NFSMW_RENDER:-unset}"; echo "video=${SDL_VIDEODRIVER:-unset}"
-  echo "settings=${NFSMW_SETTINGS_FILE:-unset}"; echo "fps_counter=${NFSMW_SHOW_FPS:-unset} smoke=${NFSMW_SMOKE_LIGHT:-unset} gl=${NFSMW_GL_THREAD:-unset} world=${NFSMW_WORLD_DETAIL:-unset}"; } > "$NFSMW_STUB_OUT"
+  echo "settings=${NFSMW_SETTINGS_FILE:-unset}"; echo "fps_counter=${NFSMW_SHOW_FPS:-unset} smoke=${NFSMW_SMOKE_LIGHT:-unset} gl=${NFSMW_GL_THREAD:-unset} world=${NFSMW_WORLD_DETAIL:-unset}"; echo "texts=${NFSMW_TEXTS:-unset}"; } > "$NFSMW_STUB_OUT"
 exit 0
 EOF
   chmod 755 "$dir/nfsmw.aarch64" "$dir/NFSMW.sh" "$dir/check_gamedata.sh" 2>/dev/null
@@ -71,8 +71,13 @@ rc=$?
 if [ "$rc" -eq 0 ]; then pass "writable folder exits with the binary's status (0)"; else failtest "writable folder: rc=$rc: $out"; fi
 if grep -q -- '--cap30' "$TMP/rw.stub" 2>/dev/null; then pass "30 FPS cap by default"; else failtest "the 30 FPS cap is not on by default"; fi
 if grep -q '^NFSMW_FPS=30' "$ROOT/package/nfsmw.cfg"; then pass "the settings file of the package has the 30 FPS cap"; else failtest "package/nfsmw.cfg does not have NFSMW_FPS=30"; fi
+if grep -q '^texts=pt' "$TMP/rw.stub" && grep -q '^NFSMW_TEXTS=pt' "$ROOT/package/nfsmw.cfg"; then pass "Portuguese texts by default"; else failtest "the texts are not in Portuguese by default"; fi
+printf 'NFSMW_TEXTS=en\n' > "$RW/nfsmw.cfg"; NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/en.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1
+if grep -q '^texts=en' "$TMP/en.stub"; then pass "NFSMW_TEXTS=en brings the original texts back"; else failtest "NFSMW_TEXTS=en does not reach the game"; fi
+# a settings file from before the texts existed
 printf 'NFSMW_FPS=0\n' > "$RW/nfsmw.cfg"; NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/nocap.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1
 if [ -f "$TMP/nocap.stub" ] && ! grep -q -- '--cap' "$TMP/nocap.stub"; then pass "NFSMW_FPS=0 takes the cap off"; else failtest "NFSMW_FPS=0 does not take the cap off"; fi
+if grep -q '^texts=pt' "$TMP/nocap.stub"; then pass "a settings file without NFSMW_TEXTS gives Portuguese"; else failtest "an old settings file loses the Portuguese texts"; fi
 rm -f "$RW/nfsmw.cfg"
 if [ "$(tr '\n' ',' < "$TMP/rw.stub.sys")" = "stop sway.service,game,start essway.service," ]; then pass "console menu stopped before the game and started after it"; else failtest "menu order: $(cat "$TMP/rw.stub.sys")"; fi
 if grep -q "settings=$RW/nfsmw.cfg" "$TMP/rw.stub" 2>/dev/null; then pass "the in-game menu writes the file the launcher reads"; else failtest "settings file not passed: $(cat "$TMP/rw.stub")"; fi

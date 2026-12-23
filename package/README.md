@@ -49,6 +49,7 @@ Edite `nfsmw.cfg` na pasta do jogo:
 
 - `NFSMW_VIDEODRIVER`: `kmsdrm` (padrão, a tela fica só para o jogo) ou `wayland` (não testado).
 - `NFSMW_FPS`: `30` (padrão), `0` (sem limite) ou `60`. Com 30 o console esquenta menos e o jogo fica mais estável. O menu do port troca entre sem limite e 30 na hora.
+- `NFSMW_TEXTS`: `pt` (padrão, textos e legendas em português) ou `en` (como no jogo original, sem as legendas a mais).
 - `NFSMW_CORES`: núcleos usados, `15` (padrão, os quatro) ou `14` (deixa o núcleo 0 livre).
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.

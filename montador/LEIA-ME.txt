@@ -16,6 +16,7 @@ Como usar
 7. Ejete o cartão com segurança, coloque no console e abra NFSMW na lista de ports.
 
 Já tem o port no cartão? Pode salvar por cima: seus ajustes e seu progresso ficam como estão.
+Se ele veio da versão 1.0, ligue o "Limite de FPS" em 30 no menu do port (Select + X): o console esquenta menos.
 Se o cartão não aparece no Windows, salve em uma pasta do PC e copie para o console pela rede.
 
 Em qual console
@@ -29,6 +30,7 @@ Se algo der errado
   "Mais informações" e em "Executar assim mesmo". Se nem assim abrir, use port\montador\abrir.bat, que faz o mesmo.
 
 Bom saber
+- O jogo abre em português (menus e legendas). Para voltar ao inglês: "Textos e legendas" no menu do port.
 - Nada é instalado no Windows e nada pede administrador. Para remover, apague a pasta.
 - Quando terminar, a pasta "trabalho" pode ser apagada.
 - O programa gerado contém código do seu jogo. É para o seu uso: não distribua.

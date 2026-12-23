@@ -17,9 +17,13 @@ pasta do jogo e onde salvar, e ele monta o port para o seu console.
 *English: native ARM64 Linux port of the 2005 PC game, by static recompilation. No game files and no prebuilt binary are
 included: you build it from your own `speed.exe`, on Windows with the program in Releases or on Linux. Code under MIT.*
 
-| Tela inicial, com o botão do console | Menu principal, com os ícones do console |
+| Tela inicial, com o botão do console | Menu da corrida rápida, com os ícones do console |
 |---|---|
-| ![Tela inicial](docs/img/tela-inicial.jpg) | ![Menu principal](docs/img/menu-principal.jpg) |
+| ![Tela inicial](docs/img/tela-inicial.jpg) | ![Menu da corrida rápida](docs/img/menu-principal.jpg) |
+
+| SMS da carreira | Bio de um rival da Blacklist |
+|---|---|
+| ![SMS da carreira](docs/img/sms.jpg) | ![Bio de um rival](docs/img/bio.jpg) |
 
 | Escolha da corrida rápida | Corrida rápida na cidade |
 |---|---|
@@ -32,6 +36,9 @@ included: you build it from your own `speed.exe`, on Windows with the program in
 Imagens capturadas durante os testes.
 
 ## Estado atual
+
+**Em português do Brasil:** legendas nos vídeos da carreira, menus, mensagens, SMS, bios da Blacklist e dicas. A tradução é deste
+projeto e nenhum arquivo do jogo é alterado. As vozes continuam em inglês, e as falas do rádio da polícia não têm legenda.
 
 Funciona: menus, vídeos, corrida rápida, começo do modo carreira, som, controle e perfil salvo no cartão.
 
@@ -57,7 +64,7 @@ Limitações conhecidas:
 - As sombras do nível gráfico alto deixam a cena escura e por isso não aparecem no menu.
 - O modo carreira não foi jogado até o fim.
 - O jogo usa perto de 800 MB de memória. Aparelhos com 1 GB, como o R36S, não foram testados.
-- Sem modo online.
+- Sem modo online. As telas dele continuam em inglês.
 
 ## Jeito fácil, no Windows
 
@@ -136,6 +143,8 @@ Detalhes, ajustes e problemas comuns: [package/README.md](package/README.md).
 
 O jogo vem com o limite de 30 FPS ligado: o console esquenta menos e o jogo fica mais estável. No menu do port, **Limite de FPS** troca entre 30 FPS e sem limite na hora, sem reabrir o jogo.
 
+No mesmo menu, **Textos e legendas** troca entre português e o inglês original. Vale ao abrir o jogo de novo.
+
 O jogo é a versão de PC e mostraria teclas de teclado nos menus. O port mostra no lugar os botões do console. Em
 **Ícones dos botões**, no mesmo menu, dá para trocar por Xbox, PlayStation ou pelas teclas originais. A frase da tela inicial acompanha.
 
@@ -155,6 +164,7 @@ As medições e as outras correções estão em [docs/PERFORMANCE.md](docs/PERFO
 | `runtime/` | Parte do Windows recriada: Direct3D 9, som, controle, arquivos |
 | `package/` | Pacote para o console (script de abertura e ajustes) |
 | `montador/` | COMPILE SEU NFS MW, o programa para Windows |
+| `text/` | Textos em português e o script que os prepara |
 | `tests/` | Testes automáticos |
 | `docs/` | Medições e notas técnicas |
 
