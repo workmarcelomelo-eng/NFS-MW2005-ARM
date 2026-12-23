@@ -65,6 +65,11 @@ if(NOT CMAKE_CROSSCOMPILING)
 
     # GL command queue between the render thread and the GL thread (runtime/d3d9_gles/gl_command_queue.h).
     find_package(Threads REQUIRED)
+    # Draws from the caller's memory are copied for the GL thread (runtime/d3d9_gles/gl_state_cache.h); stand-in GL functions.
+    add_executable(test_gl_state_cache "${PORT_ROOT}/tests/runtime/test_gl_state_cache.cpp")
+    target_include_directories(test_gl_state_cache PRIVATE "${PORT_ROOT}/tests/runtime" "${CMAKE_CURRENT_SOURCE_DIR}/d3d9_gles" "${SDK_DIR}")
+    target_link_libraries(test_gl_state_cache PRIVATE Threads::Threads)
+    add_test(NAME test_gl_state_cache COMMAND test_gl_state_cache)
     # A loader thread's file read lets the other guest threads run (runtime/common/unlocked_read.h).
     add_executable(test_unlocked_read "${PORT_ROOT}/tests/runtime/test_unlocked_read.cpp")
     target_include_directories(test_unlocked_read PRIVATE "${PORT_ROOT}/tests/runtime" "${COMMON_DIR}")

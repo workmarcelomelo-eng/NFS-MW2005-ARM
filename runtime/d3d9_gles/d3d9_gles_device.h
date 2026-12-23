@@ -300,7 +300,6 @@ private:
 
     GLuint m_dummy2D = 0;
     GLuint m_dummyCube = 0;
-    bool m_attribEnabled[16]{};
     int m_maxAttribs = 8;
 };
 

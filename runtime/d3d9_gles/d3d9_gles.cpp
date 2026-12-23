@@ -2164,7 +2164,6 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         drawVirtualKeyboard(static_cast<int>(w), static_cast<int>(h), m_bbFbo);
         // The overlay used its own program, attributes and bindings: force the next draw to re-apply.
         m_currentProgram = nullptr;
-        for (bool& e : m_attribEnabled) e = false;
         m_fboDirty = true;
     }
     if (settings_menu::state().visible.load(std::memory_order_relaxed)) {
@@ -2172,7 +2171,6 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         const UINT h = m_presentParams.BackBufferHeight ? m_presentParams.BackBufferHeight : kGuestBackBuffer.height;
         drawSettingsMenu(static_cast<int>(w), static_cast<int>(h), m_bbFbo);
         m_currentProgram = nullptr;
-        for (bool& e : m_attribEnabled) e = false;
         m_fboDirty = true;
     }
     if (settings_menu::state().on(settings_menu::kFpsCounter)) {
@@ -2180,7 +2178,6 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         const UINT h = m_presentParams.BackBufferHeight ? m_presentParams.BackBufferHeight : kGuestBackBuffer.height;
         drawFpsCounter(static_cast<int>(w), static_cast<int>(h), m_bbFbo);
         m_currentProgram = nullptr;
-        for (bool& e : m_attribEnabled) e = false;
         m_fboDirty = true;
     }
     // Diagnostics only (never used for rendering): the game's detected performance level and the
@@ -2409,7 +2406,6 @@ STDMETHODIMP IDirect3DDevice9GLES::StretchRect(IDirect3DSurface9* pSourceSurface
     // The raw binds bypassed the GL state cache: forget it and put the current target, viewport and scissor back.
     glsc::invalidate();
     m_currentProgram = nullptr;
-    for (bool& e : m_attribEnabled) e = false;
     bindRenderTarget();
     applyViewportAndScissor();
     return D3D_OK;
@@ -2529,7 +2525,6 @@ void IDirect3DDevice9GLES::presentBackBuffer() {
     glsc::invalidate();   // the scaler talks to the driver directly
     // The scaler used its own program, attributes and bindings: force the next draw to re-apply them.
     m_currentProgram = nullptr;
-    for (bool& e : m_attribEnabled) e = false;
     m_fboDirty = true;
 }
 
@@ -3665,13 +3660,13 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
                 noteUnimplemented("vertex element type UDEC3/DEC3N");
                 continue;
         }
-        if (!m_attribEnabled[loc]) { glEnableVertexAttribArray(loc); m_attribEnabled[loc] = true; }
+        glEnableVertexAttribArray(loc);   // the state cache is the only record of what is on: a second one here went out of step with it
         glVertexAttribPointer(loc, size, type, norm, stride, ptr);
         used[loc] = true;
     }
     for (int loc = 0; loc < m_maxAttribs; ++loc) {
         if (used[loc]) continue;
-        if (m_attribEnabled[loc]) { glDisableVertexAttribArray(loc); m_attribEnabled[loc] = false; }
+        glDisableVertexAttribArray(loc);
         if (!programmableVS && loc == kFFPDiffuse) glVertexAttrib4f(loc, 1.0f, 1.0f, 1.0f, 1.0f);
         else glVertexAttrib4f(loc, 0.0f, 0.0f, 0.0f, 1.0f);
     }
@@ -4019,7 +4014,6 @@ bool IDirect3DDevice9GLES::drawIndexedInstanced(D3DPRIMITIVETYPE type, INT baseV
     }
     glq::post([=] { divisor(instanceNumberLocation, 0); });
     glDisableVertexAttribArray(instanceNumberLocation);
-    m_attribEnabled[instanceNumberLocation] = false;
     checkGLError("drawIndexedInstanced", __LINE__);
     // The register file as drawing them one by one would leave it.
     for (uint32_t j = 0; j < count; ++j) m_pipelineManager.setVSConstantF(registers[j], data + (size_t(instances - 1) * count + j) * 4, 1);

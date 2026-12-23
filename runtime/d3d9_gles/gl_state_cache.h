@@ -294,8 +294,12 @@ inline ClientSet clientAttribs() {
     ClientSet c;
     const glsc::State& s = glsc::S();
     for (GLuint i = 0; i < 16; ++i) {
-        if (s.attribEnabled[i] != 1) continue;
-        if (!s.attrib[i].valid || s.attrib[i].buffer != 0) { c.buffers = true; continue; }
+        if (s.attribEnabled[i] == 0) continue;
+        const bool client = s.attrib[i].valid && s.attrib[i].buffer == 0;
+        // Unknown after invalidate(), and given a pointer since: it may be on in the driver. Taken for off, the draw would
+        // be posted with the caller's own pointer and read memory the game has reused by then (stretched light halos).
+        if (s.attribEnabled[i] != 1 && !client) continue;
+        if (!client) { c.buffers = true; continue; }
         c.index[c.n] = i;
         c.a[c.n++] = glq::ClientAttrib{s.attrib[i].ptr, s.attrib[i].stride, elementBytes(s.attrib[i])};
     }
