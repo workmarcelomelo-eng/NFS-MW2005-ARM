@@ -1880,7 +1880,8 @@ void drawSettingsMenu(int fbW, int fbH, GLuint fbo) {
     const bool advanced = page == settings_menu::kAdvancedPage;
     const auto& rows = settings_menu::pageRows(page);
     const float virtW = 480.0f * static_cast<float>(fbW) / static_cast<float>(fbH);
-    const float width = 540.0f, left = (virtW - width) * 0.5f, right = left + width, rowH = 30.0f;
+    const float width = 540.0f, left = (virtW - width) * 0.5f, right = left + width;
+    const float rowH = std::min(30.0f, (480.0f - 46.0f - 56.0f - 8.0f) / rows.size());   // every row of the page on the screen
     const float height = 46.0f + rowH * rows.size() + 56.0f, top = (480.0f - height) * 0.5f, first = top + 46.0f;
     const float rowsEnd = first + rowH * rows.size(), bottom = top + height;
     std::vector<OverlayVertex> verts;

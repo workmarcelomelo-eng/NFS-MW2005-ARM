@@ -1,0 +1,166 @@
+# Textos do jogo em portugues do Brasil: NOME<tab>texto. Traducao propria deste projeto.
+# "^" quebra a linha. Linhas com # sao ignoradas. Depois de mudar: python text/make_texts.py
+# --- Videos da historia
+SUBTITLE_STORY_SIX_DAYS_AGO	Seis dias atrás...^...chegando a Rockport
+SUBTITLE_STORY_FOUR_DAYS_AGO	Quatro dias atrás...^...rodando pelas ruas atrás de um racha
+SUBTITLE_STORY_TWO_DAYS_AGO	Dois dias atrás...^...ganhando fama e vencendo corridas
+SUBTITLE_STORY_PRESENT_DAY	Hoje...^...desafiando o rival nº 15 da Blacklist
+SUBTITLE_STORY_LATER	Algum tempo depois...
+SUBTITLE_STORY_1_9	Sargento Cross
+SUBTITLE_STORY_1_10	Caramba! Você escolheu a rua errada pra correr, hein? Esse... esse carro é bonito.
+SUBTITLE_STORY_1_20	Mostradores, câmbio, volante... É só enfeite ou tem mais alguma coisa que eu deva saber?
+SUBTITLE_STORY_1_30	Queria dar uma olhadinha... embaixo do capô.
+SUBTITLE_STORY_1_40	Boa ideia. Deixa eu te contar o que vai acontecer.
+SUBTITLE_STORY_1_41	A gente vai levar o seu carro, desmontar inteiro e ver se ele está dentro da lei.
+SUBTITLE_STORY_1_50	Sabe de uma coisa? Será que tem chance de não estar? Manda um guincho pra cá.
+SUBTITLE_STORY_1_60	 - Parece que os seus dias de corrida acabaram.
+SUBTITLE_STORY_1_70	Vou te contar um segredinho. Racha em Rockport já era.
+SUBTITLE_STORY_1_80	Tenho uma bela surpresinha que vai acabar com vocês, de dentro pra fora.
+SUBTITLE_STORY_1_80_1	Agora sai do carro!
+SUBTITLE_STORY_1_81	Atenção, patrulhas: unidades em perseguição em alta velocidade a vários veículos em fuga agressiva.
+SUBTITLE_STORY_1_82	Unidades na área, liberem a via e sigam para dar cobertura.
+SUBTITLE_STORY_1_90	Da próxima vez... você não vai ter tanta sorte.
+SUBTITLE_STORY_1_100	Belo friso.
+SUBTITLE_STORY_2_10	O que foi que eu te falei?
+SUBTITLE_STORY_2_20	 - Razor... ele grudou em mim, não consegui despistar.
+SUBTITLE_STORY_2_30	 - Cala a boca.
+SUBTITLE_STORY_2_31	Razor Callahan: nº 15 da Blacklist
+SUBTITLE_STORY_2_40	Mais um novato de carro enfeitado querendo levar uma surra.
+SUBTITLE_STORY_2_41	Por que a gente não te poupa o sofrimento e arranca essas peças agora?
+SUBTITLE_STORY_2_50	Enfeitado ou não, esse carro é demais.
+SUBTITLE_STORY_2_51	Mia Townsend: corredora de rua
+SUBTITLE_STORY_2_60	Mais rápido que qualquer um daqui.
+SUBTITLE_STORY_2_70	 - Dá pra ver que você não entende de carro, queridinha.
+SUBTITLE_STORY_2_80	Entendo que o seu não tem chance.
+SUBTITLE_STORY_2_90	Arrancada, 400 metros... o que você quiser apostar... o meu acaba com qualquer um aqui, inclusive com esse carrinho de posto.
+SUBTITLE_STORY_2_100	Então cadê a sua grana, valentão?
+SUBTITLE_STORY_2_110	Cinco mil. Cinco mil! Aposto que o meu garoto acaba com esse palhaço.
+SUBTITLE_STORY_2_120	 - O que o seu garoto tem a ver com isso?
+SUBTITLE_STORY_2_130	Eu não vou correr com esse zé-ninguém. E não recebo ordem de uma garota que acabou de aparecer.
+SUBTITLE_STORY_2_140	É. Este aqui é o número 15 da Blacklist. Você ainda tem que ganhar muita fama pra correr com ele.
+SUBTITLE_STORY_2_150	Valeu pela informação. A gente vai correr ou não?
+SUBTITLE_STORY_2_160	Achei eles.
+SUBTITLE_STORY_2_161	Toru Sato: corredor de rua
+SUBTITLE_STORY_2_170	Que tal subir pra 10 mil?
+SUBTITLE_STORY_2_180	 - Ah, é? Quer aumentar a aposta? Então vamos fazer direito.
+SUBTITLE_STORY_2_190	Alô, é da polícia? Tem uns caras prontos pra tirar um racha aqui no estaleiro.
+SUBTITLE_STORY_2_200	É melhor mandar a polícia logo. E talvez uma ambulância também.
+SUBTITLE_STORY_2_210	Quando ele acabar com você, nunca mais quero ver a sua cara.
+SUBTITLE_STORY_3_10	Como está o seu carro?
+SUBTITLE_STORY_3_20	Documentos.
+SUBTITLE_STORY_3_21	Preciso do documento do seu carro.
+SUBTITLE_STORY_3_30	Ele é perigoso. Toma cuidado. Se precisar, ele bate em você.
+SUBTITLE_STORY_3_40	Primeiro eu fico com o seu carro, depois com a sua garota. Se prepara!
+SUBTITLE_STORY_3_50	Ei! Se concentra. O carro dele tem muita potência, então espera ele trocar a marcha primeiro.
+SUBTITLE_STORY_4_10	Obrigado pelo carro. Eu sabia que você não era do nível da Blacklist.
+SUBTITLE_STORY_4_20	E aí, cadê a sua grana agora, valentão?
+SUBTITLE_STORY_4_30	 - O que aconteceu?
+SUBTITLE_STORY_4_40	Aconteceu que ele é só pose e não anda nada.
+SUBTITLE_STORY_4_50	Haha! Só mais um veloz e bobão.
+SUBTITLE_STORY_4_60	Ela é minha agora, e vou pilotar como você nunca conseguiu.
+SUBTITLE_STORY_4_70	 - Com o pé no fundo.
+SUBTITLE_STORY_4_80	Eu tinha apostado muito nisso.
+SUBTITLE_STORY_4_90	 - Ei, Mia! Querida... o pódio é aqui.
+SUBTITLE_STORY_4_100	Polícia! Polícia! Polícia!
+SUBTITLE_STORY_4_110	O ponto de ônibus é pra lá, campeão.
+SUBTITLE_STORY_4_120	Acharam que o cara era você. Mas agora você é meu.
+SUBTITLE_STORY_4_130	Ei! Cadê o seu carrão?
+SUBTITLE_STORY_4_140	E daí? Ele não vai precisar dele pra onde vai. E vão te adorar na cadeia, meu bem.
+SUBTITLE_STORY_5_10	Entra!
+SUBTITLE_STORY_5_20	Ouvi dizer que não tinham provas contra você. Acho que é difícil te prender por racha se você não tem carro.
+SUBTITLE_STORY_5_30	Olha, não quero que você entenda errado... isto aqui é só negócio.
+SUBTITLE_STORY_5_40	O Razor armou pra você. Ele mexeu no seu carro.
+SUBTITLE_STORY_5_50	Você devia ter vencido.
+SUBTITLE_STORY_5_60	E tem coisa pior. Ele é o número 1 da Blacklist. E usou o seu carro pra chegar lá.
+SUBTITLE_STORY_5_70	Pra voltar, você tem que ficar famoso, vencer corridas e aumentar a sua recompensa.
+SUBTITLE_STORY_5_80	Arrumei um lugar pra você se esconder. Mas primeiro você precisa de um carro novo.
+SUBTITLE_STORY_5_90	Oi, Ed, é a Mia. Um amigo meu vai passar aí. Me faz um favor, arruma algo pra ele... Valeu. Te devo uma.
+SUBTITLE_STORY_5_100	Não conta isso pra ninguém. Não quero que pensem que estou amolecendo... Eu te ligo.
+SUBTITLE_STORY_6_10	Então, achou o lugar. O que você acha?
+SUBTITLE_STORY_6_20	Pode guardar o seu carro aqui. Considere o seu esconderijo.
+SUBTITLE_STORY_6_21	Dá pra ficar aqui quieto quando a polícia estiver pegando pesado.
+SUBTITLE_STORY_6_30	Se quer derrubar o Razor e pegar o seu carro de volta, tem muito trabalho pela frente.
+SUBTITLE_STORY_6_40	Você tem que subir na Blacklist e derrubar todo mundo no caminho.
+SUBTITLE_STORY_6_41	Você tem que subir na Blacklist e derrubar todo mundo no caminho.
+SUBTITLE_STORY_6_50	Pra eles, você só está tentando voltar pra Blacklist.
+SUBTITLE_STORY_6_60	Escolhe a corrida certa, junta recompensa suficiente e você pode desafiar um corredor da lista. Quando não sobrar ninguém...
+SUBTITLE_STORY_6_70	...o Razor é todo seu. Beleza? Vou te deixar trabalhar. Eu ligo na hora certa. Até mais.
+SUBTITLE_STORY_7_10	Mandou bem. Você entrou. Quero te mostrar uma coisa. Consegui pra você um acesso ao banco de dados da polícia.
+SUBTITLE_STORY_7_20	A sua ficha na polícia está crescendo. Quanto mais você chama a atenção deles...
+SUBTITLE_STORY_7_30	...mais fama e recompensa você ganha.
+SUBTITLE_STORY_7_40	Então fica de olho na sua ficha.
+SUBTITLE_STORY_7_50	Opa! Opa! Opa! O que temos aqui?
+SUBTITLE_STORY_7_60	 - Nada que você vá conseguir um dia.
+SUBTITLE_STORY_7_70	Que gracinha. Você deu sorte. Pra continuar na Blacklist vai precisar de muito mais que sorte.
+SUBTITLE_STORY_7_80	E é bom se cuidar por aí, porque, bom, nunca se sabe o que pode acontecer, né?
+SUBTITLE_STORY_7_90	O quê, vai se aproveitar deste carro também?
+SUBTITLE_STORY_7_100	 - Mia, não sei qual é o seu jogo, mas vou descobrir. Você não vai ficar do lado dos otários pra sempre.
+SUBTITLE_STORY_7_110	E quando ele se queimar, acabou a carona de graça. Eu sei que você gosta.
+SUBTITLE_STORY_7_120	Fica de olho nessa ficha. Tenho que ir. A gente se fala depois.
+SUBTITLE_STORY_8_10	Que bom te ver... faz tempo. Continua correndo desse jeito e essa corrida é sua.
+SUBTITLE_STORY_8_20	Olha quem voltou rastejando! Que bom que você veio, docinho. Você me deu sorte da última vez.
+SUBTITLE_STORY_8_30	Acaba com eles e pega o seu carro de volta. Do resto eu cuido.
+SUBTITLE_STORY_8_40	Pronto pra doar mais um carro pro Razor aqui, meu bem? Chegou a hora!
+SUBTITLE_STORY_9_10	Você nunca vai segurar o primeiro lugar. Não comigo na sua cola.
+SUBTITLE_STORY_9_11	E se você quer isto, vai ter que vir pegar.
+SUBTITLE_STORY_9_20	Acabou, Razor.
+SUBTITLE_STORY_9_30	 - Só acaba quando eu disser que acabou.
+SUBTITLE_STORY_9_40	VAI!
+SUBTITLE_STORY_9_50	Eu e você podíamos ter dado certo.
+SUBTITLE_STORY_9_60	Cadê o outro cara?
+SUBTITLE_STORY_9_70	 - Ele fugiu.
+SUBTITLE_STORY_9_80	Está me dizendo que o corredor mais procurado de todos simplesmente fugiu...
+SUBTITLE_STORY_9_81	E a Blacklist?
+SUBTITLE_STORY_9_90	Esquece a Blacklist. Eles já eram.
+SUBTITLE_STORY_9_100	Quero todas as unidades atrás desse cara.
+SUBTITLE_STORY_9_110	Todas?
+SUBTITLE_STORY_9_120	Todas!
+SUBTITLE_STORY_10_10	Eu sei que você está bravo, mas fiz o que tinha que fazer. Você faria o mesmo. E que diferença faz... você é o número 1 da Blacklist.
+SUBTITLE_STORY_10_20	O que mais você quer?
+# --- Apresentacao dos rivais
+SUBTITLE_BL_1	Origem: Beacon Point
+SUBTITLE_BL_2	Origem: Cascade Park
+SUBTITLE_BL_3	Origem: Seaside
+SUBTITLE_BL_4	Origem: Dunwich Village
+SUBTITLE_BL_5	Origem: Camden Beach
+SUBTITLE_BL_6	Origem: Rockport
+SUBTITLE_BL_7	Origem: Ocean Hill
+SUBTITLE_BL_8	Origem: North Bay
+SUBTITLE_BL_9	Origem: Gray Point
+SUBTITLE_BL_10	Origem: Heritage Heights
+SUBTITLE_BL_11	Origem: East Rosewood
+SUBTITLE_BL_12	Origem: North Rosewood
+SUBTITLE_BL_13	Origem: Petersburg
+SUBTITLE_BL_14	Origem: Rockridge
+SUBTITLE_BL_15	Origem: Hillcrest
+SUBTITLE_INTRO_20	Ficha criminal
+SUBTITLE_PSA_10	Oi, eu sou a Josie Maran e faço a Mia em ^Need for Speed Most Wanted.
+SUBTITLE_PSA_20	Corra só no jogo. Nas ruas, dirija com segurança e responsabilidade e use o cinto.
+# --- Tutoriais
+TUTORIAL_BOUNTY_LABEL	recompensa
+TUTORIAL_BOUNTY_PAGE1_A	A sua recompensa mostra a sua fama para a Blacklist.
+TUTORIAL_BOUNTY_PAGE1_B	Quanto maior a recompensa, mais fácil é subir na Blacklist.
+TUTORIAL_BOUNTY_PAGE2_A	Cumprir metas de perseguição é um jeito rápido de ganhar recompensa, mas não seja preso.
+TUTORIAL_BOUNTY_PAGE2_B	Com recompensa suficiente, você vira o "Mais Procurado".
+TUTORIAL_DRAG_LABEL	arrancada
+TUTORIAL_DRAG_PAGE1_A	Concentre-se em trocar as marchas na hora perfeita.
+TUTORIAL_DRAG_PAGE1_B	O painel mostra quando você está na faixa da troca perfeita.
+TUTORIAL_DRAG_PAGE2_A	Desvie do trânsito e dos obstáculos com um toque para o lado da faixa que você quer.
+TUTORIAL_DRAG_PAGE2_B	Use o nitro para passar logo os adversários e depois tente fechar o caminho deles.
+TUTORIAL_HEADER_TUTORIAL	tutorial
+TUTORIAL_PURSUIT_LABEL	perseguição
+TUTORIAL_PURSUIT_PAGE1_A	A polícia está sempre atrás de quem corre demais.
+TUTORIAL_PURSUIT_PAGE1_B	Perseguições longas aumentam o nível de alerta e deixam a polícia mais agressiva.
+TUTORIAL_PURSUIT_PAGE2_A	Derrube obstáculos sobre a polícia (Pursuit Breakers) para atrasá-la e fugir.
+TUTORIAL_PURSUIT_PAGE2_B	O alerta dos carros parados no esconderijo diminui.
+TUTORIAL_SPEEDTRAPRACE_LABEL	radares
+TUTORIAL_SPEEDTRAPRACE_PAGE1_A	Passe por cada radar na maior velocidade que conseguir.
+TUTORIAL_SPEEDTRAPRACE_PAGE1_B	Procure os radares no minimapa.
+TUTORIAL_SPEEDTRAPRACE_PAGE2_A	Vence quem somar a maior velocidade em todos os radares.
+TUTORIAL_SPEEDTRAPRACE_PAGE2_B	Não fique para trás: você perde pontos depois que o primeiro carro cruza a chegada.
+TUTORIAL_SUBHEADER_TUTORIAL	TUTORIAL
+TUTORIAL_TOLLBOOTH_LABEL	pedágio
+TUTORIAL_TOLLBOOTH_PAGE1_A	Você recebe um bilhete com a hora na largada e na chegada.
+TUTORIAL_TOLLBOOTH_PAGE1_B	A diferença entre os dois mostra o seu tempo.
+TUTORIAL_TOLLBOOTH_PAGE2_A	Passe pelos pedágios do caminho para ganhar mais tempo no relógio.
+TUTORIAL_TOOLBOOTH_LABEL	pedágio

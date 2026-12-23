@@ -28,6 +28,7 @@
 #include "common/quick_play.h"
 #include "common/movie_row.h"
 #include "common/hot_math.h"
+#include "common/guest_texts.h"
 #include "mat4.h"
 
 /* Provided by guest_runtime.cpp (C linkage): guest heap and runtime error state, and a stop that the
@@ -144,14 +145,54 @@ static char title_prompt_original[64];
 void nfs_title_prompt_refresh(void) {         /* the button icons setting changed */
     if (title_prompt_text) nfs_title_prompt(title_prompt_original, (char*)gp(title_prompt_text), sizeof title_prompt_original);
 }
+/* NFSMW_TEXTS: Portuguese unless it says "en". */
+static int texts_in_portuguese(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char* texts = getenv("NFSMW_TEXTS");
+        on = !(texts && !strcmp(texts, "en"));
+    }
+    return on;
+}
+/* Guest address of a Portuguese text, 0 without one. All of them are copied to the game's memory on first use. */
+static uint32_t portuguese_text(uint32_t hash) {
+    static uint32_t address[kPtBrTextCount];
+    static int failed;
+    const int index = texts_in_portuguese() && !failed ? guest_text_find(kPtBrTexts, kPtBrTextCount, hash) : -1;
+    if (index < 0) return 0;
+    if (!address[0]) {
+        uint32_t at = nfs_mw_alloc(guest_texts_size(kPtBrTexts, kPtBrTextCount));
+        if (!at) { failed = 1; return 0; }
+        for (int i = 0; i < kPtBrTextCount; ++i) {
+            const size_t size = strlen(kPtBrTexts[i].text) + 1u;
+            memcpy(gp(at), kPtBrTexts[i].text, size);
+            address[i] = at;
+            at += (uint32_t)size;
+        }
+    }
+    return address[index];
+}
+static MovieSubtitles movie_subtitles;
+/* sub_00517B30(name), thiscall on the subtitle player: +0x1C says whether the movie is a tutorial. */
+static void mw_movie_subtitles(void) {
+    MEM8(g_ecx + 0x1Cu) = (uint8_t)movie_is_tutorial((const char*)gp(ARG(0)));
+    movie_subtitles_movie(&movie_subtitles, texts_in_portuguese());
+    RETN(g_eax, 1);
+}
+/* sub_0056BB20(): the game's language, 0 = English. */
+static void mw_language_number(void) { RETC(movie_subtitles_language(&movie_subtitles, MEM32(0x8F41C0u))); }
+
 static void mw_language_loaded(void) {
     const uint32_t chunk = ARG(0), title = 0x9B580B7Eu;   /* LS_TITLE_SCREEN_START_PROMPT_PC */
     if (MEM32(chunk) != 0x39000u) { RETC(0); return; }
     const uint32_t head = chunk + 8u, count = MEM32(head + 4u), table = MEM32(head + 8u) + head, texts = MEM32(head + 12u) + head;
     MEM32(0x91CF78u) = count; MEM32(0x91CF84u) = MEM32(head) + head; MEM32(0x91CF80u) = table; MEM32(0x91CF7Cu) = texts;
+    uint32_t replaced = 0;
     for (uint32_t i = 0; i < count; ++i) {
         const uint32_t record = table + 8u * i, text = MEM32(record + 4u) + texts;
-        MEM32(record + 4u) = text;
+        const uint32_t translated = portuguese_text(MEM32(record));
+        MEM32(record + 4u) = translated ? translated : text;
+        replaced += translated != 0;
         if (MEM32(record) != title || strlen((const char*)gp(text)) >= sizeof title_prompt_original) continue;
         strcpy(title_prompt_original, (const char*)gp(text));
         if (!title_prompt_text) title_prompt_text = nfs_mw_alloc(sizeof title_prompt_original);
@@ -159,6 +200,7 @@ static void mw_language_loaded(void) {
         nfs_title_prompt_refresh();
         MEM32(record + 4u) = title_prompt_text;
     }
+    printf("[NFSMW] Texts: %u of %u in Portuguese\n", replaced, count);
     g_ecx = count; g_edx = texts;
     RETC(1);
 }
@@ -209,6 +251,8 @@ void (*nfs_override_lookup(uint32_t va))(void) {
     case 0x006C27D0u: return mw_race_resolution;
     case 0x007F91BDu: return mw_movie_row;
     case 0x0057E960u: return mw_language_loaded;
+    case 0x00517B30u: return mw_movie_subtitles;
+    case 0x0056BB20u: return mw_language_number;
     case 0x007B4580u: return mw_quick_play_message;
     case 0x007C4ADCu: return mw_memmove_back_tail_7;
     case 0x007C4AE4u: return mw_memmove_back_tail_6;

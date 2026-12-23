@@ -56,6 +56,11 @@ if(NOT CMAKE_CROSSCOMPILING)
     target_include_directories(test_audio_lead PRIVATE "${PORT_ROOT}/tests/runtime" "${CMAKE_CURRENT_SOURCE_DIR}/guest")
     add_test(NAME test_audio_lead COMMAND test_audio_lead)
 
+    # Texts in Portuguese and movie subtitles (runtime/common/guest_texts.h).
+    add_executable(test_guest_texts "${PORT_ROOT}/tests/runtime/test_guest_texts.cpp")
+    target_include_directories(test_guest_texts PRIVATE "${PORT_ROOT}/tests/runtime" "${COMMON_DIR}")
+    add_test(NAME test_guest_texts COMMAND test_guest_texts)
+
     # Hand-over of the game thread's commands, remembered indirect-call targets, D3DX matrix products.
     foreach(t test_ring_head test_icall_cache test_mat4)
         add_executable(${t} "${PORT_ROOT}/tests/runtime/${t}.cpp")
