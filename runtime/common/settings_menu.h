@@ -28,7 +28,7 @@ inline const std::vector<Setting>& settings() {
     static const std::vector<Setting> all = {
         {"NFSMW_SHOW_FPS", "Contador de FPS", true, 0, {{"0", "Desligado"}, {"1", "Ligado"}}},
         {"NFSMW_SMOKE_LIGHT", "Fumaça dos pneus", true, 0, {{"0", "Normal"}, {"1", "Reduzida"}}},
-        {"NFSMW_FPS", "Limite de FPS", true, 0, {{"0", "Sem limite"}, {"30", "30 FPS"}}},
+        {"NFSMW_FPS", "Limite de FPS", true, 1, {{"0", "Sem limite"}, {"30", "30 FPS"}}},
         {"NFSMW_DISTANT", "Objetos distantes", true, 0, {{"0", "Original"}, {"1", "Menos"}, {"2", "Mínimo"}}},
         {"NFSMW_BUTTON_ICONS", "Ícones dos botões", true, 0, {{"0", "Console"}, {"1", "Xbox"}, {"2", "PlayStation"}, {"3", "Teclado (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},

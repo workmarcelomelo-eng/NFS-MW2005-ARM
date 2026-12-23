@@ -134,7 +134,7 @@ Detalhes, ajustes e problemas comuns: [package/README.md](package/README.md).
 | Select + R3 | Liga ou desliga o contador de FPS |
 | Select + Start | Sai do jogo |
 
-No menu do port, **Limite de FPS** troca entre sem limite e 30 FPS na hora, sem reabrir o jogo.
+O jogo vem com o limite de 30 FPS ligado: o console esquenta menos e o jogo fica mais estável. No menu do port, **Limite de FPS** troca entre 30 FPS e sem limite na hora, sem reabrir o jogo.
 
 O jogo é a versão de PC e mostraria teclas de teclado nos menus. O port mostra no lugar os botões do console. Em
 **Ícones dos botões**, no mesmo menu, dá para trocar por Xbox, PlayStation ou pelas teclas originais. A frase da tela inicial acompanha.

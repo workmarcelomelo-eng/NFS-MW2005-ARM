@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests for package/NFSMW.sh using a stub binary (no game files, no real nfsmw.aarch64).
 #   1. Review Focus item 2: read-only game folder -> a warning line, not a failure.
-#   2. Writable folder -> launches with the 1280x720 render, no frame cap, and the console menu stopped and started again.
+#   2. Writable folder -> launches with the 1280x720 render, the 30 FPS cap, and the console menu stopped and started again.
 #   3. Missing gamedata -> exit 1 with a message (Review Focus item 5).
 set -u
 
@@ -69,7 +69,11 @@ make_port "$RW"
 out=$(NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/rw.stub" bash "$RW/NFSMW.sh" 2>&1)
 rc=$?
 if [ "$rc" -eq 0 ]; then pass "writable folder exits with the binary's status (0)"; else failtest "writable folder: rc=$rc: $out"; fi
-if ! grep -q -- '--cap' "$TMP/rw.stub" 2>/dev/null; then pass "no frame cap by default"; else failtest "a frame cap is on by default"; fi
+if grep -q -- '--cap30' "$TMP/rw.stub" 2>/dev/null; then pass "30 FPS cap by default"; else failtest "the 30 FPS cap is not on by default"; fi
+if grep -q '^NFSMW_FPS=30' "$ROOT/package/nfsmw.cfg"; then pass "the settings file of the package has the 30 FPS cap"; else failtest "package/nfsmw.cfg does not have NFSMW_FPS=30"; fi
+printf 'NFSMW_FPS=0\n' > "$RW/nfsmw.cfg"; NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/nocap.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1
+if [ -f "$TMP/nocap.stub" ] && ! grep -q -- '--cap' "$TMP/nocap.stub"; then pass "NFSMW_FPS=0 takes the cap off"; else failtest "NFSMW_FPS=0 does not take the cap off"; fi
+rm -f "$RW/nfsmw.cfg"
 if [ "$(tr '\n' ',' < "$TMP/rw.stub.sys")" = "stop sway.service,game,start essway.service," ]; then pass "console menu stopped before the game and started after it"; else failtest "menu order: $(cat "$TMP/rw.stub.sys")"; fi
 if grep -q "settings=$RW/nfsmw.cfg" "$TMP/rw.stub" 2>/dev/null; then pass "the in-game menu writes the file the launcher reads"; else failtest "settings file not passed: $(cat "$TMP/rw.stub")"; fi
 echo "first run" > "$RW/log.txt"; NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/log.stub" bash "$RW/NFSMW.sh" >/dev/null 2>&1

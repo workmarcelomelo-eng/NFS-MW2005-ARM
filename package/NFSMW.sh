@@ -35,7 +35,7 @@ SUDO=""                             # ROCKNIX runs as root and may not have sudo
 set -a
 NFSMW_VIDEODRIVER=kmsdrm
 NFSMW_AUDIODRIVER=alsa
-NFSMW_FPS=0
+NFSMW_FPS=30
 NFSMW_RENDER=1280x720
 NFSMW_GRAPHICS=1
 NFSMW_REFLECTION=1

@@ -28,7 +28,7 @@ MINI_TEST(SettingsMenu, FrameCapIsOffOrThirtyAndAppliesAtOnce) {
     const Setting& cap = byKey("NFSMW_FPS");
     EXPECT_TRUE(cap.live);
     EXPECT_EQ(static_cast<int>(cap.choices.size()), 2);
-    EXPECT_EQ(choiceIndex(cap, nullptr), 0);             // not set: no cap, as the launcher's default
+    EXPECT_EQ(framesPerSecond(cap, choiceIndex(cap, nullptr)), 30u);   // not set: 30 FPS, as the launcher's default
     EXPECT_EQ(framesPerSecond(cap, choiceIndex(cap, "0")), 0u);
     EXPECT_EQ(framesPerSecond(cap, choiceIndex(cap, "30")), 30u);
     EXPECT_TRUE(&settings()[kFrameCap] == &cap);           // the row the runtime applies at once
