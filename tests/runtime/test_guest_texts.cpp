@@ -1,6 +1,7 @@
 // The game's texts in Portuguese (runtime/common/guest_texts.h, pt_br_texts.h) and when the movies show subtitles.
 #include "mini_test.h"
 #include "guest_texts.h"
+#include "key_names.h"
 #include <string>
 #include <cstring>
 
@@ -58,3 +59,23 @@ MINI_TEST(GuestTexts, SaveMessagesComeFromTheBrazilianFile) {
     EXPECT_FALSE(memcard_texts_asked("", 1));
 }
 MINI_TEST_MAIN()
+
+// The controls screen shows the keys' names.
+MINI_TEST(KeyNames, FollowTheLanguageOfTheTexts) {
+    EXPECT_EQ(std::string(key_name(0xc8, 1)), "Cima");
+    EXPECT_EQ(std::string(key_name(0xc8, 0)), "Up");
+    EXPECT_EQ(std::string(key_name(0x39, 1)), "Barra esp.");
+    EXPECT_EQ(std::string(key_name(0x39, 0)), "Space");
+    EXPECT_EQ(std::string(key_name(0x1e, 1)), "A");
+    EXPECT_EQ(std::string(key_name(0x1e, 0)), "A");
+}
+MINI_TEST(KeyNames, BothLanguagesNameTheSameKeys) {
+    int named = 0;
+    for (uint32_t key = 0; key < 256; ++key) {
+        EXPECT_EQ(key_name(key, 0) != nullptr, key_name(key, 1) != nullptr);
+        named += key_name(key, 1) != nullptr;
+        for (const char* c = key_name(key, 1); c && *c; ++c) EXPECT_TRUE(*c > 0);   // that screen drops the accented letters
+    }
+    EXPECT_EQ(named, 100);
+    EXPECT_TRUE(key_name(0, 1) == nullptr);
+}

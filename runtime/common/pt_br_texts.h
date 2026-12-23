@@ -502,6 +502,7 @@ static const GuestText kPtBrTexts[] = {
     {0x42CC054Du, "MENSAGEM DE CELULAR"},   /* SMS_MOBILE_MESSAGE */
     {0x42DBDD2Bu, "Ficha criminal:"},   /* RAP_SHEET_2 */
     {0x42EB2E82u, "VEZES PRESO: %$d"},   /* RAP_VD_TIMES_BUSTED */
+    {0x43003B5Bu, "Procurando servidores na LAN..."},   /* OL_MSG_LAN_LOOKING_FOR_SERVERS */
     {0x4342D430u, "Voc\352 chegou em quinto!"},   /* HUD_FINISH_FIFTH */
     {0x4349998Bu, "Sair para a corrida r\341pida"},   /* PAUSE_QUIT_TO_FE */
     {0x43512519u, "Ligar GPS"},   /* ACTIVATE_GPS */
@@ -895,6 +896,10 @@ static const GuestText kPtBrTexts[] = {
     {0x69A91AB9u, "Ped\341gio"},   /* 0x69A91AB9 */
     {0x69B745C6u, "Volume dos pneus"},   /* OPT_AUDIO_TIRE_VOL */
     {0x69C270C3u, "Original"},   /* PN_LEVEL_0 */
+    {0x69C270C4u, "Rua"},   /* PN_LEVEL_1 */
+    {0x69C270C5u, "Super rua"},   /* PN_LEVEL_2 */
+    {0x69C270C6u, "Corrida"},   /* PN_LEVEL_3 */
+    {0x69C270C9u, "M\341ximo"},   /* PN_LEVEL_6 */
     {0x69EAB50Fu, "CARRO USADO: %s"},   /* RAP_TEP_CAR_USED */
     {0x6A0F8B95u, "Jogo completo:"},   /* GAME_COMPLETED */
     {0x6A0FB157u, "Voc\352 sabe o que tem que fazer."},   /* 0x6A0FB157 */
@@ -1219,6 +1224,7 @@ static const GuestText kPtBrTexts[] = {
     {0x8CDC3937u, "Nenhum"},   /* COMMON_NONE */
     {0x8CDCB8EDu, "Valor da troca:"},   /* TRADE_IN_HEADER */
     {0x8CE654D9u, "Passe para a sala secreta da oficina: um motor exclusivo para qualquer carro seu."},   /* MARKER_NAME_DESCRIPTION_ENGINE */
+    {0x8D200029u, "Entrar"},   /* OL_JOIN */
     {0x8D3EAD36u, "Kits de carroceria exclusivos"},   /* MARKER_NAME_BODYKIT */
     {0x8D61535Eu, "ENTRANDO"},   /* RAP_LOGIN_SIGNING_IN */
     {0x8D86E1FAu, "Prova de ped\341gio"},   /* CHALLENGE_SERIES_DESC_45_HEADER */
@@ -2324,4 +2330,4 @@ static const GuestText kPtBrTexts[] = {
     {0xFF7427EBu, "Essa turma da Blacklist \351 organizada."},   /* SMS_MESSAGE_61_SUBJECT */
     {0xFFC2867Cu, "Voc\352 chegou em s\351timo!"},   /* HUD_FINISH_SEVENTH */
 };
-enum { kPtBrTextCount = 2320 };
+enum { kPtBrTextCount = 2326 };

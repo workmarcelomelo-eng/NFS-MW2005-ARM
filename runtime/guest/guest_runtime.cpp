@@ -5,6 +5,7 @@
 #include "unlocked_read.h"
 #include "guest_resolution.h"
 #include "guest_memory.h"
+#include "key_names.h"
 #include "guest_heap.h"
 #include "icall_cache.h"
 #include "runtime_log.h"

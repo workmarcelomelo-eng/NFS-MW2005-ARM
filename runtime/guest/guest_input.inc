@@ -89,6 +89,8 @@ uint32_t createInputObject(uint32_t kind){
     for(uint32_t slot=0;slot<32;++slot)write32(table+slot*4,inputMethodBase+kind*0x1000+slot*16);
     write32(object,table);inputObjects.emplace(object,InputObject{kind,table});return object;
 }
+// NFSMW_TEXTS: the names the game shows of the keyboard and the mouse follow it.
+bool namesInPortuguese(){static const bool portuguese=[]{const char* texts=std::getenv("NFSMW_TEXTS");return !texts||std::strcmp(texts,"en")!=0;}();return portuguese;}
 void inputDeviceInstance(uint32_t address,uint32_t kind,uint32_t bytes){
     std::memset(ptr(address,bytes),0,bytes);write32(address,bytes);
     if(kind==4){
@@ -103,7 +105,7 @@ void inputDeviceInstance(uint32_t address,uint32_t kind,uint32_t bytes){
     auto& guid=kind==2?keyboardGuid:mouseGuid;
     std::memcpy(ptr(address+4,16),guid.data(),16);std::memcpy(ptr(address+20,16),guid.data(),16);
     write32(address+36,kind==2?0x413:0x212);
-    const char* name=kind==2?"Android keyboard":"Android pointer";
+    const char* name=kind==2?(namesInPortuguese()?"Teclado":"Keyboard"):"Mouse";
     std::memcpy(ptr(address+40,std::strlen(name)+1),name,std::strlen(name)+1);
     std::memcpy(ptr(address+300,std::strlen(name)+1),name,std::strlen(name)+1);
 }
@@ -258,21 +260,10 @@ bool joystickMethod(InputObject& object,uint32_t self,uint32_t method){
     default:return false;
     }
 }
-// Key names for GetObjectInfo (the controls screen shows them next to each action).
+// Names for GetObjectInfo (the controls screen shows them next to each action), in the language of the texts.
 std::string keyboardKeyName(uint32_t dik){
-    static const char* const row[]={nullptr,"Esc","1","2","3","4","5","6","7","8","9","0","-","=","Retroceso","Tab",
-        "Q","W","E","R","T","Y","U","I","O","P","[","]","Intro","Ctrl izq.","A","S","D","F","G","H","J","K","L",";","'","`",
-        "Mayus izq.","\\","Z","X","C","V","B","N","M",",",".","/","Mayus der.","* (num)","Alt izq.","Espacio","Bloq Mayus",
-        "F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","Bloq Num","Bloq Despl","7 (num)","8 (num)","9 (num)","- (num)",
-        "4 (num)","5 (num)","6 (num)","+ (num)","1 (num)","2 (num)","3 (num)","0 (num)",". (num)"};
-    if(dik<sizeof row/sizeof row[0]&&row[dik])return row[dik];
-    switch(dik){
-    case 0x57:return "F11";case 0x58:return "F12";case 0x9c:return "Intro (num)";case 0x9d:return "Ctrl der.";
-    case 0xb5:return "/ (num)";case 0xb8:return "Alt der.";case 0xc5:return "Pausa";case 0xc7:return "Inicio";
-    case 0xc8:return "Arriba";case 0xc9:return "Re Pag";case 0xcb:return "Izquierda";case 0xcd:return "Derecha";
-    case 0xcf:return "Fin";case 0xd0:return "Abajo";case 0xd1:return "Av Pag";case 0xd2:return "Insert";case 0xd3:return "Supr";
-    }
-    char text[16];std::snprintf(text,sizeof text,"Tecla %02X",dik);return text;
+    if(const char* name=key_name(dik,namesInPortuguese()))return name;
+    char text[16];std::snprintf(text,sizeof text,namesInPortuguese()?"Tecla %02X":"Key %02X",dik);return text;
 }
 // One keyboard/mouse object as DIDEVICEOBJECTINSTANCEA (dwSize already set: 316 or 280) by its data-format
 // offset: the keyboard's objects are DIK codes (c_dfDIKeyboard offsets), the mouse's are DIMOUSESTATE2 (X, Y,
@@ -283,9 +274,9 @@ bool keyboardMouseObjectFill(uint32_t kind,uint32_t output,uint32_t offset){
         if(offset>255)return false;
         name=keyboardKeyName(offset);type=0x0cu|(offset<<8);guidData1=0x55728220u;guidData2=0xd33c;  // GUID_Key
     }else{
-        static const char* const axes[]={"Eje X","Eje Y","Rueda"};
+        const char* const axes[]={namesInPortuguese()?"Eixo X":"X axis",namesInPortuguese()?"Eixo Y":"Y axis",namesInPortuguese()?"Roda":"Wheel"};
         if(offset<12&&offset%4==0){name=axes[offset/4];type=(offset==8?0x02u:0x01u)|((offset/4)<<8);guidData1=0xa36d02e0u+offset/4;}
-        else if(offset>=12&&offset<20){name="Boton "+std::to_string(offset-12);type=0x04u|((offset-12)<<8);guidData1=0xa36d02f0u;}
+        else if(offset>=12&&offset<20){name="Mouse "+std::to_string(offset-12);type=0x04u|((offset-12)<<8);guidData1=0xa36d02f0u;}
         else return false;
     }
     uint32_t bytes=read32(output);std::memset(ptr(output+4,bytes-4),0,bytes-4);
@@ -317,7 +308,7 @@ void keyboardMouseObjectInfo(uint32_t kind){
 void keyboardMouseEnumObjects(uint32_t kind){
     uint32_t callback=arg(1),context=arg(2),flags=arg(3);if(!callback){ret(diInvalid,4);return;}
     std::vector<uint32_t> offsets;
-    if(kind==2){for(uint32_t dik=1;dik<256;++dik)if(keyboardKeyName(dik).rfind("Tecla ",0)!=0)offsets.push_back(dik);}
+    if(kind==2){for(uint32_t dik=1;dik<256;++dik)if(key_name(dik,false))offsets.push_back(dik);}
     else{for(uint32_t o=0;o<12;o+=4)offsets.push_back(o);for(uint32_t o=12;o<20;++o)offsets.push_back(o);}
     uint32_t instance=allocate(316);
     try{for(uint32_t offset:offsets){
