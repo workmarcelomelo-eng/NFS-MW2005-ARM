@@ -2,9 +2,10 @@
 """Makes runtime/common/pt_br_texts.h from text/pt_br.txt.
 
     python text/make_texts.py                  writes the header
-    python text/make_texts.py --check FOLDER   also checks the names and sizes against the game's LANGUAGES/English.bin
+    python text/make_texts.py --check FOLDER   also checks the names and codes against the game's English texts, and that
+                                               no text is longer than the longest one of the game's own languages
 """
-import os, struct, sys
+import glob, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "pt_br.txt")
@@ -32,7 +33,7 @@ def read_texts(path=SOURCE):
             data = text.encode("latin-1")            # the letters the game's fonts and its text table have
             if any(0x80 <= b < 0xA0 for b in data):
                 raise SystemExit(f"{path}:{number}: letra que o jogo nao mostra")
-            h = name_hash(name)
+            h = int(name, 16) if name.startswith("0x") else name_hash(name)   # 0x...: a text whose name the game cut
             if h in texts:
                 raise SystemExit(f"{path}:{number}: {name} repetido")
             texts[h] = (name, data)
@@ -67,11 +68,20 @@ if __name__ == "__main__":
         f.write(header(texts))
     print(len(texts), "textos")
     if "--check" in sys.argv:
-        game = game_texts(os.path.join(sys.argv[sys.argv.index("--check") + 1], "LANGUAGES", "English.bin"))
+        folder = os.path.join(sys.argv[sys.argv.index("--check") + 1], "LANGUAGES")
+        english, longest, bad = game_texts(os.path.join(folder, "English.bin")), {}, 0
+        for path in glob.glob(os.path.join(folder, "*.bin")):
+            if os.path.basename(path) in ("LanguageTextures.bin", "Labels.bin", "Largest.bin"):
+                continue
+            for h, t in game_texts(path).items():
+                longest[h] = max(longest.get(h, 0), len(t))
+        codes = lambda t: re.findall(rb"%\$?[a-zA-Z]|\$[A-Z]+\$", t)
         for h, (name, data) in texts.items():
-            if h not in game:
-                print("nao existe no jogo:", name)
-            elif len(data) > max(12, len(game[h]) * 1.35):
-                print(f"longo ({len(data)} x {len(game[h])}): {name}")
-            elif data.count(b"^") != game[h].count(b"^") or data.count(b"%") != game[h].count(b"%"):
-                print("marcas diferentes:", name)
+            problem = ("nao existe no jogo" if h not in english else
+                       "codigos diferentes" if codes(data) != codes(english[h]) else
+                       f"{len(data) - longest[h]} letras a mais" if len(data) > longest[h] + (12 if name.startswith("SUBTITLE_") else 1) else "")   # movies have room
+            if problem:
+                bad += 1
+                print(f"{name} ({problem}): {data.decode('latin-1')}")
+        print(bad, "problemas")
+        sys.exit(bad > 0)

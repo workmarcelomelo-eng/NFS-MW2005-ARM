@@ -122,6 +122,7 @@ inline const char* name(Position p, Style style) {
 inline std::string titlePrompt(const std::string& original, Style style) {
     static const char* const lines[][3] = {   // original, before the button, after it
         {"CLICK to continue", "Press ", " to continue"},
+        {"CLIQUE para continuar", "Aperte ", " para continuar"},   // text/pt_br.txt
         {"Haz CLICK para continuar", "Pulsa ", " para continuar"},
         {"CLIQUER pour continuer", "Appuyez sur ", " pour continuer"},
         {"KLICKEN zum Fortfahren", "", " dr\xfc" "cken zum Fortfahren"},

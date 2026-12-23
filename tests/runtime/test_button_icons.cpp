@@ -125,6 +125,8 @@ MINI_TEST(ButtonIcons, TitleScreenAsksForTheAcceptButton) {
     EXPECT_EQ(titlePrompt("CLICK to continue", kPlayStation), std::string("Press X to continue"));
     EXPECT_EQ(titlePrompt("CLICK to continue", kKeyboard), std::string("CLICK to continue"));
     EXPECT_EQ(titlePrompt("Haz CLICK para continuar", kConsole), std::string("Pulsa B para continuar"));
+    EXPECT_EQ(titlePrompt("CLIQUE para continuar", kConsole), std::string("Aperte B para continuar"));
+    EXPECT_EQ(titlePrompt("CLIQUE para continuar", kKeyboard), std::string("CLIQUE para continuar"));
     EXPECT_EQ(titlePrompt("text of a mod", kConsole), std::string("text of a mod"));
 }
 

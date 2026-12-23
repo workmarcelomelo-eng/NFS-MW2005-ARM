@@ -189,9 +189,9 @@ static void mw_language_loaded(void) {
     MEM32(0x91CF78u) = count; MEM32(0x91CF84u) = MEM32(head) + head; MEM32(0x91CF80u) = table; MEM32(0x91CF7Cu) = texts;
     uint32_t replaced = 0;
     for (uint32_t i = 0; i < count; ++i) {
-        const uint32_t record = table + 8u * i, text = MEM32(record + 4u) + texts;
-        const uint32_t translated = portuguese_text(MEM32(record));
-        MEM32(record + 4u) = translated ? translated : text;
+        const uint32_t record = table + 8u * i, translated = portuguese_text(MEM32(record));
+        const uint32_t text = translated ? translated : MEM32(record + 4u) + texts;
+        MEM32(record + 4u) = text;
         replaced += translated != 0;
         if (MEM32(record) != title || strlen((const char*)gp(text)) >= sizeof title_prompt_original) continue;
         strcpy(title_prompt_original, (const char*)gp(text));

@@ -164,3 +164,2129 @@ TUTORIAL_TOLLBOOTH_PAGE1_A	Você recebe um bilhete com a hora na largada e na ch
 TUTORIAL_TOLLBOOTH_PAGE1_B	A diferença entre os dois mostra o seu tempo.
 TUTORIAL_TOLLBOOTH_PAGE2_A	Passe pelos pedágios do caminho para ganhar mais tempo no relógio.
 TUTORIAL_TOOLBOOTH_LABEL	pedágio
+# --- Menus, mensagens, bios, dicas e pecas
+ACCELERATION_HEADER	ACELERAÇÃO
+ACCEPT	Aceitar
+COMMON_ACCEPT	Aceitar
+H_ACCEPT	Aceitar
+ACCEPT_DATE	Data
+ACTIVATE_GPS	Ligar GPS
+AUTODRIVE	Piloto automático
+AVERAGE_SPEED	Velocidade média
+BACK	Voltar
+COMMON_BACK	Voltar
+H_BACK	Voltar
+BACKROOM_TITLE_CUSTOMIZE	sala secreta
+BACKWARD	Para trás
+BEHIND	Atrás
+BEIGE	Bege
+BIRTHDAY_TITLE	aniversário
+BK_RACE_REWARD	Parabéns!^Você liberou todas as peças de desempenho Junkman.^Para instalar no carro, vá à personalização de desempenho no menu Meus carros.
+BK_RACE_UNLOCK	Parabéns!^Uma corrida especial foi adicionada à sua Série de desafios.
+BLACK	Preto
+CDC_BLACK	Preto
+BLUE	Azul
+BL_AVG_SPEED	Vel. média:
+BL_BOUNTY	recompensa
+BL_BOUNTY_REWARD	Recompensa:
+REP_BOUNTY_HEADER	Recompensa:
+REP_RE_BOUNTY	Recompensa:
+BL_BOUNTY_TEXT	Recompensa total
+PRP_REP_TOTAL	Recompensa total
+BL_CASH_REWARD	Prêmio em dinheiro:
+BL_CHALLENGE_RIVAL	Desafiar rival
+BL_CONGRATULATIONS	PARABÉNS!
+BL_COP_PROBABLITY	Chance de polícia:
+REP_RE_COP_PROBABLITY	Chance de polícia:
+BL_DEFEATED	DERROTADO
+DEFEATED	DERROTADO
+BL_GET_FOLLOWING	Consiga o seguinte:
+BL_MILESTONES	metas
+REP_MILESTONES	metas
+BL_MILESTONE_WINS	Metas cumpridas
+BL_NEXT_RIVAL	próximo rival
+BL_RACE_WINS	Vitórias
+BL_REP_CURRENT	Atual
+REP_SHEET_CURRENT	Atual
+BL_REP_RACE_EVENTS	CORRIDAS
+BL_REP_RIVAL_CHALLENGE	DESAFIO DO RIVAL
+BL_REP_TARGET	Alvo
+TARGET	Alvo
+BL_RIDE	Carro:
+BL_RIVALS_BEST_TIME	Melhor tempo do rival:
+BL_STRENGTH	Ponto forte:
+BL_VIEW_MOVIE	Ver vídeo do rival
+BL_VIEW_RIVAL_CAR	Ver carro do rival
+BOUNTY_ACCUMULATED	> RECOMPENSA DA PERSEGUIÇÃO
+BOUNTY_ACHIEVED	RECOMPENSA OBTIDA
+BOUNTY_TIPS_TITLE	dicas de recompensa
+BROWN	Marrom
+BR_BACKROOM	Sala secreta
+H_BACKROOM	Sala secreta
+0xD00F3156	Sala secreta
+BR_BACKROOM_HEADER	SALA SECRETA
+BUSTED	PRESO
+TIP_BUSTED_HEADER	PRESO
+BUSTED_FIRST_TIME_DLG	Quando for preso, você terá que acertar todas as infrações.^Pague em dinheiro ou use um marcador Saia da Prisão. Ele adia a dívida e evita uma advertência de apreensão no carro.^^Atenção:^Sem dinheiro suficiente ou o marcador certo, a polícia apreende o seu carro.
+BUSTED_OVERLAY_CRAWL_TEXT_00	SUSPEITO DETIDO POR EXCESSO DE VELOCIDADE - VIATURAS DANIFICADAS %$d - VIATURAS INUTILIZADAS %$d - BLOQUEIOS EVITADOS %$d - PREJUÍZO AO ESTADO %$d  - DURAÇÃO DA PERSEGUIÇÃO %s
+BUSTED_OVERLAY_CRAWL_TEXT_01	SUSPEITO DETIDO POR EXCESSO DE VELOCIDADE - DURAÇÃO DA PERSEGUIÇÃO %s - INFRAÇÕES APLICADAS %$d
+BUSTED_OVERLAY_CRAWL_TEXT_02	SUSPEITO DETIDO POR DIREÇÃO PERIGOSA - DURAÇÃO DA PERSEGUIÇÃO %s - VIATURAS DANIFICADAS %$d - VIATURAS INUTILIZADAS %$d - INFRAÇÕES APLICADAS %$d
+BUSTED_OVERLAY_CRAWL_TEXT_03	SUSPEITO SOB CUSTÓDIA - DURAÇÃO DA PERSEGUIÇÃO %s - FAIXAS DE PREGOS EVITADAS %$d - BLOQUEIOS EVITADOS %$d - INFRAÇÕES APLICADAS %$d
+BUSTED_OVERLAY_CRAWL_TEXT_04	SUSPEITO DETIDO POR DIREÇÃO IMPRUDENTE - DURAÇÃO DA PERSEGUIÇÃO %s - PREJUÍZO AO ESTADO %$d - INFRAÇÕES APLICADAS %$d
+BUSTED_OVERLAY_CRAWL_TEXT_05	SITUAÇÃO: PERSEGUIÇÃO CÓDIGO 3  DISTRITO: POLÍCIA DE ROCKPORT  CONDIÇÃO: 3  SUSPEITOS: 2 VEÍCULOS
+BUSTED_VIDCAM	CÂMERA 01 DA POLÍCIA DE ROCKPORT
+BUTTON_ANALOG_BRAKE_REVERSE	Cima: acelerar^Baixo: frear /^ré
+BUTTON_ANALOG_LOOKBACK_DOWN	Olhar para trás (baixo)
+BUTTON_ANALOG_SHIFT_UP_DOWN	Subir marcha (cima)^Reduzir (baixo)
+BUTTON_BRAKE_REVERSE	Frear / Ré
+GAME_ACTION_BRAKE	Frear / Ré
+BUTTON_CHANGE_POV	Mudar câmera
+BUTTON_DPAD_DOWN_RESET_CAR	Recolocar o carro (baixo)
+BUTTON_EBRAKE	Freio de mão
+BUTTON_LOOKBACK	Olhar para trás
+BUTTON_MINI_MAP_LEGEND	Mapa
+BUTTON_NITROUS	Nitro
+CO_NITROUS	Nitro
+CT_NITROUS	Nitro
+0x4B737A18	Nitro
+BUTTON_NOT_USED	Sem uso
+BUTTON_PAUSE	Pausar
+BUTTON_RESET_CAR	Recolocar o carro
+BUTTON_SHIFTDOWN	Reduzir marcha
+GAME_ACTION_SHIFTDOWN	Reduzir marcha
+BUTTON_SHIFTUP	Subir marcha
+GAME_ACTION_SHIFTUP	Subir marcha
+BUTTON_SHOP_OR_ENGAGE	Entrar na loja /^na prova
+BUTTON_SMS	Mensagens^SMS
+BUTTON_STEER	Virar
+BUTTON_STEER_CLUTCH	Virar
+BUTTON_THROTTLE	Acelerar
+GAME_ACTION_GAS	Acelerar
+CAM_ACTION_CHANGE	Mudar a câmera
+CAM_ACTION_LOOKBACK	Olhar para trás
+CAM_ACTION_PULLBACK	Afastar a câmera
+CARBON	Carbono
+CARD_TITLE	Cartas
+CAREER_COMPLETED	Carreira completa:
+CARLIST_BONUS	Bônus
+CARLIST_CAREER	Carreira
+MAIN_CAREER	Carreira
+CARLIST_PRESET	Prontos
+CARLIST_QUICKRACE	Meus carros
+MAIN_CUSTOMIZE	Meus carros
+0x1F0B3B12	Meus carros
+CARLIST_STOCK	Original
+CO_RETURN_TO_STOCK	Original
+PN_BODYKIT_00	Original
+PN_BODY_00	Original
+PN_HOOD_0	Original
+PN_HUD_00	Original
+PN_LEVEL_0	Original
+PN_SPOILER_0	Original
+CARLOT_BONUSCAR_UNLOCK_MSG_01	Libere este carro completando a prova 68 da Série de desafios.
+CARLOT_BONUSCAR_UNLOCK_MSG_02	Libere este carro completando todas as provas da Série de desafios.
+CARLOT_BONUSCAR_UNLOCK_MSG_03	Libere este carro vencendo o modo carreira.
+CARLOT_BONUSCAR_UNLOCK_MSG_04	Libere este carro completando 100% do jogo.
+CARLOT_BUYMSG	Quer comprar este carro e já sair dirigindo ou mandar entregar no esconderijo?
+CARLOT_DELIVER	Entregar
+CARLOT_DRIVE_NOW	Dirigir agora
+CAR_LOT_NO_CASH	Não há dinheiro para comprar este carro!
+CAR_LOT_NO_ROOM	Não há mais espaço no seu esconderijo. Venda um carro para abrir vaga.
+CAR_PURCHASE_CONFIRM	Quer mesmo comprar este carro?
+CASH_WON	Dinheiro ganho
+CASTROL_UNLOCK	Parabéns!^Uma versão Castrol SYNTEC do Ford GT foi adicionada aos seus carros bônus.
+CB_MARKERS_BODY_KIT	Marcadores de carroceria
+CB_MARKERS_BRAKES	Marcadores de freios
+CB_MARKERS_CUSTOM_HUD	Marcadores de painel
+CB_MARKERS_DECAL	Marcadores de adesivos
+CB_MARKERS_ENGINE	Marcadores de motor
+CB_MARKERS_HOOD	Marcadores de capô
+CB_MARKERS_NITROUS	Marcadores de nitro
+CB_MARKERS_PAINT	Marcadores de pintura
+CB_MARKERS_PARTS	Marcadores de peças
+CB_MARKERS_PERFORMANCE	Marcadores de desempenho
+CB_MARKERS_RIMS	Marcadores de rodas
+CB_MARKERS_ROOF_SCOOP	Marcadores de entrada de ar
+CB_MARKERS_SPOILER	Marcadores aerofólio
+CB_MARKERS_SUPERCHARGER	Marcadores de supercharger
+CB_MARKERS_SUSPENSION	Marcadores de suspensão
+CB_MARKERS_TIRES	Marcadores de pneus
+CB_MARKERS_TRANSMISSION	Marcadores de transmissão
+CB_MARKERS_TURBO	Marcadores de turbo
+CB_MARKERS_VINYL	Marcadores de vinil
+CB_MARKERS_VISUAL	Marcadores de visual
+CDC_WHITE	Branco
+WHITE	Branco
+CD_ADD_TO_CART	Quer colocar este item no carrinho?
+CD_CART_HAS_PARTS_EXIT_CAREER	Há itens no seu carrinho. Compre os itens ou esvazie o carrinho antes de sair. Quer comprar agora?
+CD_CART_HAS_PARTS_EXIT_QUICK_RACE	Há itens no seu carrinho. Instale os itens ou esvazie o carrinho antes de sair. Quer instalar agora?
+CD_CHECK_OUT_CAREER	Quer comprar estes itens e instalar no carro?
+CD_CHECK_OUT_CAREER_BACKROOM	Quer usar os marcadores para obter estes itens e instalar no carro?
+CD_CHECK_OUT_QUICK_RACE	Quer instalar estes itens no carro?
+CD_MAX_PERFORMANCE_DLG	Quer colocar no carrinho todos os melhores pacotes de desempenho liberados?
+CD_NOT_ENOUGH_MONEY	Você não tem dinheiro para comprar estes itens. Tire alguns até o dinheiro dar.
+CD_PART_ALREADY_INSTALLED	Este item já está instalado no carro!
+CD_PART_ALREADY_IN_CART	Este item já está no carrinho!
+CD_REPLACE_CURRENT_CART_PART	Já há um item deste tipo no carrinho. Quer trocar por este?
+CHALLENGE_MODE	Série de desafios
+0xA98351D5	Série de desafios
+CHALLENGE_SERIES_2	Série de desafios:
+CHALLENGE_SERIES_DESC_01_HEADER	Duração da perseguição
+CHALLENGE_SERIES_DESC_10_HEADER	Duração da perseguição
+CHALLENGE_SERIES_DESC_20_HEADER	Duração da perseguição
+CHALLENGE_SERIES_DESC_30_HEADER	Duração da perseguição
+CHALLENGE_SERIES_DESC_69_HEADER	Duração da perseguição
+0x0FE8FEA6	Duração da perseguição
+CHALLENGE_SERIES_DESC_02_HEADER	Recompensa
+CHALLENGE_SERIES_DESC_15_HEADER	Recompensa
+CHALLENGE_SERIES_DESC_25_HEADER	Recompensa
+CHALLENGE_SERIES_DESC_28_HEADER	Recompensa
+OL_RANKINGS_BOUNTY	Recompensa
+PRP_REP_WON	Recompensa
+REP_SHEET_BOUNTY	Recompensa
+0x017461C6	Recompensa
+CHALLENGE_SERIES_DESC_03_HEADER	Fuga da polícia
+CHALLENGE_SERIES_DESC_09_HEADER	Fuga da polícia
+CHALLENGE_SERIES_DESC_16_HEADER	Fuga da polícia
+CHALLENGE_SERIES_DESC_24_HEADER	Fuga da polícia
+CHALLENGE_SERIES_DESC_26_HEADER	Fuga da polícia
+0xB47A2505	Fuga da polícia
+CHALLENGE_SERIES_DESC_04_HEADER	Prejuízo ao Estado
+CHALLENGE_SERIES_DESC_14_HEADER	Prejuízo ao Estado
+CHALLENGE_SERIES_DESC_23_HEADER	Prejuízo ao Estado
+CHALLENGE_SERIES_DESC_27_HEADER	Prejuízo ao Estado
+CHALLENGE_SERIES_DESC_68_HEADER	Prejuízo ao Estado
+PRP_PURSUIT_CTS_ACHIEVED	Prejuízo ao Estado
+CHALLENGE_SERIES_DESC_05_HEADER	Bloqueio
+CHALLENGE_SERIES_DESC_11_HEADER	Bloqueio
+CHALLENGE_SERIES_DESC_17_HEADER	Bloqueio
+CHALLENGE_SERIES_DESC_21_HEADER	Bloqueio
+CHALLENGE_SERIES_DESC_29_HEADER	Bloqueio
+CHALLENGE_SERIES_DESC_06_HEADER	Raspar viaturas
+CHALLENGE_SERIES_DESC_13_HEADER	Raspar viaturas
+CHALLENGE_SERIES_DESC_18_HEADER	Raspar viaturas
+CHALLENGE_SERIES_DESC_67_HEADER	Raspar viaturas
+0x355D54CA	Raspar viaturas
+CHALLENGE_SERIES_DESC_07_HEADER	Infrações
+CHALLENGE_SERIES_DESC_12_HEADER	Infrações
+CHALLENGE_SERIES_DESC_19_HEADER	Infrações
+PRP_BUTTON_TEXT_INFRACTIONS	Infrações
+0x03C94B43	Infrações
+0x99CEE548	Infrações
+CHALLENGE_SERIES_DESC_08_HEADER	Faixa de pregos
+CHALLENGE_SERIES_DESC_22_HEADER	Faixa de pregos
+CHALLENGE_SERIES_DESC_66_HEADER	Faixa de pregos
+CHALLENGE_SERIES_DESC_31	Vença a corrida BURGER KING® para liberar peças únicas no menu de desempenho.
+CHALLENGE_SERIES_DESC_31_HEADER	Desafio BURGER KING®
+CHALLENGE_SERIES_DESC_32	Termine esta prova de pedágio em menos de 2:40 para vencer.
+CHALLENGE_SERIES_DESC_51	Termine esta prova de pedágio em menos de 2:40 para vencer.
+CHALLENGE_SERIES_DESC_32_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_33_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_34_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_35_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_36_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_37_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_38_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_39_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_40_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_41_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_42_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_43_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_44_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_45_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_46_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_47_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_48_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_49_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_50_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_51_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_52_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_53_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_54_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_55_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_56_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_57_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_58_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_59_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_60_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_61_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_62_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_63_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_64_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_65_HEADER	Prova de pedágio
+CHALLENGE_SERIES_DESC_33	Você precisa terminar esta prova de pedágio em menos de 2:45.
+CHALLENGE_SERIES_DESC_34	O tempo a bater nesta prova de pedágio é 3:30.
+CHALLENGE_SERIES_DESC_35	Alguém da Blacklist fez 3:00 neste desafio de pedágio. Você precisa bater esse tempo para vencer.
+CHALLENGE_SERIES_DESC_36	Termine esta prova de pedágio em menos de 2:50 para ter o recorde.
+CHALLENGE_SERIES_DESC_37	Termine esta prova de pedágio em menos de 3:30 para vencer.
+CHALLENGE_SERIES_DESC_45	Termine esta prova de pedágio em menos de 3:30 para vencer.
+CHALLENGE_SERIES_DESC_38	Chegue ao último pedágio antes de 3:45 para vencer este desafio.
+CHALLENGE_SERIES_DESC_39	Termine este desafio de pedágio em menos de 4:00.
+CHALLENGE_SERIES_DESC_40	Termine esta prova de pedágio em menos de 3:20 para vencer.
+CHALLENGE_SERIES_DESC_41	Chegue ao último pedágio antes de 4:05, ou acabou tudo.
+CHALLENGE_SERIES_DESC_42	Termine esta prova de pedágio em menos de 4:00 para vencer.
+CHALLENGE_SERIES_DESC_43	Termine esta prova de pedágio em menos de 3:15 para fazer um novo recorde.
+CHALLENGE_SERIES_DESC_44	Você só tem 4:00 para chegar ao último pedágio e vencer este desafio.
+CHALLENGE_SERIES_DESC_46	O recorde da Blacklist neste desafio de pedágio é 3:00. Bata esse tempo para vencer.
+CHALLENGE_SERIES_DESC_47	Termine esta prova de pedágio em menos de 3:45 para vencer.
+CHALLENGE_SERIES_DESC_48	Chegue ao último pedágio antes de 3:30 para vencer este desafio.
+CHALLENGE_SERIES_DESC_49	Termine esta prova de pedágio em menos de 3:35 para vencer.
+CHALLENGE_SERIES_DESC_50	Só um tempo melhor que 3:35 vence esta prova de pedágio.
+CHALLENGE_SERIES_DESC_52	Um atendente do pedágio pediu uma pizza. Se você não entregar em 4 minutos e 33 segundos, a pizza sai de graça e quem paga é você.
+CHALLENGE_SERIES_DESC_53	Um corredor lá do fundo da Blacklist fez 4:30 e agora vive se gabando. Cale a boca dele batendo esse tempo só com uma minivan e uma garrafa de nitro.
+CHALLENGE_SERIES_DESC_54	É a competição anual de perseguição e você vai participar desta prova em pista fechada. A polícia de Bayview tem o recorde, 3:35. Você representa o melhor de Rockport, então não decepcione.
+CHALLENGE_SERIES_DESC_55	O carro de alguém quebrou perto de um pedágio e a pessoa precisa de um táxi urgente. Um taxista rival também está indo para lá. Se você não chegar em menos de 4:30, ele chega primeiro.
+CHALLENGE_SERIES_DESC_56	A polícia de Bayview atacou de novo, com um tempo incrível de 3:45 na competição anual de perseguição. Você foi escolhido mais uma vez para esta prova em pista fechada.
+CHALLENGE_SERIES_DESC_57	Termine esta prova de pedágio em menos de 4:10 para vencer.
+CHALLENGE_SERIES_DESC_58	Termine em menos de 4:10 para fazer um novo recorde neste desafio de pedágio.
+CHALLENGE_SERIES_DESC_59	Você só tem 3:45 para vencer este desafio de pedágio.
+CHALLENGE_SERIES_DESC_60	Termine esta prova de pedágio em menos de 4:35 para vencer.
+CHALLENGE_SERIES_DESC_61	O melhor tempo desta prova de pedágio é 5:05. Bata esse tempo para vencer.
+CHALLENGE_SERIES_DESC_62	Termine esta prova de pedágio em menos de 5:00 para avançar.
+CHALLENGE_SERIES_DESC_63	Este é o segundo percurso mais longo dos desafios de pedágio. Só um tempo melhor que 7:00 vence.
+CHALLENGE_SERIES_DESC_64	O melhor tempo entre estes pedágios é 4:50. Bata esse tempo para cumprir o desafio.
+CHALLENGE_SERIES_DESC_65	Este é o desafio de tempo mais longo da Blacklist. Chegue ao último pedágio antes de 8:50 para vencer.
+CHALLENGE_SERIES_DESC_66	Para vencer este desafio, desvie de %s faixas de pregos e escape da perseguição.
+CHALLENGE_SERIES_DESC_67	Para cumprir este desafio, encoste em %s viaturas diferentes. Como sempre, você precisa escapar da perseguição para vencer.
+CHALLENGE_SERIES_DESC_68	Cause %s de prejuízo ao Estado e escape da perseguição para vencer este desafio.
+CHALLENGE_SERIES_DESC_69	Aguente %s minutos de perseguição sem ser preso. Depois disso, ainda é preciso escapar para vencer.
+CHALLENGE_SERIES_DESC_70	Aqui você será perseguido por SUVs pesados e turbinados. É o desafio mais difícil da série. Consiga %s de recompensa e escape da perseguição para vencer.
+CHALLENGE_SERIES_DESC_70_HEADER	Desafio Black Edition
+CHALLENGE_SERIES_UNLOCK_MSG_01	Libere este desafio vencendo o desafio %d ou %d.
+CHALLENGE_SERIES_UNLOCK_MSG_02	Libere este desafio vencendo o desafio %d.
+CHECK	Adicionar
+CSHOP_CHECK	Adicionar
+CHOOSE_MARKERS	Escolha marcadores
+CHROME	Cromado
+CIRCUIT_LEADER	Líder do circuito
+CIRCUIT_OPTIONS	opções do circuito
+CIRCUIT_RUNNERUP	Vice do circuito
+CLOCKED_IN_AT	REGISTRADO A:
+CL_BUY_CAR	Comprar carro
+CL_DELETE_CAR	Quer vender este carro por %s? Ele sairá da sua lista para sempre.
+CL_LAST_CAR	Você não pode vender o único carro do seu esconderijo.
+CL_LEAVE_SHOP	Sair
+CM_MAX_PERF	Desempenho máximo
+QR_MAX_PERF	Desempenho máximo
+CN_REMOVE_NUMBERS	Tirar números
+COMMON_CANCEL	Cancelar
+ON_CANCEL	Cancelar
+COMMON_CONTINUE	Continuar
+COMMON_DONE	Pronto
+KEY_DONE	Pronto
+COMMON_GAME_STATS	Dados do jogo
+COMMON_MAXIMUM	Máximo
+COMMON_MINIMUM	Mínimo
+COMMON_MODERATE	Moderado
+COMMON_NEXT	Próximo
+COMMON_NO	Não
+COMMON_OFF	Não
+JUKEBOX_PLAY_OFF	Não
+OPT_COMMON_OFF	Não
+COMMON_ON	Sim
+OPT_COMMON_ON	Sim
+COMMON_PLAYER_1	Jogador 1
+OPTIONS_CONFIG_PLAYER_1	Jogador 1
+COMMON_PLAYER_2	Jogador 2
+COMMON_SELECT	Escolher
+COMMON_TRANSMISSION	Escolha o câmbio.
+COMMON_YES	Sim
+CONFIRM_PASSWORD	Confirmar senha
+CONFIRM_QUIT_DEMO	Quer mesmo sair da demo? Você vai sair do jogo.
+CONFIRM_RESUME_FREE_ROAM	Quer mesmo sair do esconderijo e voltar ao passeio livre?
+CONFIRM_START_NEW_CAREER	Começar uma carreira nova apaga a anterior. Quer mesmo começar uma carreira nova?
+CONTROLLER_CONFIG_TITLE	controles
+CONTROLLER_LOADING_TITLE	CONTROLES
+CON_CHANGE_VIEW	Mudar vista
+COPS	Polícia
+COPS_DAMAGED	> VIATURAS DANIFICADAS
+COPS_DESTROYED	> VIATURAS INUTILIZADAS
+COST_HEADER	Custo:
+COST_TO_STATE	> PREJUÍZO AO ESTADO
+COUNTRY	País
+CO_BACKROOM_PARTS	peças secretas
+CO_BACKROOM_PERFORMANCE	desempenho secreto
+CO_BACKROOM_VISUAL	visual secreto
+CO_BODY_KITS	Kits de carroceria
+CO_BRAKES	Freios
+CT_BRAKES	Freios
+CO_CUSTOM_HUD	Painéis
+CO_DECALS	Adesivos
+CO_DECAL_HOOD	Capô
+OPT_PLAYER_CAM_HOOD	Capô
+CO_DECAL_LEFT_DOOR	Porta esquerda
+CO_DECAL_LEFT_QUARTER	Traseira esquerda
+CO_DECAL_LOCATION	Local do adesivo
+CO_DECAL_POSITION	Posição do adesivo
+CO_DECAL_REAR_WINDOW	Vidro traseiro
+CO_DECAL_RIGHT_DOOR	Porta direita
+CO_DECAL_RIGHT_QUARTER	Traseira direita
+CO_DECAL_SLOT_1	Posição 1
+CO_DECAL_SLOT_2	Posição 2
+CO_DECAL_SLOT_3	Posição 3
+CO_DECAL_SLOT_4	Posição 4
+CO_DECAL_SLOT_5	Posição 5
+CO_DECAL_SLOT_6	Posição 6
+CO_DECAL_WINDSHIELD	Para-brisa
+CO_ENGINE	Motor
+CO_FORCED_INDUCTION	Indução forçada
+CO_HOODS	Capôs
+CO_HUD_COLOR	Cor do painel
+CO_HUD_COLOR_1	Cor do fundo
+CO_HUD_COLOR_2	Cor dos números
+CO_HUD_COLOR_3	Cor do ponteiro
+CO_LICENSE_PLATE	Placa
+CO_NUMBERS	Números
+CO_PAINT	Pintura
+CO_PARTS	Peças
+CO_PERFORMANCE	Desempenho
+CO_RIMS	Rodas
+CO_RIM_BRAND	Marca da roda
+CO_RIM_PAINT	Pintura da roda
+CO_RIM_STYLE	Modelo da roda
+CO_ROOF_SCOOPS	Entradas de ar
+CO_SPOILERS	Aerofólios
+CO_SUPERCHARGER	Supercharger
+CT_SUPERCHARGER	Supercharger
+CO_SUSPENSION	Suspensão
+CO_TIRES	Pneus
+CO_TRANSMISSION	Transmissão
+OPT_PLAYER_TRANSMISSION	Transmissão
+CO_VINYLS	Vinis
+CO_VINYL_AFTERMARKET	Marcas de peças
+CO_VINYL_BODY	Carroceria
+CO_VINYL_COLOR	Cor do vinil
+CO_VINYL_CONTEST	Do concurso
+CO_VINYL_FLAME	Chamas
+CO_VINYL_LIGHTNING	Raios
+CO_VINYL_MANUFACTURER	Fabricante
+CO_VINYL_MODERN	Moderno
+CO_VINYL_NATIONAL_FLAG	Bandeiras de países
+CO_VINYL_RACE_FLAG	Bandeiras de corrida
+CO_VINYL_SPLASH	Respingos
+CO_VINYL_STRIPE	Faixas
+CO_VINYL_STYLE	Modelo do vinil
+CO_VINYL_TEAR	Rasgos
+CO_VINYL_TYPE	Tipo de vinil
+CO_VINYL_UNIQUE	Exclusivos
+CO_WINDOW_TINT	Película
+CP_ADD_TO_CART	Pôr no carrinho
+CP_FILTER_COLOR_1_2	Cor 1/2
+CP_FILTER_COLOR_1_3	Cor 1/3
+CP_FILTER_COLOR_2_2	Cor 2/2
+CP_FILTER_COLOR_2_3	Cor 2/3
+CP_FILTER_COLOR_3_3	Cor 3/3
+CP_FILTER_GLOSS	Brilhante
+GLOSS	Brilhante
+CP_FILTER_METALLIC	Metálica
+CP_FILTER_PEARL	Especial
+CP_FILTER_RIM	Pintura a pó
+CP_REMOVE_DECAL	Tirar adesivo
+CREATE	Criar
+CREATE_GAME_TITLE	Criar jogo
+LAN_OL_LOBBY_CREATEGAME	Criar jogo
+PC_OL_LOBBY_CREATE_GAME	Criar jogo
+CROSS_SELL_PROMPT	Você escolheu abrir a demo de %s. O que não foi salvo no jogo atual será perdido. Quer mesmo continuar?
+CSF_SPORT	Esportivo
+CSF_SPORT_CARBON	Esportivo carbono
+CSF_TUNER	Tuning
+CSF_TUNER_CARBON	Tuning carbono
+CSHOP_CHECKOUT	Finalizar
+CSHOP_CLEAR	Limpar tudo
+CSHOP_SHOP_CART	carrinho
+CSHOP_SHOP_PACKAGE	Pacote
+SCART_PACKAGE	Pacote
+CS_ADD_IMPOUND_BOX	Quer usar o marcador Advertência extra para aumentar o limite de advertências deste carro?^^O limite pode chegar a no máximo 5.
+CS_ADD_IMPOUND_BOX_AT_MAX	Este carro já está no limite máximo de advertências.
+CS_FINES_DUE	Multas a pagar:
+CS_GET_MARKER_OR_MORE_CASH	Este carro não pode ser retirado. Você não tem dinheiro nem um marcador Liberação do pátio.^^Vença mais corridas para ganhar dinheiro ou tenha a sorte de escolher esse marcador ao vencer um rival da Blacklist.
+CS_IMPOUND_MUST_CHOOSE_NEW_CAR	O seu carro foi apreendido. Escolha outro para correr.
+CS_IMPOUND_RELEASE_CASH	A taxa para retirar este carro é %$d. Quer pagar agora?
+CS_IMPOUND_RELEASE_CASH_MARKER	Para tirar o carro do pátio, pague em dinheiro ou use um marcador Liberação do pátio.^^A taxa é: %$d.
+CS_IMPOUND_RELEASE_MARKER	Você pode usar o marcador Liberação do pátio para tirar o carro de graça.
+CS_LOAD_CARS	Carregar carros
+CS_NO_CARS_IN_LIST	Nenhum carro na lista.
+CS_NO_CARS_IN_LIST_ADD_IN_MY_CAR_SCREEN	Vá a Meus carros, no menu principal,^para adicionar carros a esta lista
+CS_NO_DELETE_IMPOUNDED_CAR	Este carro está apreendido, você não pode vendê-lo.
+CS_PARTS_MARKER_REMAINING	Marcadores de peças restantes:
+CS_PARTS_MARKER_USED	Marcadores de peças usados:
+CS_PENDING	Pendente
+CS_PERFORMANCE_MARKER_REMAINING	Marcadores de desempenho restantes:
+CS_PERFORMANCE_MARKER_USED	Marcadores de desempenho usados:
+CS_RELEASE_CAR	Retirar
+CS_RELEASE_HEADER	Taxa de retirada:
+CS_SELL_CAR	Vender carro
+CS_UNLOCKMSG	Libere este carro vencendo %s, da Blacklist.
+QR_QUICK_RACE_UNLOCK_MSG	Libere este carro vencendo %s, da Blacklist.
+CS_UNSERVED_INFRACTIONS	Infrações pendentes:
+CS_USE_CASH	Usar dinheiro
+CS_USE_MARKER	Usar marcador
+CS_VISUAL_MARKER_REMAINING	Marcadores de visual restantes:
+CS_VISUAL_MARKER_USED	Marcadores de visual usados:
+CT_AERODYNAMICS	Aerodinâmica
+PT_AERO_DYNAMICS	Aerodinâmica
+CT_AERODYNAMICS_HELP	Ajuda: aerodinâmica
+CT_AERODYNAMICS_NOT_INSTALLED	Instale um kit de carroceria ou um aerofólio para usar esta opção.
+CT_BRAKES_HELP	Ajuda: balanço de freio
+CT_BRAKES_NOT_INSTALLED	Instale uma melhoria de freios para usar esta opção.
+CT_DIALOG_NOT_TUNED	Você precisa instalar peças ajustáveis no carro antes de regular.
+CT_GEARING	Marchas
+CT_GEARING_HELP	Ajuda: marchas
+CT_GEARING_NOT_INSTALLED	Instale uma melhoria de transmissão para usar esta opção.
+CT_HANDLING	Dirigibilidade
+CT_HANDLING_HELP	Ajuda: dirigibilidade
+CT_HANDLING_NOT_INSTALLED	Instale uma melhoria de suspensão para usar esta opção.
+CT_RIDE_HEIGHT_NOT_INSTALLED	Instale uma melhoria de suspensão para usar esta opção.
+CT_STEERING_NOT_INSTALLED	Instale uma melhoria de suspensão para usar esta opção.
+CT_HELP_AERODYNAMICS	Aumenta ou diminui a pressão do ar que segura o carro no chão. Com mais pressão, o carro gruda na pista, mas perde velocidade máxima. Se prefere o carro mais solto e fácil de derrapar, diminua.
+CT_HELP_BRAKES	Regula a força do freio entre a frente e a traseira. Isso muda o quanto o carro consegue virar enquanto freia. Mova para a direita para levar mais freio à frente e para a esquerda para levar mais freio à traseira.
+CT_HELP_GEARING	Para a direita, a velocidade máxima aumenta, mas a aceleração cai um pouco. Para a esquerda, a aceleração aumenta um pouco, mas a velocidade máxima cai.
+CT_HELP_HANDLING	Adapta o carro ao seu jeito de dirigir. Se quer que ele derrape um pouco mais, mova para a esquerda. Se quer que derrape menos, mova para a direita.
+CT_HELP_NITROUS	Para a esquerda, o nitro dura mais, mas é mais fraco. Para a direita, é mais forte, mas dura menos.
+CT_HELP_RIDE_HEIGHT	Levanta ou abaixa o carro. Para a direita ele fica mais alto, e para a esquerda, mais baixo. Em geral, o carro mais baixo faz melhor as curvas, mas fica mais difícil de controlar em piso irregular.
+CT_HELP_STEERING	Controla a rapidez com que a direção responde. Para a direita ela fica mais rápida, e para a esquerda, mais lenta. A direção rápida costuma ser melhor, desde que você consiga controlar o carro.
+CT_HELP_SUPERCHARGER	Regula o sistema de indução. Para a direita, o torque extra vai para rotações mais altas: você perde força embaixo, mas ganha no fim. Bom para pistas velozes. Para a esquerda, o torque extra se espalha por mais rotações. Bom para pistas travadas, onde você precisa de força ao sair das curvas.
+CT_HELP_TURBO	Regula o sistema de indução. Para a direita, o torque extra vai para rotações mais altas: você perde força embaixo, mas ganha no fim. Bom para pistas velozes. Para a esquerda, o torque extra se espalha por mais rotações. Bom para pistas travadas, onde você precisa de força ao sair das curvas.
+CT_NITROUS_HELP	Ajuda: nitro
+CT_NITROUS_NOT_INSTALLED	Instale uma melhoria de nitro para usar esta opção.
+CT_RIDE_HEIGHT	Altura do carro
+CT_RIDE_HEIGHT_HELP	Ajuda: altura do carro
+CT_SETTING_1	Ajuste 1
+CT_SETTING_2	Ajuste 2
+CT_SETTING_3	Ajuste 3
+CT_STEERING	Direção
+CT_STEERING_HELP	Ajuda: direção
+CT_SUPERCHARGER_HELP	Ajuda: supercharger
+CT_SUPERCHARGER_NOT_INSTALLED	Instale um supercharger para usar esta opção.
+CT_TURBO_HELP	Ajuda: turbo
+CT_TURBO_NOT_INSTALLED	Instale um turbo para usar esta opção.
+CUSTOMIZATION_PARTS_BODYKITS_1	Libere este kit de carroceria entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PARTS_BODYKITS_2	Libere este kit de carroceria vencendo^Vic, nº 13 da Blacklist.
+CUSTOMIZATION_PARTS_BODYKITS_3	Libere este kit de carroceria vencendo^Earl, nº 9 da Blacklist.
+CUSTOMIZATION_PARTS_BODYKITS_4	Libere este kit de carroceria vencendo^Ming, nº 6 da Blacklist.
+CUSTOMIZATION_PARTS_HOODS_1	Libere este capô entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PARTS_HOODS_2	Libere este capô vencendo^Sonny, nº 15 da Blacklist.
+CUSTOMIZATION_PARTS_HOODS_3	Libere este capô vencendo^Vic, nº 13 da Blacklist.
+CUSTOMIZATION_PARTS_HOODS_4	Libere este capô vencendo^Big Lou, nº 11 da Blacklist.
+CUSTOMIZATION_PARTS_HOODS_5	Libere este capô vencendo^Baron, nº 10 da Blacklist.
+CUSTOMIZATION_PARTS_HOODS_6	Libere este capô vencendo^Earl, nº 9 da Blacklist.
+CUSTOMIZATION_PARTS_HOODS_7	Libere este capô exclusivo vencendo^Razor, nº 1 da Blacklist.
+CUSTOMIZATION_PARTS_RIMS_1	Libere estas rodas entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PARTS_RIMS_2	Libere estas rodas vencendo^Sonny, nº 15 da Blacklist.
+CUSTOMIZATION_PARTS_RIMS_3	Libere estas rodas vencendo^Vic, nº 13 da Blacklist.
+CUSTOMIZATION_PARTS_RIMS_4	Libere estas rodas vencendo^Big Lou, nº 11 da Blacklist.
+CUSTOMIZATION_PARTS_RIMS_5	Libere estas rodas vencendo^Earl, nº 9 da Blacklist.
+CUSTOMIZATION_PARTS_RIMS_6	Libere estas rodas vencendo^Ming, nº 6 da Blacklist.
+CUSTOMIZATION_PARTS_RIMS_7	Libere estas rodas exclusivas vencendo^Razor, nº 1 da Blacklist.
+CUSTOMIZATION_PARTS_ROOFSCOOPS_1	Libere esta entrada de ar entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PARTS_ROOFSCOOPS_2	Libere esta entrada de ar vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_PARTS_ROOFSCOOPS_3	Libere esta entrada de ar vencendo^Izzy, nº 12 da Blacklist.
+CUSTOMIZATION_PARTS_ROOFSCOOPS_4	Libere esta entrada de ar vencendo^Baron, nº 10 da Blacklist.
+CUSTOMIZATION_PARTS_ROOFSCOOPS_5	Libere esta entrada de ar vencendo^Jewels, nº 8 da Blacklist.
+CUSTOMIZATION_PARTS_ROOFSCOOPS_6	Libere esta entrada de ar vencendo^Ming, nº 6 da Blacklist.
+CUSTOMIZATION_PARTS_ROOFSCOOPS_7	Libere esta entrada de ar exclusiva vencendo^Razor, nº 1 da Blacklist.
+CUSTOMIZATION_PARTS_SPOILERS_1	Libere este aerofólio entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PARTS_SPOILERS_2	Libere este aerofólio vencendo^Vic, nº 13 da Blacklist.
+CUSTOMIZATION_PARTS_SPOILERS_3	Libere este aerofólio vencendo^Big Lou, nº 11 da Blacklist.
+CUSTOMIZATION_PARTS_SPOILERS_4	Libere este aerofólio vencendo^Earl, nº 9 da Blacklist.
+CUSTOMIZATION_PARTS_SPOILERS_5	Libere este aerofólio vencendo^Jewels, nº 8 da Blacklist.
+CUSTOMIZATION_PARTS_SPOILERS_7	Libere este aerofólio exclusivo vencendo^Razor, nº 1 da Blacklist.
+CUSTOMIZATION_PARTS_UNLOCK_MSG_01	Libere este kit de carroceria vencendo %s, da Blacklist.
+CUSTOMIZATION_PARTS_UNLOCK_MSG_02	Libere este aerofólio vencendo %s, da Blacklist.
+CUSTOMIZATION_PARTS_UNLOCK_MSG_03	Libere estas rodas vencendo %s, da Blacklist.
+CUSTOMIZATION_PARTS_UNLOCK_MSG_04	Libere este capô vencendo %s, da Blacklist.
+CUSTOMIZATION_PARTS_UNLOCK_MSG_05	Libere esta entrada de ar vencendo %s, da Blacklist.
+CUSTOMIZATION_PERF_BRAKES_1	Libere esta melhoria de freios entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PERF_BRAKES_2	Libere esta melhoria de freios vencendo^Vic, nº 13 da Blacklist.
+CUSTOMIZATION_PERF_BRAKES_3	Libere esta melhoria de freios vencendo^Jewels, nº 8 da Blacklist.
+CUSTOMIZATION_PERF_BRAKES_4	Libere esta melhoria de freios vencendo^Webster, nº 5 da Blacklist.
+CUSTOMIZATION_PERF_ENGINE_1	Libere esta melhoria de motor entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PERF_ENGINE_2	Libere esta melhoria de motor vencendo^Izzy, nº 12 da Blacklist.
+CUSTOMIZATION_PERF_ENGINE_3	Libere esta melhoria de motor vencendo^Kaze, nº 7 da Blacklist.
+CUSTOMIZATION_PERF_ENGINE_4	Libere esta melhoria de motor vencendo^Ronnie, nº 3 da Blacklist.
+CUSTOMIZATION_PERF_NITROUS_1	Libere esta melhoria de nitro vencendo^Sonny, nº 15 da Blacklist.
+CUSTOMIZATION_PERF_NITROUS_2	Libere esta melhoria de nitro vencendo^Big Lou, nº 11 da Blacklist.
+CUSTOMIZATION_PERF_NITROUS_3	Libere esta melhoria de nitro vencendo^Ming, nº 6 da Blacklist.
+CUSTOMIZATION_PERF_SUPERCHARGER_1	Libere esta melhoria de supercharger vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_PERF_SUPERCHARGER_2	Libere esta melhoria de supercharger vencendo^Baron, nº 10 da Blacklist.
+CUSTOMIZATION_PERF_SUPERCHARGER_3	Libere esta melhoria de supercharger vencendo^Ronnie, nº 3 da Blacklist.
+CUSTOMIZATION_PERF_SUSPENSION_1	Libere esta melhoria de suspensão vencendo^Sonny, nº 15 da Blacklist.
+CUSTOMIZATION_PERF_SUSPENSION_2	Libere esta melhoria de suspensão vencendo^Big Lou, nº 11 da Blacklist.
+CUSTOMIZATION_PERF_SUSPENSION_3	Libere esta melhoria de suspensão vencendo^Ming, nº 6 da Blacklist.
+CUSTOMIZATION_PERF_TIRES_1	Libere esta melhoria de pneus vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_PERF_TIRES_2	Libere esta melhoria de pneus vencendo^Baron, nº 10 da Blacklist.
+CUSTOMIZATION_PERF_TIRES_3	Libere esta melhoria de pneus vencendo^Jewels, nº 8 da Blacklist.
+CUSTOMIZATION_PERF_TRANSMISSION_1	Libere esta melhoria de transmissão entrando^na Blacklist como nº 16.
+CUSTOMIZATION_PERF_TRANSMISSION_2	Libere esta melhoria de transmissão vencendo^Vic, nº 13 da Blacklist.
+CUSTOMIZATION_PERF_TRANSMISSION_3	Libere esta melhoria de transmissão vencendo^Earl, nº 9 da Blacklist.
+CUSTOMIZATION_PERF_TRANSMISSION_4	Libere esta melhoria de transmissão vencendo^Webster, nº 5 da Blacklist.
+CUSTOMIZATION_PERF_TURBO_1	Libere esta melhoria de turbo vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_PERF_TURBO_2	Libere esta melhoria de turbo vencendo^Baron, nº 10 da Blacklist.
+CUSTOMIZATION_PERF_TURBO_3	Libere esta melhoria de turbo vencendo^Ronnie, nº 3 da Blacklist.
+CUSTOMIZATION_VISUAL_DECALS_1	Libere este local de adesivo vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_VISUAL_DECALS_2	Libere este local de adesivo vencendo^Vic, nº 13 da Blacklist.
+CUSTOMIZATION_VISUAL_DECALS_3	Libere este local de adesivo vencendo^Izzy, nº 12 da Blacklist.
+CUSTOMIZATION_VISUAL_HUDS_1	Libere este painel vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_VISUAL_HUDS_2	Libere este painel vencendo^Big Lou, nº 11 da Blacklist.
+CUSTOMIZATION_VISUAL_HUDS_3	Libere este painel vencendo^Earl, nº 9 da Blacklist.
+CUSTOMIZATION_VISUAL_HUDS_4	Libere este painel vencendo^Kaze, nº 7 da Blacklist.
+CUSTOMIZATION_VISUAL_HUDS_7	Libere este painel exclusivo vencendo^Razor, nº 1 da Blacklist.
+CUSTOMIZATION_VISUAL_NUMBERS_1	Libere estes números vencendo^Izzy, nº 12 da Blacklist.
+CUSTOMIZATION_VISUAL_PAINT_1	Libere estas pinturas entrando^na Blacklist como nº 16.
+CUSTOMIZATION_VISUAL_PAINT_2	Libere estas pinturas vencendo^Sonny, nº 15 da Blacklist.
+CUSTOMIZATION_VISUAL_PAINT_3	Libere estas pinturas vencendo^Izzy, nº 12 da Blacklist.
+CUSTOMIZATION_VISUAL_VINYLS_1	Libere este vinil entrando^na Blacklist como nº 16.
+CUSTOMIZATION_VISUAL_VINYLS_2	Libere este vinil vencendo^Sonny, nº 15 da Blacklist.
+CUSTOMIZATION_VISUAL_VINYLS_3	Libere este vinil vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_VISUAL_VINYLS_4	Libere este vinil vencendo^Izzy, nº 12 da Blacklist.
+CUSTOMIZATION_VISUAL_VINYLS_5	Libere este vinil vencendo^Baron, nº 10 da Blacklist.
+CUSTOMIZATION_VISUAL_VINYLS_6	Libere este vinil vencendo^Jewels, nº 8 da Blacklist.
+CUSTOMIZATION_VISUAL_VINYLS_7	Libere este vinil exclusivo vencendo^Razor, nº 1 da Blacklist.
+CUSTOMIZATION_VISUAL_WINDOWTINT_1	Libere esta película entrando^na Blacklist como nº 16.
+CUSTOMIZATION_VISUAL_WINDOWTINT_2	Libere esta película vencendo^Taz, nº 14 da Blacklist.
+CUSTOMIZATION_VISUAL_WINDOWTINT_3	Libere esta película vencendo^Izzy, nº 12 da Blacklist.
+CUSTOMIZATION_VISUAL_WINDOWTINT_4	Libere esta película vencendo^Earl, nº 9 da Blacklist.
+CUSTOMIZATION_VISUAL_WINDOWTINT_7	Libere esta película exclusiva vencendo^Razor, nº 1 da Blacklist.
+CUSTOMIZE_CANT_PAINT_STOCK_RIMS	Instale rodas especiais antes de pintá-las.
+CUS_MY_CAR_MANAGER	meus carros
+DARKGREY	Cinza escuro
+DDAY_TIMELAPSE_1	Seis dias antes...
+DDAY_TIMELAPSE_2	2 dias atrás...^Ganhando fama e vencendo corridas...
+DDAY_TIMELAPSE_3	2 dias atrás...^Ganhando fama e vencendo corridas...
+DECLINE	Recusar
+DEEPBLUE	Azul profundo
+DEEPRED	Vermelho profundo
+DEFAULT	Padrão
+DELETE	Apagar
+DELETE_PS2	Apagar
+DELETE_XBX	Apagar
+DELETE_SMS_CONFIRM	Quer mesmo apagar este SMS?
+DIALOG_ATTENTION	atenção
+DIALOG_INFORMATION	informação
+DIALOG_SELECTION	escolha
+DISCONNECT	Desconectar
+DRAG_OPTIONS	opções da arrancada
+DUSTYROSE	Rosa antigo
+ED_AVERAGE_SPEED	Velocidade média:
+ED_BEAT	Vencer
+ED_CASH_REWARD	Prêmio em dinheiro
+ED_ENGAGE_EVENT	ENTRAR NA PROVA
+EG_CAR	VEÍCULO ATUAL: BMW M3 GTR AZUL
+EG_CITYWIDE	> NA CIDADE
+EG_CONGRATS	Parabéns.
+EG_DETAILS	DETALHES:^CORREDOR DE RUA MUITO CONHECIDO, DEVE SER DETIDO A QUALQUER CUSTO.
+EG_LAST	VISTO POR ÚLTIMO: SAINDO DE ROCKPORT
+EG_LEVEL	NÍVEL DO ALERTA:
+EG_MOSTWANTED	Você é o corredor Mais Procurado de Rockport City.
+EG_NATIONAL	> NACIONAL
+EG_NATIONAL_LIST	MANDADO NACIONAL EMITIDO.^NA LISTA NACIONAL DOS MAIS PROCURADOS.
+EG_REWARD_1	Como prêmio, você liberou carros bônus^para usar na Corrida rápida.^Ainda dá para fazer mais e provar que você é^o corredor de rua mais famoso.
+EG_REWARD_2	Série de desafios^Teste a sua pilotagem e as suas fugas em mais de 60 provas. Não são para novatos nem para quem tem coração fraco.
+EG_REWARD_3	Classificação da ficha criminal^Você pode ter vencido toda a Blacklist, mas tem todos os recordes? Veja a classificação de perseguições na ficha criminal. Se chegar ao topo de todas, estará um passo mais perto de outro prêmio.
+EG_STATE	> ESTADUAL
+EG_SUBMIT	ENVIAR
+EG_WARRANT	> MANDADO
+ENTER_ACCOUNT_NAME	Digite o nome da conta
+ENTER_BIRTHDAY	digite o aniversário
+ENTER_EMAIL_ADDRESS	digite o e-mail
+ENTER_PASSWORD	Digite a senha
+EVADED_CAPTURE	ESCAPOU DA POLÍCIA
+FEMALE	Feminino
+FE_ACTION_B2	Próxima música
+FINISH_TIME_CC	Tempo final
+FORWARD	Frente
+GAMEMODE_CAREERMODE	Modo carreira
+GAME_ACTION_HANDBRAKE	Freio de mão
+GAME_ACTION_RESET	Recolocar o carro
+GAME_ACTION_STEERLEFT	Virar à esquerda
+GAME_ACTION_STEERRIGHT	Virar à direita
+GAME_COMPLETED	Jogo completo:
+GAME_OVER	A polícia apreendeu todos os seus carros. Você não conseguiu ser o Mais Procurado.
+GAME_OVER_02	Escolha Nova carreira ou Carregar para voltar^ao último jogo salvo.
+GOLD	Dourado
+GPS_CANT_ESTABLISH	Sem conexão com o GPS
+GPS_LOST_CONNECTION	A conexão com o GPS caiu
+GREEN	Verde
+GREY	Cinza
+HANDLING_HEADER	DIRIGIBILIDADE
+HEAT_LEVEL	Nível de alerta
+HELICOPTERS_INVOLVED	> HELICÓPTEROS ENVIADOS
+HELP_BOUNTY	Antes de desafiar o próximo rival da Blacklist, você precisa de uma recompensa mínima. As metas dão recompensa, mas se precisar de mais, use estes locais para entrar com certeza numa perseguição. Como sempre, a recompensa só vale depois que você escapa da polícia.
+HELP_MILESTONES	Você precisa cumprir um número mínimo de metas antes de enfrentar o próximo rival^da Blacklist.^^As metas são próprias de cada rival e sempre envolvem encarar a polícia e escapar. Ao iniciar uma meta, você cai direto numa perseguição. A boa notícia é que as outras metas que você cumprir nela também contam, desde que você escape.
+HELP_RACE	Você precisa vencer um número mínimo de corridas antes de enfrentar o próximo rival da Blacklist. Elas são próprias de cada rival e podem ser circuito, sprint, eliminação, arrancada, radares ou pedágio. Só há uma regra em comum: para contar, tem que vencer.
+HIDE_ITEM	Esconder item
+HIGHEST_SPEED_HEADER	Maior velocidade:
+HOST_COUNTDOWN_UPDATE	A corrida pode começar em %d segundos!
+HOST_IS_CHANGING_SETTINGS	%s está mudando as configurações!
+HUDACTION_ENGAGE_EVENT	Entrar na prova
+HUDACTION_PAD_DOWN	Ver Blacklist
+HUDACTION_PAD_LEFT	Ver mapa
+HUDACTION_PAD_RIGHT	Ver SMS
+HUDACTION_PAUSEREQUEST	Pausa
+HUD_BACKUP	REFORÇO:
+HUD_BEST_LAP_TIME	MELHOR VOLTA
+HUD_BOUNTY	RECOMPENSA >
+HUD_CHALLENGE_COMPLETE	Desafio cumprido. Agora escape.
+HUD_COMPLETE	COMPLETO
+HUD_COOLDOWN	ESFRIAMENTO
+HUD_COPDESTROYED_COPCROSS	Cross^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPGHOST	Municipal disfarçada^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPGTO	Viatura estadual de perseguição^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPGTOGHOST	Viatura estadual disfarçada^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPMIDSIZE	Municipal^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPSPORTGHOST	Viatura federal disfarçada^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPSPORTHENCH	Viatura federal de perseguição^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPSUV	SUV pesado^Combo de recompensa: %$d
+HUD_COPDESTROYED_COPSUVL	SUV leve^Combo de recompensa: %$d
+HUD_COPS_SUCCESSFULLY_EVADED	Você escapou!
+HUD_DNF_BLOWN_ENGINE	Motor estourado!
+HUD_DNF_KNOCKED_OUT	Você foi eliminado!
+HUD_DNF_TOTALLED	Perda total!
+HUD_DONT_GET_BUSTED_120	Não seja preso por 2 minutos!
+HUD_DONT_GET_BUSTED_60	Não seja preso por 1 minuto!
+HUD_DONT_GET_BUSTED_90	Não seja preso por 1 minuto e meio!
+HUD_EVADE	ESCAPE
+HUD_FINISHED	Terminou
+HUD_FINISH_CHALLENGE_MISSED	Desafio não cumprido
+HUD_FINISH_FIFTH	Você chegou em quinto!
+HUD_FINISH_FOURTH	Você chegou em quarto!
+HUD_FINISH_LAST	Você chegou em último!
+HUD_FINISH_SECOND	Você chegou em segundo!
+HUD_FINISH_SEVENTH	Você chegou em sétimo!
+HUD_FINISH_SIXTH	Você chegou em sexto!
+HUD_FINISH_TARGET_TIME	Tempo a bater: 
+HUD_FINISH_THIRD	Você chegou em terceiro!
+HUD_FINISH_TIME_UP	Acabou o tempo!
+HUD_FINISH_WIN	Vencedor!
+HUD_FINISH_YOUR_TIME	Seu tempo: %s
+HUD_FINISH_YOU_LOST	Você perdeu!
+HUD_FINISH_YOU_WERE_KNOCKED_OUT	Você foi eliminado
+HUD_GETAWAY_CATCH_THEM	Desafio de fuga aceito Alcance ele!
+HUD_GETAWAY_GOT_LEAD	Você está na liderança!
+HUD_GETAWAY_LOSE_THEM	Desafio de fuga aceito Despiste ele!
+HUD_GETAWAY_LOST	Você perdeu a fuga!
+HUD_GETAWAY_LOST_LEAD	Você perdeu a liderança!
+HUD_GETAWAY_WON	Você venceu a fuga!
+HUD_GO	VAI!
+HUD_HIDING	ESCONDIDO
+HUD_HURRY	RÁPIDO
+HUD_LAP_TIME	TEMPO DA VOLTA
+PRS_RACE_TIME	TEMPO DA VOLTA
+HUD_LAUNCH_PERFECT	Largada perfeita!
+HUD_LB_BLOWNENGINE	Motor estourado
+HUD_LB_DISCONNECTED	Desconectado
+HUD_LB_RACING	Correndo
+JUKEBOX_PLAY_INGAME	Correndo
+HUD_LB_TIMEUP	Acabou o tempo
+HUD_LB_TOTALLED	Perda total
+HUD_MILES	Milhas
+HUD_MILESTONES	METAS >
+HUD_MILESTONE_COMPLETE	Meta cumprida!
+HUD_NEXT_TOLLBOOTH	PRÓXIMO PEDÁGIO
+HUD_ONLINE_LOST_CONNECT_TO_HOST	A conexão com o anfitrião caiu.
+HUD_PURSUITCTS	PREJUÍZO:
+HUD_SHIFT_EARLY	Troca adiantada!
+HUD_SHIFT_GOOD	Boa troca!
+HUD_SHIFT_OVERREV	Passou do giro!
+HUD_SHIFT_PERFECT	Troca perfeita!
+HUD_SPLIT_TIME	PARCIAL
+HUD_SUDDEN_DEATH	MORTE SÚBITA!
+HUD_TIME_BONUS	BÔNUS DE TEMPO!
+HUD_TOO_SLOW	Lento demais!
+HUD_TOTALBOUNTY	RECOMPENSA TOTAL:
+HUD_TOTALCTS	PREJUÍZO TOTAL:
+H_ADD_TO_CART	Pôr no carrinho
+H_BASIC	Básico
+H_DEFAULTS	Padrão
+H_HELP	Ajuda
+H_HIDE	Esconder
+H_PRESS	Aperte
+H_RANDOM	Sortear
+H_RANDOMIZE	Sortear
+QRB_RANDOM	Sortear
+H_READ	Ler
+H_REORDER	Reordenar
+H_ROTATE	Girar
+OPT_GAMEPLAY_MINIMAP_ROTATE	Girar
+H_SHOWCASE	Mostrar carro
+H_SORT	Ordenar
+H_TIPS	Dicas
+H_TO_CONTINUE	Para continuar
+H_VIEW_CART	Ver carrinho
+H_Z_IN	Aproximar
+H_Z_OUT	Afastar
+IB_CROSS	O Sargento Cross vai apreender o seu carro, mesmo que você possa pagar as multas.
+IB_IMPOUND	O seu carro foi apreendido.
+SB_IMPOUND_TOO_MANY_TIMES_BUSTED	O seu carro foi apreendido.
+IB_NO_MONEY_PURSUIT	Pague as multas ou o seu carro será apreendido.
+IB_NO_MONEY_RACE	Você foi preso.
+IB_PAY_INFRACTIONS	Você foi preso e precisa pagar todas as multas.
+IG_DIALOG_ATTENTION	ATENÇÃO
+IMPOUNDED	APREENDIDO
+INFRACTIONS_RECORDED	> INFRAÇÕES REGISTRADAS
+INFRACTION_ASSULTING_OFFICER	Bater em viatura
+PRP_INFRACTIONS_ASSAULTING_POLICE_VEHICLE	Bater em viatura
+INFRACTION_HITNRUN	Bater e fugir
+INFRACTION_OFFROAD	Sair da pista
+INFRACTION_PROPERTY_DAMAGE	Dano ao patrimônio
+PRP_INFRACTIONS_DAMAGE_TO_PROPERTY	Dano ao patrimônio
+INFRACTION_RACING	Velocidade
+PRP_INFRACTIONS_RACING	Velocidade
+INFRACTION_RECKLESS_DRIVING	Direção perigosa
+PRP_INFRACTIONS_RECKLESS_DRIVING	Direção perigosa
+INFRACTION_RESISTING_ARREST	Resistir à prisão
+PRP_INFRACTIONS_FLEEING	Resistir à prisão
+INFRACTION_SPEEDING	Excesso de velocidade
+PRP_INFRACTIONS_EXCESSIVE_SPEEDING	Excesso de velocidade
+JUKEBOX_INORDER	Em ordem
+JUKEBOX_RANDOM	Aleatório
+JUKE_PREVIEW	Ouvir
+JUKE_REOREDER	Pegar
+KB_BTN_CAPS	MAIÚSC
+KB_BTN_DELETE	Apagar
+KB_BTN_SPEC_CHARS	Símbolos
+KB_LOWERCASE	Minúsculas
+KB_TITLE	TECLADO
+KB_UPPERCASE	Maiúsculas
+KEY_SPACE	Espaço
+KEY_VIEW_EDIT_PRESETS	Ver/editar prontos
+KNOCKOUT_OPTIONS	opções da eliminação
+LABEL_DAY	Dia
+LABEL_MONTH	Mês
+LABEL_NAME_CAPS	NOME
+MC_LABEL_NAME_CAPS	NOME
+LABEL_TOTAL_GAMES	Total de corridas:
+LABEL_YEAR	Ano
+LANGUAGE_CAR_LOT_NO_ROOM	Você chegou ao máximo de carros que cabem no esconderijo.^Venda alguns antes de comprar mais.
+LAN_CONNECTION_LOST	A conexão com o servidor LAN caiu.
+LAN_CREATE_SERVER	Criar servidor
+LAN_ENTER_NAME	Digite o nome:
+LAN_ENTER_SERVER_NAME	Digite o nome do servidor
+LAN_ENTER_USERNAME	Digite o nome de usuário
+LAN_MAIN_TITLE	menu da LAN
+LAN_NAME_HEADER	Nome
+PRR_NAME	Nome
+LAN_OL_LOBBY_FILTER	Filtrar
+OL_FILTER	Filtrar
+OL_LOBBY_FILTER	Filtrar
+PC_OL_LOBBY_FILTER	Filtrar
+LAN_OL_LOBBY_JOIN_GAME	Entrar no jogo
+PC_OL_LOBBY_JOIN_GAME	Entrar no jogo
+LAN_OL_LOBBY_REFRESH	Atualizar
+OL_LOBBY_REFRESH	Atualizar
+OL_REFRESH	Atualizar
+PC_OL_LOBBY_REFRESH	Atualizar
+LAN_OPTIONS	opções da LAN
+LAN_PC_NO_CONNECTION	Não foi possível conectar à rede local
+LAN_QUIT_TO_MAIN	Quer mesmo sair para o menu da LAN?
+LAN_QUIT_TO_MAIN_LABEL	Sair para o menu da LAN
+LAN_RACERS_HEADER	Corredores
+LAN_SERVER_SELECT	Servidores da LAN
+LAN_TRACK_OPTIONS	Opções da pista
+LAP	VOLTA
+LAP_VARIANCE	Variação da volta
+LIGHTGREY	Cinza claro
+LIVES_BUSTED	Vidas perdidas
+LOAD	Carregar
+LOADING_PRESS_BUTTON	Aperte Aceitar para continuar.
+LS_LOADING	CARREGANDO...
+LS_TITLE_SCREEN_START_PROMPT_PC	CLIQUE para continuar
+MAIN_CARSELECT	escolha o carro
+MAIN_LAN	Jogar na LAN
+MAIN_MENU	menu principal
+MAIN_OPTIONS	Opções
+PAUSE_OPTIONS	Opções
+UI_ONLINE_OPTIONS	Opções
+MAIN_PROFILE_MANAGER	perfis
+MAIN_QUICK_RACE	Corrida rápida
+MAIN_RAP_SHEET	Ficha criminal
+RICH_VIEWING_LINE2	Ficha criminal
+0xB30AAC04	Ficha criminal
+MAIN_REP_SHEET	Fama
+MALE	Masculino
+MARKERS_SAFEHOUSE_FREE	Você recebeu 3 marcadores Saia da Prisão, para usar quando a polícia te prender.^Use com cuidado: às vezes é melhor pagar algumas multas em dinheiro.^^Boa sorte lá fora.
+MARKER_CATEGORY_DESC_MISC	Podem trazer dinheiro, passes para sair da prisão, advertências extras, liberação do pátio e o documento do carro do rival que você acabou de vencer.
+MARKER_CATEGORY_DESC_PARTS	Podem trazer kits de carroceria, entradas de ar, rodas, capôs e aerofólios.
+MARKER_CATEGORY_DESC_PERFORMANCE	Podem trazer melhorias de suspensão, pneus, freios, motor, transmissão, nitro, turbo ou supercharger.
+MARKER_CATEGORY_DESC_VISUAL	Podem trazer desde painéis personalizados até vinis exclusivos.
+MARKER_CATEGORY_MISC	Marcadores de bônus
+MARKER_CATEGORY_PARTS	Peças exclusivas
+MARKER_CATEGORY_PERFORMANCE	Desempenho exclusivo
+MARKER_CATEGORY_VISUAL	Visual exclusivo
+MARKER_NAME_BODYKIT	Kits de carroceria exclusivos
+MARKER_NAME_BRAKES	Freios exclusivos
+MARKER_NAME_CASH	Dinheiro extra
+MARKER_NAME_CHASSI	Suspensão exclusiva
+MARKER_NAME_DESCRIPTION_BODYKIT	Passe para a sala secreta da oficina: um kit de carroceria exclusivo para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_BRAKES	Passe para a sala secreta da oficina: freios exclusivos para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_CASH	Você acabou de ganhar mais %$d em dinheiro.
+MARKER_NAME_DESCRIPTION_CHASSI	Passe para a sala secreta da oficina: uma suspensão exclusiva para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_ENGINE	Passe para a sala secreta da oficina: um motor exclusivo para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_FREEBAIL	Saia da prisão de graça na próxima vez que for preso.
+MARKER_NAME_DESCRIPTION_HOOD	Passe para a sala secreta da oficina: um capô exclusivo para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_HUD	Passe para a sala secreta da oficina: um painel exclusivo para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_IMPOUND	Você pode aumentar em 1 o limite de advertências de qualquer carro seu. O máximo é 5 por carro.
+MARKER_NAME_DESCRIPTION_NOS	Passe para a sala secreta da oficina: um nitro exclusivo para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_PINKSLIP	Você acabou de ganhar o documento do carro do rival. Na próxima vez que for ao esconderijo, ele estará te esperando.
+MARKER_NAME_DESCRIPTION_RELEASE	Tire do pátio o carro que quiser.
+MARKER_NAME_DESCRIPTION_RIMS	Passe para a sala secreta da oficina: rodas exclusivas para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_ROOFSCOOPS	Passe para a sala secreta da oficina: uma entrada de ar exclusiva para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_SPOILER	Passe para a sala secreta da oficina: um aerofólio exclusivo para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_SUPERCHARGER	Passe para a sala secreta da oficina: um supercharger exclusivo para qualquer carro que aceite supercharger.
+MARKER_NAME_DESCRIPTION_TIRE	Passe para a sala secreta da oficina: pneus exclusivos para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_TRANSMISSION	Passe para a sala secreta da oficina: uma transmissão exclusiva para qualquer carro seu.
+MARKER_NAME_DESCRIPTION_TURBO	Passe para a sala secreta da oficina: um turbo exclusivo para qualquer carro que aceite turbo.
+MARKER_NAME_DESCRIPTION_VINYLS	Passe para a sala secreta da oficina: um vinil exclusivo para qualquer carro seu.
+MARKER_NAME_ENGINE	Motores exclusivos
+MARKER_NAME_FREEBAIL	Saia da prisão de graça.
+MARKER_NAME_HOOD	Capôs exclusivos
+MARKER_NAME_HUD	Painéis exclusivos
+MARKER_NAME_IMPOUND	Advertência extra
+MARKER_NAME_NOS	Nitro exclusivo
+MARKER_NAME_PINKSLIP	Documento do carro do rival
+MARKER_NAME_RELEASE	Tirar um carro do pátio
+MARKER_NAME_RIMS	Rodas exclusivas
+MARKER_NAME_ROOFSCOOPS	Entradas de ar exclusivas
+MARKER_NAME_SPOILER	Aerofólios exclusivos
+MARKER_NAME_SUPERCHARGER	Superchargers exclusivos
+MARKER_NAME_TIRE	Pneus exclusivos
+MARKER_NAME_TRANSMISSION	Transmissões exclusivas
+MARKER_NAME_TURBO	Turbos exclusivos
+MARKER_NAME_VINYLS	Vinis exclusivos
+MARKER_UNLOCKED	Novidades liberadas em:
+MATTE	Fosco
+MC_AUTOSAVE_DISABLED	O salvamento automático foi desligado.
+MC_AUTOSAVE_ENABLE	Quer mesmo ligar o salvamento automático? Ele salva sozinho o seu progresso e as mudanças de configuração, e grava por cima dos dados sem perguntar.
+MC_AUTOSAVE_WARNING2_PC	Não reinicie nem desligue o console enquanto o ícone de salvamento estiver na tela. Isso pode estragar os dados.
+MC_AUTOSAVE_WARNING_PC	Need for Speed Most Wanted tem salvamento automático. O jogo é salvo sozinho quando o ícone de salvamento pisca deste jeito.
+MC_AUTOSAVE_WARNING_XENON	Need for Speed Most Wanted tem salvamento automático. O jogo é salvo sozinho quando o ícone de salvamento pisca deste jeito.
+MC_BOOTLOAD_SUCCESS	%s foi carregado.
+MC_CONFIRM_LOAD_LOSE_ANY_CHANGES_TO_THE_PROFILE	Carregar outro perfil apaga as mudanças não salvas do perfil atual. Quer mesmo carregar outro perfil?
+MC_CONFIRM_LOSE_ANY_CHANGES_TO_THE_PROFILE	Criar um perfil novo apaga as mudanças não salvas do perfil atual. Quer mesmo criar um perfil novo?
+MC_CONFIRM_SAVE_THE_PROFILE	Quer mesmo salvar o perfil %s?
+MC_CONTINUE_WITHOUT_SAVING	Continuar sem salvar
+MC_CORRUPT_PROFILE	Este perfil está estragado e não pode ser usado.
+MC_CREATE_NEW_CAREER_PROFILE	É preciso criar um perfil novo para começar uma carreira nova. Quer criar um perfil novo?
+MC_CREATE_NEW_CHALLENGE_PROFILE	É preciso ter um perfil para entrar na Série de desafios. Quer criar um perfil novo?
+MC_CREATE_NEW_PROFILE	Quer criar um perfil novo? Sem ele, as mudanças podem ser perdidas.
+MC_CREATE_NEW_PROFILE_MENU	Criar um perfil novo? Sem ele, as mudanças podem ser perdidas.
+MC_INFORM_NO_PROFILES_FOUND	Nenhum perfil encontrado.
+MC_LABEL_CREATE_USER_NAME	Criar nome de usuário
+MC_QUIT_GAME	Quer salvar o perfil antes de sair?
+MC_SAVEING_THE_PROFILE_PC	Salvando %s. Não desligue o console.
+MC_SAVE_PROFILE_CHANGES	Quer salvar as mudanças no perfil %s? O que não for salvo pode ser perdido.
+MC_SAVE_PROMPT	Quer salvar o perfil %s?
+MC_SAVE_STABLE_PROMPT	Quer salvar o perfil %s? As mudanças vão para o seu perfil %s. O que não for salvo pode ser perdido.
+MC_SAVING_PROFILE_PC	Salvando %s.
+MC_TITLE_DELETE	apagar
+MC_TITLE_DELETE_PS2	apagar
+MC_TITLE_DELETE_XBX	apagar
+MC_TITLE_LOAD	carregar
+MC_TITLE_PC	salvar/carregar
+MC_TITLE_SAVE	salvar
+MC_TOO_MANY_PROFILES	Você passou do limite de perfis salvos. Apague algum no menu APAGAR antes de criar outro.
+MC_UG2_PROFILE	Obrigado por ter jogado Need for Speed Underground 2.^Demos um dinheiro para ajudar na sua carreira.
+MC_YES_CONTINUE_WITHOUT_SAVING	Sim, continuar sem salvar
+MESS_SEARCH	Procurar
+OL_SEARCH	Procurar
+PC_OL_SEARCH	Procurar
+PC_SEARCH_HEADER	Procurar
+MILESTONES_ACHIEVED	METAS CUMPRIDAS
+MILESTONES_TIPS_TITLE	dicas das metas
+MISSING_PARTS_MARKER	Os marcadores de N2O, turbo e supercharger só funcionam se o carro já tiver a versão ajustável dessas peças.
+MODE_SELECT_CUSTOM_RACE	corrida personalizada
+MODE_SELECT_ONLINE	escolha o modo
+MODE_SELECT_SPLIT_SCREEN	modo tela dividida
+MOVE_CURSOR	Mover cursor
+MS_PICK_MARKERS	Agora você pode escolher %d marcadores de %s.
+MS_SELECTIONS_REMAINING	Escolhas restantes: %d
+MU_OPTIONS_LOAD_FAILED	Falha ao carregar
+MW_BUSTED_BY_CROSS	Você foi preso pelo Sargento Cross e o seu carro foi apreendido.
+MW_BUSTED_INSUFFICIENT_FUNDS	Você não tem dinheiro para pagar as multas. O seu carro foi apreendido e o dinheiro que restava foi confiscado.
+MW_BUSTED_STRIKE_LIMIT	O carro chegou ao limite de advertências. Agora a polícia vai apreendê-lo. Escolha outro carro no esconderijo, se tiver.^^DICA:^Você vai receber um SMS quando o carro puder ser retirado.
+MW_CASH_HEADER	Dinheiro:
+PLAYER_FUND_HEADER	Dinheiro:
+REP_RE_CASH_HEADER	Dinheiro:
+MW_CITY_OF_ROCKPORT	CIDADE DE ROCKPORT
+MW_GAME_OVER	fim de jogo
+MW_PAYMENT_FOR	As infrações devem ser pagas agora
+MW_PAY_WITH_CASH	Pagar em dinheiro
+MW_PAY_WITH_MARKER	Pagar com marcador
+MW_THIS_PURSUIT_HEADER	Infrações desta perseguição
+MW_TOTAL_COST	CUSTO TOTAL:
+MW_VIOLATION_HEADER	Infração:
+MYCARS_ADD_NEW_CAR	Adicionar carro
+MYCARS_CONFIRMDELETE	Quer mesmo tirar este carro?^Ele será apagado do seu perfil.
+MYCAR_ADD_CAR	Adicionar carro
+MYCAR_DELETE_CAR	Apagar carro
+MYCAR_EDIT_CAR	Personalizar carro
+MYC_NO_CARS_IN_LIST	Adicione um carro à sua garagem.
+NEIGHBOURHOOD_CENTRAL_ROSEWOOD	Rosewood Central
+NEIGHBOURHOOD_DOWNTOWN_ROCKPORT	Centro de Rockport
+NEIGHBOURHOOD_NORTH_GRAY_POINT	Gray Point Norte
+NEIGHBOURHOOD_NORTH_ROSEWOOD	Rosewood Norte
+NEIGHBOURHOOD_SOUTH_GRAY_POINT	Gray Point Sul
+NEIGHBOURHOOD_SOUTH_ROSEWOOD	Rosewood Sul
+NOS_USED	N2O usado
+OLX_QUIT	Sair
+PC_QUIT	Sair
+ONE_PLAYER	Um jogador
+ON_CNTRY_JP	Japão
+REGION_JAPAN	Japão
+OPT_AUDIO	Áudio
+OPT_AUDIO_CAR_VOL	Volume do carro
+OPT_AUDIO_ENGINE_VOL	Volume do motor
+OPT_AUDIO_FE_MUSIC_VOL	Música dos menus
+OPT_AUDIO_IG_MUSIC_VOL	Música do jogo
+OPT_AUDIO_INTERACTIVE_MUSIC_VOL	Música interativa
+OPT_AUDIO_MASTER_VOL	Volume geral
+OPT_AUDIO_MODE	Modo de áudio
+OPT_AUDIO_MODE_STEREO	Estéreo
+OPT_AUDIO_SFX_VOL	Efeitos sonoros
+OPT_AUDIO_SPEECH_VOL	Volume das falas
+OPT_AUDIO_TIRE_VOL	Volume dos pneus
+OPT_AUDIO_TITLE	áudio
+OPT_CANCEL_CHANGES	Quer mesmo sair sem aceitar as mudanças?^Todas elas serão perdidas.
+OPT_COMMON_HIGH	Alto
+OPT_COMMON_LOW	Baixo
+OPT_CONTROLLER	Controles
+OPT_CONTROLLER_CONFIG	Tipo de controle
+OPT_CONTROLLER_DRIVE_WITH_ANALOG	Virar com o analógico esquerdo
+OPT_CONTROLLER_RUMBLE	Vibração
+OPT_CONTROLLER_VIBRATION	Vibração
+OPT_CONTROLLER_VIBRATION_360	Vibração
+OPT_CONTROLLER_VIBRATION_XBX	Vibração
+OPT_CREDITS	Créditos
+OPT_CREDITS_TITLE	créditos
+OPT_DO_AA	Suavização de serrilhado
+OPT_DO_CAR_GEOMETRY_DETAIL	Detalhe dos carros
+OPT_DO_CAR_HEADLIGHT	Farol do carro
+OPT_DO_CAR_LIGHT_ENABLE	Iluminação do carro
+OPT_DO_CAR_REFLECT_DETAIL	Detalhe do reflexo do carro
+OPT_DO_CAR_REFLECT_UPDATE_RATE	Atualização do reflexo
+OPT_DO_CAR_SHADOW	Sombra do carro
+OPT_DO_CROWDS	Público
+OPT_DO_DEPTH_OF_VIEW	Profundidade de campo
+OPT_DO_ENHANCED_CONTRAST	Contraste reforçado
+OPT_DO_FOG	Neblina
+OPT_DO_GAMMA	Brilho
+OPT_DO_HORIZON_FOG	Neblina no horizonte
+OPT_DO_MOTION_BLUR	Desfoque de ação
+OPT_DO_OVER_BIRGHT	Brilho intenso
+OPT_DO_PARTICAL_SYSTEM	Partículas
+OPT_DO_RAIN_ENABLE	Efeito de chuva
+OPT_DO_ROAD_REFLECT_DETAIL	Detalhe do reflexo da pista
+OPT_DO_SHADOW_DETAIL	Detalhe das sombras
+OPT_DO_TEXTURE_FILTERING	Filtro de texturas
+OPT_DO_TIME_OF_DAY	Hora do dia
+OPT_DO_TINTING	Tonalidade
+OPT_DO_VISUAL_TREATMENT	Tratamento visual
+OPT_DO_WORLD_DETAIL	Detalhe do cenário
+OPT_DO_WORLD_LOD	Nível de detalhe do cenário
+OPT_GAMEPLAY	Jogo
+OPT_GAMEPLAY_AUTOSAVE	Salvar automático
+OPT_GAMEPLAY_DAMAGE	Danos no carro
+OPT_GAMEPLAY_EXPLORING_MINIMAP	Mapa no passeio livre
+OPT_GAMEPLAY_JUMP_CAMS	Câmera de momentos
+OPT_GAMEPLAY_LEADERBOARD	Placar
+OPT_GAMEPLAY_MINIMAP_STATIC	Fixo
+OPT_GAMEPLAY_RACING_MINIMAP	Mapa na corrida
+OPT_GAMEPLAY_REARVIEW	Retrovisor
+OPT_GAMEPLAY_TITLE	jogo
+OPT_GAMEPLAY_UNITS	Unidades
+OPT_GAMEPLAY_UNITS_IMPERIAL	Imperial
+OPT_GAMEPLAY_UNITS_METRIC	Métrico
+OPT_PLAYER	Jogador
+OPT_PLAYER_ASK_FOR_TRANSMISSION	Perguntar o câmbio
+OPT_PLAYER_CAM_BUMPER	Para-choque
+OPT_PLAYER_CAM_OUTSIDE_CLOSE	Perto
+OPT_PLAYER_CAM_OUTSIDE_FAR	Longe
+OPT_PLAYER_CAM_SUPER_FAR	Muito longe
+OPT_PLAYER_DRIVE_CAMERA	Câmera
+OPT_PLAYER_GAUGES	Painel
+OPT_PLAYER_HANDLING	Estabilidade
+0xE459B0BE	Estabilidade
+OPT_PLAYER_LAP_INFO	Dados da volta
+OPT_PLAYER_POSITION	Dados da corrida
+OPT_PLAYER_SCORE	Pontos
+OPT_PLAYER_SPLIT_BEST_LAP	Melhor volta
+OPT_PLAYER_SPLIT_LAP_RECORD	Recorde da volta
+OPT_PLAYER_SPLIT_LAST_LAP	Última volta
+OPT_PLAYER_SPLIT_LEADER	Líder
+OPT_PLAYER_SPLIT_TIME_TYPE	Tempo parcial
+OPT_PLAYER_TITLE	jogador
+OPT_SKILL_EASY	Fácil
+OPT_SKILL_HARD	Difícil
+OPT_SKILL_MEDIUM	Médio
+OPT_VIDEO	Vídeo
+OPT_VIDEO_CALTEXT_1	Ajuste o brilho da tela até ver bem os dois logotipos. Depois diminua até ainda ver os dois, mas sem nenhuma caixa em volta.
+OPT_VIDEO_FE_SIZE	Tamanho da tela
+OPT_VIDEO_SCREEN_POS_HORIZONTAL	Posição X
+OPT_VIDEO_SCREEN_POS_VERTICAL	Posição Y
+OPT_VIDEO_TITLE	vídeo
+OPT_VO_CUSTOMIZE_DISPLAY	Personalizar vídeo
+OPT_VO_LOD	Nível de detalhe
+OPT_VO_RESOLUTION	Resolução
+ORANGE	Laranja
+PAUSE_AUDIO_OPTIONS_TITLE	ÁUDIO
+PAUSE_CONFIRM_BACK_TO_CRIB	Ir para o esconderijo?
+PAUSE_CONFIRM_QUIT_FREEROAM_SAFEHOUSE	Quer mesmo ir para o esconderijo?
+PAUSE_CONFIRM_QUIT_GAME	Quer mesmo sair para o menu da corrida rápida? O progresso da corrida será perdido.
+PAUSE_CONFIRM_QUIT_GAME_CAREER	Quer mesmo sair para o menu da carreira? O progresso da corrida será perdido.
+PAUSE_CONFIRM_QUIT_GAME_MAIN	Quer mesmo sair para o menu principal? O progresso da corrida será perdido.
+PAUSE_CONFIRM_QUIT_PURSUIT_SAFEHOUSE	Quer mesmo ir para o esconderijo? O progresso da perseguição será perdido.
+PAUSE_CONFIRM_QUIT_RACE_SAFEHOUSE	Quer mesmo ir para o esconderijo? O progresso da corrida será perdido.
+PAUSE_CONFIRM_RESTART_RACE	Quer mesmo reiniciar a corrida? O progresso da corrida será perdido.
+PAUSE_CONFIRM_RESUME_EXPLORE	Quer mesmo sair para o passeio livre?^O progresso da corrida será perdido.
+PAUSE_GAMEPLAY_OPTIONS_TITLE	JOGO
+PAUSE_OPTIONS_SCREEN_TITLE	OPÇÕES
+PAUSE_OPTIONS_TITLE	MENU DE OPÇÕES
+PAUSE_PERFORMANCE_TUNING	Ajuste de desempenho
+PAUSE_PLAYER_OPTIONS_TITLE	JOGADOR
+UI_PAUSE_PLAYER_OPTIONS_TITLE	JOGADOR
+PAUSE_QUIT_TO_CRIB	Ir para o esconderijo
+PAUSE_QUIT_TO_FE	Sair para a corrida rápida
+PAUSE_QUIT_TO_FE_CAREER	Sair para o menu da carreira
+PAUSE_QUIT_TO_FE_MAIN	Sair para o menu principal
+PAUSE_QUIT_TO_FREE_ROAM	Sair para o passeio livre
+PAUSE_REPLAY	Replay
+PAUSE_RESTART	Reiniciar
+PAUSE_RESTART_TITLE	MENU DE REINÍCIO
+PAUSE_RESUME_FREE_ROAM	Voltar ao passeio livre
+PAUSE_RESUME_RACE	Voltar à corrida
+PAUSE_TITLE	MENU DE PAUSA
+PAUSE_VIDEO_OPTIONS_TITLE	VÍDEO
+PAUSE_WORLD_MAP	Mapa
+0x8A2CBCAE	Mapa
+PB_INFRACTIONS	infrações
+PB_PURSUIT	perseguição
+PC_ACCEPT_TIMEOUT 	Quer mesmo aceitar as mudanças?^Elas serão desfeitas em %d segundos.
+PC_CLEAR	Limpar
+PC_CONTROLLER_HELP	Clique num campo para mudar
+PC_CONTROLLER_RUMBLE	Vibração: %s
+PC_CONTROLLER_TOGGLE_CONFIRM	Quer manter as mudanças? Se escolher "Não", todas serão perdidas.
+PC_EXIT_GAME_MSG	Quer sair do jogo?
+PC_PRESS_ENTER_TO_BIND	Clique num campo ou aperte ENTER para trocar esta função
+PC_PRESS_KEY_TO_BIND	Aperte um botão para trocar esta função ou ESC para cancelar
+PD_BRAKES_1_1	Pastilhas de rua
+PD_BRAKES_1_2	Flexíveis de freio de aço inox
+PD_BRAKES_2_1	Discos perfurados
+PD_BRAKES_2_2	Pastilhas esportivas
+PD_BRAKES_3_1	Discos perfurados e ranhurados
+PD_BRAKES_3_2	Kit de freio de titânio
+PD_BRAKES_4_1	Pinças de corrida de 6 pistões
+PD_BRAKES_4_2	Kit de freio de cerâmica
+PD_BRAKES_4_3	Pastilhas de corrida
+PD_BRAKES_JUNKMAN	Discos e pastilhas especiais
+PD_CHASSIS_1_1	Barras anti-torção
+PD_CHASSIS_1_2	Molas e amortecedores esportivos
+PD_CHASSIS_1_3	Barras estabilizadoras
+PD_CHASSIS_2_1	Barras estabilizadoras grossas
+PD_CHASSIS_2_2	Amortecedores de corrida
+PD_CHASSIS_3_1	Amortecedor de torque do motor
+PD_CHASSIS_3_2	Kit de cambagem
+PD_CHASSIS_3_3	Suspensão de rosca
+PD_CHASSIS_JUNKMAN	Barras estabilizadoras especiais
+PD_ENGINE_1_1	Admissão de ar frio
+PD_ENGINE_1_2	Escapamento esportivo
+PD_ENGINE_1_3	Coletor de admissão
+PD_ENGINE_2_1	Pistões forjados
+PD_ENGINE_2_1_ROTARY	Rotores leves
+PD_ENGINE_2_2	Borboleta de corrida
+PD_ENGINE_2_3	Virabrequim de corrida
+PD_ENGINE_3_1	Válvulas de corrida
+PD_ENGINE_3_2	Escapamento completo
+PD_ENGINE_3_3	Coletor de escape novo
+PD_ENGINE_4_1	Pistões de corrida
+PD_ENGINE_4_1_ROTARY	Selos de ápice de carbono
+PD_ENGINE_4_2	Injetores de alta vazão
+PD_ENGINE_4_3	Radiador de óleo de alta capacidade
+PD_ENGINE_4_3_CASTROL	Pacote de óleo de alto desempenho Castrol SYNTEC
+PD_ENGINE_JUNKMAN	Admissão e escape especiais
+PD_NITROUS_1_1	Nitro de injeção seca
+PD_NITROUS_2_1	Nitro de injeção úmida
+PD_NITROUS_3_1	Nitro de injeção direta
+PD_NITROUS_JUNKMAN	Injeção de nitro especial
+PD_SUPERCHARGER_1_1	Supercharger estágio 1
+PD_SUPERCHARGER_2_1	Supercharger estágio 2
+PD_SUPERCHARGER_3_1	Supercharger estágio 3
+PD_SUPERCHARGER_JUNKMAN	Supercharger especial
+PD_TIRES_1_1	Pneus esportivos
+PD_TIRES_2_1	Pneus de alto desempenho
+PD_TIRES_3_1	Pneus de corrida
+PD_TIRES_JUNKMAN	Pneus de corrida especiais
+PD_TRANSMISSION_1_1	Alavanca de curso curto
+PD_TRANSMISSION_1_2	Volante do motor leve
+PD_TRANSMISSION_1_3	Transmissão de corrida
+PD_TRANSMISSION_2_1	Diferencial melhorado
+PD_TRANSMISSION_2_2	Embreagem de alto desempenho
+PD_TRANSMISSION_3_1	Diferencial de deslizamento limitado
+PD_TRANSMISSION_3_2	Embreagem de disco duplo
+PD_TRANSMISSION_4_1	Embreagem de corrida
+PD_TRANSMISSION_4_2	Volante do motor de corrida
+PD_TRANSMISSION_JUNKMAN	Embreagem e volante especiais
+PD_TURBO_1_1	Turbo estágio 1
+PD_TURBO_1_2	Intercooler de corrida
+PD_TURBO_2_1	Turbo estágio 2
+PD_TURBO_2_2	Coletor de turbo melhorado
+PD_TURBO_2_3	Válvula de alívio
+PD_TURBO_3_1	Turbo estágio 3
+PD_TURBO_3_2	Wastegate especial
+PD_TURBO_JUNKMAN	Turbo especial
+PF_SPEED	VELOCIDADE:
+PF_WINNER	VENCEDOR
+PHOTOFINISH_CASH	DINHEIRO
+PHOTOFINISH_POINTS	PONTOS
+PHOTOFINISH_SCORE	PONTUAÇÃO
+PHOTOFINISH_TOTAL_SPEED	VELOCIDADE TOTAL
+PINK	Rosa
+PLAYER_OPTION_CONFIRM	Quer manter as configurações do Jogador %d? Se escolher "Não", todas as mudanças serão perdidas.
+PN_BODYFLAME_01	Carroceria chama 1
+PN_BODYFLAME_02	Carroceria chama 2
+PN_BODYFLAME_03	Carroceria chama 3
+PN_BODYFLAME_04	Carroceria chama 4
+PN_BODYFLAME_05	Carroceria chama 5
+PN_BODYFLAME_06	Carroceria chama 6
+PN_BODYFLAME_07	Carroceria chama 7
+PN_BODYFLAME_08	Carroceria chama 8
+PN_BODYFLAME_10	Carroceria chama 9
+PN_BODYSTRIPE_01	Carroceria faixa 1
+PN_BODYSTRIPE_02	Carroceria faixa 2
+PN_BODYSTRIPE_03	Carroceria faixa 3
+PN_BODYSTRIPE_04	Carroceria faixa 4
+PN_BODYSTRIPE_05	Carroceria faixa 5
+PN_BODYSTRIPE_06	Carroceria faixa 6
+PN_BODYSTRIPE_07	Carroceria faixa 7
+PN_BODYSTRIPE_08	Carroceria faixa 8
+PN_BODYSTRIPE_09	Carroceria faixa 9
+PN_BODYSTRIPE_10	Carroceria faixa 10
+PN_BODYTRIBAL_01	Carroceria tribal 1
+PN_BODYTRIBAL_02	Carroceria tribal 2
+PN_BODYTRIBAL_03	Carroceria tribal 3
+PN_BODYTRIBAL_04	Carroceria tribal 4
+PN_BODYTRIBAL_05	Carroceria tribal 5
+PN_BODYTRIBAL_06	Carroceria tribal 6
+PN_BODYTRIBAL_07	Carroceria tribal 7
+PN_BODYTRIBAL_08	Carroceria tribal 8
+PN_BODYTRIBAL_09	Carroceria tribal 9
+PN_BODYTRIBAL_10	Carroceria tribal 10
+PN_BODY_01	Carroceria 1
+PN_BODY_02	Carroceria 2
+PN_BODY_03	Carroceria 3
+PN_BODY_04	Carroceria 4
+PN_BODY_05	Carroceria 5
+PN_BODY_06	Carroceria 6
+PN_BODY_07	Carroceria 7
+PN_BODY_08	Carroceria 8
+PN_BODY_09	Carroceria 9
+PN_BODY_10	Carroceria 10
+PN_BODY_11	Carroceria 11
+PN_BODY_12	Carroceria 12
+PN_FLAME_01	Chama 1
+PN_FLAME_02	Chama 2
+PN_FLAME_03	Chama 3
+PN_FLAME_04	Chama 4
+PN_FLAME_05	Chama 5
+PN_FLAME_06	Chama 6
+PN_FLAME_07	Chama 7
+PN_FLAME_08	Chama 8
+PN_FLAME_09	Chama 9
+PN_FLAME_10	Chama 10
+PN_FLAME_11	Chama 11
+PN_FLAME_12	Chama 12
+PN_NF_ARGENTINA	ARGENTINA
+PN_NF_AUSTRALIA	AUSTRÁLIA
+PN_NF_BRAZIL	BRASIL
+PN_NF_CANADA	CANADÁ
+PN_NF_DENMARK	DINAMARCA
+PN_NF_FINLAND	FINLÂNDIA
+PN_NF_FRANCE	FRANÇA
+PN_NF_GERMANY	ALEMANHA
+PN_NF_GREATBRITAIN	GRÃ-BRETANHA
+PN_NF_GREECE	GRÉCIA
+PN_NF_ITALY	ITÁLIA
+PN_NF_JAPAN	JAPÃO
+PN_NF_KOREA	COREIA
+PN_NF_MEXICO	MÉXICO
+PN_NF_NETHERLANDS	HOLANDA
+PN_NF_POLAND	POLÔNIA
+PN_NF_SPAIN	ESPANHA
+PN_NF_SWEDEN	SUÉCIA
+PN_NF_THAILAND	TAILÂNDIA
+PN_NF_USA	EUA
+PN_RACEFLAG_01	Bandeira 1
+PN_RACEFLAG_02	Bandeira 2
+PN_RACEFLAG_03	Bandeira 3
+PN_RACEFLAG_04	Bandeira 4
+PN_RACEFLAG_05	Bandeira 5
+PN_RACEFLAG_06	Bandeira 6
+PN_RACEFLAG_07	Bandeira 7
+PN_RACEFLAG_08	Bandeira 8
+PN_RACEFLAG_09	Bandeira 9
+PN_ROOF_0	Sem entrada de ar
+PN_STRIPE_01	Faixa 1
+PN_STRIPE_02	Faixa 2
+PN_STRIPE_03	Faixa 3
+PN_STRIPE_04	Faixa 4
+PN_STRIPE_05	Faixa 5
+PN_STRIPE_06	Faixa 6
+PN_STRIPE_07	Faixa 7
+PN_STRIPE_08	Faixa 8
+PN_STRIPE_09	Faixa 9
+PN_STRIPE_10	Faixa 10
+PN_STRIPE_11	Faixa 11
+PN_STRIPE_12	Faixa 12
+PN_STRIPE_13	Faixa 13
+PN_STRIPE_14	Faixa 14
+PN_STRIPE_15	Faixa 15
+PN_STRIPE_16	Faixa 16
+PN_UNIQUE_01	Exclusivo 1
+PN_UNIQUE_02	Exclusivo 2
+PN_UNIQUE_03	Exclusivo 3
+PN_UNIQUE_04	Exclusivo 4
+PN_UNIQUE_05	Exclusivo 5
+PN_UNIQUE_06	Exclusivo 6
+PN_UNIQUE_07	Exclusivo 7
+PN_UNIQUE_08	Exclusivo 8
+PN_UNIQUE_09	Exclusivo 9
+PN_UNIQUE_10	Exclusivo 10
+PN_UNIQUE_11	Exclusivo 11
+PN_UNIQUE_12	Exclusivo 12
+PN_UNIQUE_13	Fibra de carbono
+PREF_PACKAGE_DETAILS_HEADER	Detalhes do pacote
+PRIMARY_TITLE	Principal
+PROFILE	Perfil
+PRP_BUTTON_TEXT_CHALLENGE	Desafio
+RACETYPES_CHALLENGE	Desafio
+PRP_BUTTON_TEXT_MILESTONES	Metas
+PRP_BUTTON_TEXT_PURSUIT	Perseguição
+PRP_HEADER_CHALLENGE	DESAFIO
+PRP_HEADER_INFRACTIONS	INFRAÇÕES
+RAP_RS_INFRACTIONS	INFRAÇÕES
+RAP_US_INFRACTIONS	INFRAÇÕES
+PRP_HEADER_MILESTONES	METAS
+PRP_HEADER_PURSUIT	PERSEGUIÇÃO
+PRP_INFRACTIONS_DRIVING_OFF_ROADWAY	Sair da pista
+PRP_INFRACTIONS_HIT_AND_RUN	Bater e fugir
+PRP_PURSUIT_CONSECUTIVE_PURSUITS_EVADED	Fugas seguidas
+PRP_PURSUIT_COPS_DAMAGED	Viaturas danificadas
+PRP_PURSUIT_COPS_DESTROYED	Viaturas inutilizadas
+PRP_PURSUIT_ESCAPED_WITHIN	Escapou em
+PRP_PURSUIT_LENGTH	Duração da perseguição
+PRP_PURSUIT_ROADBLOCKS_DODGED	Bloqueios evitados
+PRP_PURSUIT_SPIKE_STRIPES_DODGED	Faixas de pregos evitadas
+PRP_PURSUIT_UNSERVED_INFRACTIONS	Infrações pendentes
+RAP_UNSERVED_INFRACTIONS_TOGGLE	Infrações pendentes
+PRP_REP_AT_STAKE	Recompensa em jogo
+PRR_ABBREVIATIONS_SECONDS	SEG
+PRR_BUTTON_TEXT	Classificação
+PRR_CAR_TITLE	Carro
+PRR_CASH_TITLE	Dinheiro
+PRR_DRAG_RACE	Resultado da arrancada:
+PRR_HEADER_LAP_RESULTS	VOLTAS
+PRR_HEADER_SPEEDTRAPS_RESULTS	RADARES
+PRR_HEADER_STAGE_RESULTS	TRECHOS
+PRR_HEADER_TEXT	CLASSIFICAÇÃO
+PRR_HEADER_TOLLBOOTH_RESULTS	PEDÁGIOS
+PRR_LAP_RESULTS_BUTTON_TEXT	Voltas
+QR_OPT_LAPS	Voltas
+PRR_POSITION	Posição
+PRR_SINGLE_RACE	Resultado da corrida:
+PRR_STAGE_RESULTS_BUTTON_TEXT	Trechos
+PRR_TIME_LEFT_TITLE	Tempo restante
+PRR_TOKENS_TITLE	Marcadores
+0x00C888DD	Marcadores
+PRR_TOLLBOOTHS_RESULTS_BUTTON_TEXT	Pedágios
+PRR_VICTORY_TITLE	Prêmio da vitória:
+PRS_400M_TIME	Tempo nos 400 m
+PRS_ACCUMULATED_SPEED	Velocidade somada
+PRS_ALL_LAP_SCORES	TODAS AS VOLTAS
+PRS_AVERAGE_SPEED	VELOCIDADE MÉDIA:
+PRS_BEST_DRIFT	MELHOR DRIFT:
+PRS_BEST_LAP	MELHOR VOLTA:
+PRS_BUTTON_TEXT	Estatísticas
+PRS_CASH_BEHIND	Dinheiro a menos
+PRS_DRAFTING_GAIN	Ganho no vácuo
+PRS_FINISH_TIME	TEMPO FINAL:
+PRS_HEADER_TEXT	ESTATÍSTICAS
+STATISTICS	ESTATÍSTICAS
+PRS_LAPS_LED	VOLTAS NA LIDERANÇA:
+PRS_LONGEST_DRIFT	DRIFT MAIS LONGO:
+PRS_MAX_SPEED	VELOCIDADE MÁXIMA:
+PRS_PERFECT_SHIFT_PERCENT	TROCAS PERFEITAS %:
+PRS_PERFECT_SHIFT_RATIO	Trocas perfeitas
+PRS_POSITION	POSIÇÃO
+PRS_QUARTER_MILE_SPEED	VELOCIDADE NO RADAR:
+PRS_QUARTER_MILE_TIME	Tempo nos 400 metros
+PRS_SPEED_BEHIND	Velocidade a menos
+PRS_SPEED_VARIANCE	Variação de velocidade
+PRS_STAGE	Trecho
+PRS_STAGE_VARIANCE	Variação do trecho
+PRS_TIME_BEHIND	Tempo atrás
+PRS_TOKENS_BEHIND	Marcadores a menos
+PRS_TOTAL_CASH	Dinheiro total
+PRS_TOTAL_TOKENS	Total de marcadores
+PRS_TRIPMETER	DISTÂNCIA PERCORRIDA:
+PRS_ZERO_HUNDRED	0 a 100 km/h
+PRS_ZERO_SIXTY	0 a 60 mph
+PRW_HEADER_TEXT	Prêmio da corrida
+PRW_TITLE	Corrida:
+PR_RESTART_RACE	Reiniciar corrida
+PT_BRAKE_BIAS	Balanço de freio
+PT_PERFORMANCE_TUNING	AJUSTE DE DESEMPENHO
+PT_TYPE_1	Padrão
+STANDARD	Padrão
+PURPLE	Roxo
+PURSUIT_LENGTH	> DURAÇÃO DA PERSEGUIÇÃO
+QPB_OPPONENTS_HEADER	Adversários:
+QPB_TRACK_HEADER	Pista:
+QR_MODE_OPTIONS	opções da corrida rápida
+QR_OPT_CATCH_UP	Ajuda ao último
+QR_OPT_DIFFICULTY	Dificuldade
+QR_OPT_KO_BOTTOM_HALF	Metade de baixo
+QR_OPT_KO_CLASSIC	Clássica
+QR_OPT_KO_TYPE	Eliminação
+QR_OPT_LAP_KO	Eliminação
+QR_OPT_OPPONENTS	Adversários
+QR_OPT_RACES	Corridas
+QR_OPT_TRAFFIC_LEVEL	Nível do trânsito
+QR_QUICK_RACE_BRIEF_TITLE	resumo do jogo rápido
+QR_TITLE_CUSTOMIZE	escolha o carro
+QR_TITLE_ONLINE	carro para jogar online
+QR_TITLE_QUICK_RACE	carro da corrida rápida
+QUIT_GAME	Quer mesmo sair? O que não foi salvo será perdido.
+RACER_KNOCKED_OUT	%s foi eliminado!
+RACETYPES_CELLPHONE	Celular
+RACETYPES_CUSTOM_RACE	Corrida personalizada
+RACETYPES_FREE_RUN	Volta livre
+RACETYPES_KNOCKOUT	Eliminação
+RACETYPES_PHOTOTICKET	Multa de radar
+WM_PHOTOTICKET	Multa de radar
+RACETYPES_RANDOM	Jogo rápido
+0xD51A971B	Jogo rápido
+RACETYPES_SPEEDTRAP	Radares
+0xF0F700CA	Radares
+RACETYPES_UNKNOWN	Outro
+RACE_BIN_PASSED	Parabéns! Novo nível liberado.
+RACE_CHALLENGE_PASSED_DESTROYED_COPS_10	Desafio cumprido! 10 viaturas inutilizadas.
+RACE_CHALLENGE_PASSED_DESTROYED_COPS_3	Desafio cumprido! 3 viaturas inutilizadas.
+RACE_CHALLENGE_PASSED_DESTROYED_COPS_6	Desafio cumprido! 6 viaturas inutilizadas.
+RACE_CHALLENGE_PASSED_PURSUIT_COPS_3	Desafio cumprido! 3 viaturas na perseguição.
+RACE_CHALLENGE_PASSED_PURSUIT_COPS_6	Desafio cumprido! 6 viaturas na perseguição.
+RACE_CHALLENGE_PASSED_PURSUIT_LENGTH_120	Desafio cumprido! A perseguição durou 2 minutos.
+RACE_CHALLENGE_PASSED_PURSUIT_LENGTH_300	Desafio cumprido! A perseguição durou 5 minutos.
+RACE_CHALLENGE_PASSED_PURSUIT_LENGTH_60	Desafio cumprido! A perseguição durou 60 segundos.
+RACE_EVENT_TIPS_TITLE	dicas das corridas
+RACE_RIVAL_UNLOCKED	Corrida contra o rival liberada
+RACE_STATS	Dados da corrida
+RACE_STATUS_READY_MSG	A corrida já pode começar.
+RAP_CARS_MONITORED	CARROS VIGIADOS: %$d
+RAP_CASE_FILE	PROCESSO: %s
+RAP_CASH_EQUIVALENT_OF	EQUIVALE EM DINHEIRO A: %$d
+RAP_COST_TO_STATE	Prejuízo ao Estado
+0x9AB68DE9	Prejuízo ao Estado
+RAP_CTS_CATEGORY	CATEGORIA
+RAP_CTS_COST	CUSTO
+RAP_CTS_CTS	PREJUÍZO AO ESTADO
+RAP_CTS_TITLE	PREJUÍZO AO ESTADO
+RAP_MAIN_COST_TO_STATE	PREJUÍZO AO ESTADO
+RAP_PD_COST_TO_STATE	PREJUÍZO AO ESTADO
+RAP_CTS_DAMAGED_POLICE_VEHICLES	VIATURAS DANIFICADAS
+RAP_CTS_DAMAGE_TO_PROPERTY	DANO AO PATRIMÔNIO
+RAP_US_DAMAGE_TO_PROPERTY	DANO AO PATRIMÔNIO
+RAP_CTS_DESTROYED_POLICE_VEHICLES	VIATURAS INUTILIZADAS
+RAP_CTS_EMERGENCY_DISPATCH_SALARIES	SALÁRIOS DA CENTRAL
+RAP_CTS_GALLONS_OF_FUEL_CONSUMED	GALÕES DE COMBUSTÍVEL GASTOS
+RAP_CTS_HELICOPTERS_INVOLVED	HELICÓPTEROS ENVIADOS
+RAP_PD_HELICOPTERS_INVOLVED	HELICÓPTEROS ENVIADOS
+RAP_CTS_HELICOPTER_HOURS_USED	HORAS DE HELICÓPTERO
+RAP_CTS_HELICOPTER_SPIKE_STRIPS_DEPLOYED	PREGOS LANÇADOS DO HELICÓPTERO
+RAP_CTS_INSURANCE_CLAIMS	PEDIDOS DE SEGURO
+RAP_CTS_OFFICERS_INVOLVED	VIATURAS ENVIADAS
+RAP_CTS_OFFICER_SALARIES	SALÁRIOS DOS POLICIAIS
+RAP_CTS_QTY	QTD
+RAP_CTS_ROADBLOCKS_DEPLOYED	BLOQUEIOS MONTADOS
+RAP_CTS_SPEED_TRAPS_DEPLOYED	RADARES MONTADOS
+RAP_CTS_SPIKE_STRIPS_DELOYED	FAIXAS DE PREGOS USADAS
+RAP_CTS_SUPPORT_VEHICLES_INVOLVED	UNIDADES ESPECIAIS ENVIADAS
+RAP_CTS_TOTAL	PREJUÍZO TOTAL AO ESTADO:
+RAP_FINES_DUE	MULTAS A PAGAR: %$d
+RAP_RS_FINES_DUE	MULTAS A PAGAR: %$d
+RAP_TOTAL_FINES_DUE	MULTAS A PAGAR: %$d
+RAP_VD_OUTSTANDING_FINES	MULTAS A PAGAR: %$d
+RAP_FINES_PAID	MULTAS PAGAS: %$d
+RAP_RS_FINES_PAID	MULTAS PAGAS: %$d
+RAP_LOGIN2_LOADING	CARREGANDO 8K . . .
+RAP_LOGIN_LOADING_8K	CARREGANDO 8K . . .
+RAP_LOGIN2_RETRIEVING_LIST	BUSCANDO A LISTA
+RAP_LOGIN2_SEARCHING_DATABASE	PROCURANDO NO BANCO DE DADOS
+RAP_LOGIN2_SELECTION_MADE	ESCOLHA FEITA, BUSCANDO O PERFIL. . .
+RAP_LOGIN_CONNECTING	CONECTANDO À POLÍCIA DE ROCKPORT...
+RAP_LOGIN_LOGGING_IN	ENTRANDO
+RAP_LOGIN_LOGIN	USUÁRIO:
+RAP_LOGIN_PWD	SENHA:
+RAP_LOGIN_SIGNING_IN	ENTRANDO
+RAP_LOGIN_SIGN_IN	ENTRAR:
+RAP_LOGIN_SKIP	Pular
+RAP_LOGIN_TITLE	P O L Í C I A  D E  R O C K P O R T
+RAP_MAIN_CTS	> PREJUÍZO AO ESTADO
+RAP_MAIN_INFRACTIONS	> INFRAÇÕES
+RAP_MAIN_MAIN_MENU	MENU PRINCIPAL:
+RAP_MAIN_RANKING	POSIÇÃO
+RAP_MAIN_RANKINGS	> CLASSIFICAÇÃO
+RAP_MAIN_RAP_SHEET	FICHA CRIMINAL
+TIP_RAP_SHEET_HEADER	FICHA CRIMINAL
+RAP_MAIN_SUMMARY	> RESUMO
+RAP_MAIN_TEP	> 5 MAIORES PERSEGUIÇÕES
+RAP_MAIN_TOP_EVADED_PURSUITS	MAIORES FUGAS
+RAP_MAIN_UNSERVED_INFRACTIONS	INFRAÇÕES PENDENTES
+RAP_US_TITLE	INFRAÇÕES PENDENTES
+RAP_MAIN_VD	> BANCO DE VEÍCULOS
+RAP_MAIN_VEHICLE_DATABASE	BANCO DE VEÍCULOS
+RAP_VD_TITLE	BANCO DE VEÍCULOS
+RAP_VD_VEHICLE_DATABASE	BANCO DE VEÍCULOS
+RAP_MAIN_WARRANT	EMITE MANDADO DE PRISÃO
+RAP_PD_BOUNTY_ACCUMULATED	RECOMPENSA ACUMULADA
+RAP_PD_COPS_DAMANGED	VIATURAS DANIFICADAS
+RAP_PD_COPS_DESTROYED	VIATURAS INUTILIZADAS
+RAP_PD_COPS_INVOLVED	VIATURAS ENVOLVIDAS
+RAP_PD_INFRATIONS_RECORDED	INFRAÇÕES REGISTRADAS
+RAP_PD_PURSUIT_DETAIL	DETALHES DA PERSEGUIÇÃO
+RAP_PD_TITLE	DETALHES DA PERSEGUIÇÃO
+RAP_PD_PURSUIT_LENGTH	DURAÇÃO DA PERSEGUIÇÃO
+RAP_PD_ROADBLOCKS_DODGED	BLOQUEIOS EVITADOS
+RAP_PD_SPIKE_STRIPS_DODGED	FAIXAS DE PREGOS EVITADAS
+RAP_PLAYER_NAME	NOME: %s
+RAP_PREFERRED_VEHICLE	VEÍCULO PREFERIDO: %s
+RAP_PURSUIT_ID	PERSEGUIÇÃO: %s
+RAP_RANKINGS	CLASSIFICAÇÃO
+RAP_RANKINGS_TITLE	CLASSIFICAÇÃO
+RAP_RANKINGS_CAREER_PURSUIT_VIEW	TOTAL DE PERSEGUIÇÕES
+RAP_RANKINGS_CAREER_PURSUIT_VIEW_TOGGLE	Total
+RAP_RANKINGS_SELECT	ESCOLHA UMA CATEGORIA PARA VER MAIS:
+RAP_RANKINGS_SINGLE_PURSUIT_VIEW	UMA PERSEGUIÇÃO
+RAP_RANKINGS_SINGLE_PURSUIT_VIEW_TOGGLE	Uma perseguição
+RAP_RANKINGS_UNRANKED	SEM POSIÇÃO
+RAP_RECENT_VEHICLE	VEÍCULO RECENTE: %s
+RAP_RS_FINES	MULTAS
+RAP_RS_POLICE_DAMAGED	DANIFICADAS: %$d
+RAP_RS_POLICE_DESTROYED	INUTILIZADAS: %$d
+RAP_RS_POLICE_VEHICLES	VIATURAS
+RAP_RS_PURSUITS	PERSEGUIÇÕES
+RAP_RS_SERVED_INFRACTIONS	PAGAS: %$d
+RAP_RS_SUMMARY	RESUMO
+RAP_RS_TIMES_BUSTED	VEZES PRESO: %$d
+RAP_VD_TIMES_BUSTED	VEZES PRESO: %$d
+RAP_RS_TIMES_EVADED	VEZES QUE ESCAPOU: %$d
+RAP_VD_TIMES_EVADED	VEZES QUE ESCAPOU: %$d
+RAP_RS_UNSERVED_INFRACTIONS	PENDENTES: %$d
+RAP_SERVED_INFRACTIONS	INFRAÇÕES PAGAS: %$d
+RAP_SERVED_INFRACTIONS_TOGGLE	Infrações pagas
+RAP_US_SERVED_INFRACTIONS	Infrações pagas
+RAP_SHEET_2	Ficha criminal:
+0x9B6F9288	Ficha criminal:
+RAP_SUMMARY_01	INFRAÇÕES LEVES: SE ENCONTRAR, FAÇA UMA VERIFICAÇÃO DE ROTINA DE MULTAS E INFRAÇÕES.
+RAP_SUMMARY_02	INFRAÇÕES GRAVES: SE ENCONTRAR, FAÇA UMA VERIFICAÇÃO DE ROTINA DE MULTAS E INFRAÇÕES. AJA COM CUIDADO.
+RAP_SUMMARY_03	INFRATOR CONSTANTE: SE ENCONTRAR, DETENHA A UM CUSTO RAZOÁVEL.
+RAP_SUMMARY_04	INFRAÇÕES GRAVÍSSIMAS: SE ENCONTRAR, PEÇA REFORÇO. DETENHA ASSIM QUE AVISTAR.
+RAP_SUMMARY_05	DESPREZO TOTAL PELAS LEIS: DETENHA A QUALQUER CUSTO. PEÇA REFORÇO PESADO.
+RAP_TEP_BOUNTY	RECOMPENSA: %$d
+RAP_TOTAL_BOUNTY	RECOMPENSA: %$d
+RAP_VD_BOUNTY	RECOMPENSA: %$d
+RAP_TEP_CAR_USED	CARRO USADO: %s
+RAP_TEP_EMPTY_INFRACTION	< FICHA LIMPA >
+RAP_TEP_PURSUIT_LENGTH	DURAÇÃO: %s
+RAP_TEP_TEP	5 MAIORES PERSEGUIÇÕES
+RAP_TEP_TITLE	5 MAIORES FUGAS
+RAP_TOTAL_BUSTED_PURSUITS	PRISÕES: %$d
+RAP_TOTAL_CARS_IMPOUNDED	CARROS APREENDIDOS: %$d
+RAP_TOTAL_COST_STATE	PREJUÍZO AO ESTADO: %$d
+RAP_TOTAL_EVADED_PURSUITS	FUGAS: %$d
+RAP_UNSERVED_INFRACTIONS	INFRAÇÕES PENDENTES: %$d
+RAP_VD_UNSERVED_INFRACTIONS	INFRAÇÕES PENDENTES: %$d
+RAP_US_ASSULTING_POLICE_OFFICER	BATER EM VIATURA
+RAP_US_DRIVING_OFF_ROADWAY	SAIR DA PISTA
+RAP_US_EXCESSIVE_SPEEDING	EXCESSO DE VELOCIDADE
+RAP_US_HIT_AND_RUN	BATER E FUGIR
+RAP_US_RACING	VELOCIDADE
+RAP_US_RECKLESS_DRIVING	DIREÇÃO PERIGOSA
+RAP_US_RESISTING_ARREST	RESISTIR À PRISÃO
+RAP_US_SERVED	PAGAS
+RAP_US_UNSERVED	PENDENTES
+RAP_VD_CONFIRMED_TO_DRIVE	< USO CONFIRMADO >
+RAP_VD_IMPOUNDED	< VEÍCULO APREENDIDO >
+RAP_VD_NO_CAR_ON_RECORD	< sem registro >
+RAP_VD_SUSPECTED_TO_DRIVE	< USO SUSPEITO >
+RED	Vermelho
+REGION_ALL	Todas as regiões
+REGION_EUROPE	Europa
+REGION_NORTHAMERICA	América do Norte
+REGION_UNLOCK_COSTAL	O distrito de Camden Beach foi liberado.
+REGION_UNLOCK_DOWNTOWN	O distrito de Rockport foi liberado.
+REP_EVENTS_HEADER	Provas
+0xBD27349F	Jogo completo:
+0xD2CD8234	Garagem:
+0xABEDB350	Metas:
+REP_NEXT_RIVAL_HEADER	Próximo rival:
+0xAB2480A9	Perseguições:
+REP_RACE_EVENTS	corridas
+REP_RC_CHALLENGE_HEADER	Desafio:
+REP_RC_NEXT_RIVAL_HEADER	PRÓXIMO RIVAL
+REP_RC_TOGGLE_BIO_STATS	Ver bio/dados
+REP_REPUTATION_HEADER	Fama
+REP_REPUTATION_OVERVIEW_TITLE	resumo da fama
+REP_RE_DISTANCE	Distância:
+REP_RIVAL_CHALLENGE	desafio do rival
+0x26BD257B	Corridas:
+REP_SHEET_BOUNTY_CONFIRM	Quer mesmo ir para este local e entrar numa perseguição?
+REP_SHEET_INCOMPLETE	Incompleto
+REP_SHEET_MILESTONE_CONFIRM	Quer mesmo ir para este local e tentar uma meta de perseguição?
+REP_SHEET_MILESTONE_EVENTS	Metas
+REP_SHEET_PHOTOTICKET_CONFIRM	Quer mesmo tentar esta meta de radar?
+REP_SHEET_RACE_CONFIRM	Quer mesmo começar esta prova?
+REP_SHEET_RACE_EVENTS	Corridas
+REP_WON	Recompensa ganha
+REQUIRED	Necessário
+RESET_TO_DEFAULT	Quer mesmo voltar ao padrão?^A configuração anterior será perdida.
+RESUME_CAREER	Continuar carreira
+RETRY	Tentar de novo
+ROADBLOCKS_DODGED	> BLOQUEIOS EVITADOS
+ROCKPORT_PD	POLÍCIA DE ROCKPORT
+SAVE	Salvar
+SAVELOAD_PROFILE_MANAGER	Perfis
+SB_CONFIRM_QUIT_GAME	Quer mesmo sair do jogo?
+SB_CROSS	Você foi preso pelo Sargento Cross e o seu carro foi apreendido.
+SB_GAME_OVER	Todos os seus carros estão apreendidos e você não tem dinheiro para a taxa.
+SB_IMPOUNDED_GET_DIFFERENT_CAR	O seu carro foi apreendido. Escolha outro no esconderijo.
+SB_IMPOUNDED_RELEASE_CAR	A liberação de um dos seus carros saiu mais cedo. Vá à tela de escolher carro, no esconderijo, para retirá-lo.
+SB_IMPOUND_CAR_NOT_ENOUGH_CASH	Você foi preso e o seu carro foi apreendido, porque você não pode pagar as multas.
+SB_PAY_INFRACTIONS	Você foi preso! Pague as multas para sair.
+SCART_COST_OF_ITEMS	Custo dos itens:
+SCART_ITEMS	Itens
+SCART_PLAYER_FUNDS	Dinheiro restante:
+SCART_PRICE	Preço
+SCART_TRADE_IN	Troca
+SCART_TRADE_IN_TOTAL	Total da troca:
+SECONDARY_TITLE	Secundária
+SECTION	Seção
+SELECT_LANGUAGE	Escolha o idioma
+SILVER	Prata
+SMS_FROM	De:
+SMS_INCOMING	...CHEGANDO
+SMS_MAILBOXES	Caixas de mensagens >
+SMS_MESSAGE_10	Ei, tem algo errado com o seu carro. Você deixou uma poça enorme de óleo na largada.^^Termina a corrida logo.
+SMS_MESSAGE_100	Alôoo.^^Fiquei sabendo que você quer levar pro lado pessoal. Então saiba que você subiu de nível. Agora nós dois temos as nossas próprias regras.^^Ah, e se está se perguntando como consegui o seu número, digamos que nem todo mundo por aí é seu amigo. Principalmente quem precisa tirar o carro do pátio.^^Tenha uma boa noite. A gente se vê.
+SMS_MESSAGE_100_SUBJECT	Sem tratamento especial.
+SMS_MESSAGE_101	Estou cansado de pegar leve com você. Acabou o bonzinho. Vou te esmagar no asfalto. E quando eu acabar com você e com o seu carro, não vai sobrar nada.^^Pode acreditar que a gente vai se ver.
+SMS_MESSAGE_101_SUBJECT	Pegando leve com você.
+SMS_MESSAGE_102	Ei! Ei! Mano, olha só! Ainda se fala "mano"? Nem sei, sou da velha guarda. E aí, como vai?^^Pelo visto, dirigir bem não quer dizer ter bom gosto. Achei que vocês só ligassem pra fama nas ruas. O quê? Não, é brincadeira, é brincadeira...^^Qual é a desse seu carro? Você não liga pra aparência dele? Sei lá, cara... posso te ajudar com uns frisos, os meus favoritos.^^Mal posso esperar pra te prender... de novo, de novo e de novo... Então vai descansar. A gente se vê.
+SMS_MESSAGE_102_SUBJECT	Frisos.
+SMS_MESSAGE_105	Parece que você arrumou um passe pra sala secreta da loja. Lá tem peças que nem chegaram às prateleiras. Às vezes, peças que ninguém consegue.^^Dá uma olhada e escolhe o que quiser.
+SMS_MESSAGE_105_SUBJECT	Marcadores da sala secreta.
+SMS_MESSAGE_10_SUBJECT	Poça de óleo.
+SMS_MESSAGE_11	E aí, exibido?^^Que bom que você está mandando ver por aí. De verdade, porque não vejo a hora de pôr as mãos nesse carro.^^O quê, ninguém te contou? Pra correr contra alguém da Blacklist você tem que apostar o seu carro, e é por isso... é por isso que ninguém é burro de tentar.^^Estou esperando.
+SMS_MESSAGE_110	Então você sabe correr. Grande coisa.^^Você pode ter atropelado aqueles... universitários, mas aqui, neste litoral, a gente se garante. A disputa é feroz e a polícia está em cima.^^Vamos ver como você se sai nas minhas ruas.
+SMS_MESSAGE_110_SUBJECT	Minhas ruas.
+SMS_MESSAGE_111	Parece que você conseguiu voltar pras minhas ruas.^^Não se anima, porque isso não quer dizer nada. Os próximos da Blacklist não vão entregar fácil. Mal posso esperar pra ver eles acabarem com você.
+SMS_MESSAGE_111_SUBJECT	Acabar com você.
+SMS_MESSAGE_11_SUBJECT	Pra entrar na Blacklist.
+SMS_MESSAGE_12	Olha só o que o submundo soltou. Vamos ver como você se sai à luz do dia.
+SMS_MESSAGE_120	A análise judicial do seu veículo apreendido foi concluída.^^Você poderá retirar o veículo pagando uma taxa que cobre custas, pátio, administração e todas as infrações e multas pendentes do veículo.
+SMS_MESSAGE_120_FROM	Departamento de Polícia de Rockport
+SMS_MESSAGE_120_SUBJECT	Aviso de liberação do pátio.
+SMS_MESSAGE_121	Cadê você? Não me faz esperar, otário.
+SMS_MESSAGE_121_SUBJECT	Anda logo.
+SMS_MESSAGE_122	O seu carro foi liberado do pátio.
+SMS_MESSAGE_122_SUBJECT	Liberado do pátio
+SMS_MESSAGE_123	Chegue ao topo da Blacklist e derrube o Razor. Você abre a Blacklist no esconderijo ou pelo sistema de acesso do jogo. Ela mostra o seu progresso e o que falta pra desafiar um rival. Como?^^CORRIDAS - há 2 jeitos: dirija até as bandeiras do mapa e entre por ali OU abra a Blacklist, vá à página Corridas e escolha uma. Dos dois jeitos funciona.^^METAS - cada rival da Blacklist quer que você prove que aguenta a pressão antes de correr com ele. Veja as metas na Blacklist, na página Metas.^^RECOMPENSA - mostra o quanto a polícia quer você e muda a sua fama na Blacklist. Ela sobe quando você cumpre metas, a cada segundo de perseguição (mais rápido com o alerta alto) e quando você inutiliza viaturas numa perseguição. Só vale se você escapar da polícia. Dá pra começar uma perseguição pela página Recompensa da Blacklist.
+SMS_MESSAGE_123_SUBJECT	Subindo na Blacklist.
+SMS_MESSAGE_124	A polícia de Rockport está sempre atrás de corredores de rua. Alguns conselhos:^^DISTÂNCIA - pra fugir, abra distância da polícia. Enquanto eles te enxergarem, não dá pra escapar. Pegue um caminho com curvas rápidas e use o trânsito a seu favor. Não conte com ganhar deles na reta das rodovias.^^ESCONDERIJOS - quando sumir de vista, a polícia vai te procurar. Ache um local pra se esconder ou olhe o radar e fique longe deles por um tempo. Os locais aparecem como círculos azuis no minimapa.^^PURSUIT BREAKERS - se a polícia estiver colada em você, procure os obstáculos que derrubam as viaturas de uma vez. São os triângulos do minimapa.^^REFORÇOS - quando sobram poucas viaturas, eles pedem reforço. Suma de vista antes que ele chegue, ou vai ter mais polícia pra encarar. O tempo do reforço aparece na barra de perseguição.
+SMS_MESSAGE_124_SUBJECT	Regras básicas pra fugir da polícia.
+SMS_MESSAGE_125	Agora que você venceu o Sonny, as lojas da área vão te ajudar com peças e melhorias pro carro. Também vai ter carro novo à venda, se te interessar.^^Escolhe bem, porque dinheiro nem sempre vem fácil. Planeja quais carros quer e o que vai melhorar. Não conta com comprar tudo, nem com chegar ao topo num carro original.
+SMS_MESSAGE_125_SUBJECT	Carros e peças novos.
+SMS_MESSAGE_126	O Taz acabou de me mandar a lista de corridas e metas que você tem que vencer pra disputar a posição dele na Blacklist.^^O Taz não é novato, então você vai ter que provar que está pronto: vença corridas, cumpra as metas e junte mais recompensa com a polícia.
+SMS_MESSAGE_126_SUBJECT	O Taz lançou o desafio.
+SMS_MESSAGE_127	A polícia rastreia o seu carro. Pra chegar ao topo da Blacklist você precisa ter vários.^^Quando o alerta de um carro subir muito, deixa ele parado. Enquanto você vence corridas e foge da polícia com outro, o alerta do carro parado cai.^^Ter reserva também ajuda se o seu favorito for apreendido. Se ficar sem carro pra dirigir, é fim de jogo.^^Planeja quais carros quer e quais vai melhorar, senão o dinheiro acaba. E se a grana apertar, sempre dá pra vender um carro.
+SMS_MESSAGE_127_SUBJECT	Tenha mais de um carro.
+SMS_MESSAGE_128	A essa altura você já deve estar usando os Pursuit Breakers pra despistar a polícia. Olha como tirar o máximo deles.^^Não usa sem precisar. Derrubar a rosquinha gigante é engraçado, mas guarda pra quando a polícia estiver colada em você, ou pra se livrar do último antes do reforço chegar.^^Descobre onde a polícia fica e planeja o caminho pra passar pelo máximo de viaturas. Ao chegar no Pursuit Breaker, é bom ter muitas perto de você. Não adianta se estiverem muito atrás ou na frente. No tempo certo, dá pra pegar todas de uma vez.
+SMS_MESSAGE_128_SUBJECT	Use bem os Pursuit Breakers.
+SMS_MESSAGE_129	Agora que você tem acesso à ficha criminal, lembra de olhar o que a polícia tem registrado. Dá pra abrir a ficha no seu esconderijo.^^Olha também a parte Classificação da ficha pra ver como você está contra os rivais da Blacklist nas perseguições.
+SMS_MESSAGE_129_SUBJECT	Olha a ficha criminal.
+SMS_MESSAGE_12_SUBJECT	Ei, coruja!
+SMS_MESSAGE_13	Boa corrida. Gosto do seu estilo.^^Só fica esperto com esses caras, tá?^^Até mais.
+SMS_MESSAGE_130	A corrida de radares é um pouco diferente: quem cruza a chegada primeiro nem sempre vence.^^O objetivo é somar a maior velocidade registrada numa série de radares. Planeja o caminho pra passar por eles na velocidade máxima. Alguns ficam no fim de uma curva: freia pra não bater na parede e depois acelera fundo.^^O detector avisa quando um radar está chegando. Quando ele apitar, costuma ser uma boa hora de usar o nitro.
+SMS_MESSAGE_130_SUBJECT	Dicas pra corrida de radares.
+SMS_MESSAGE_132	Fica de olho no alerta do carro que está usando, porque cada carro tem o seu. O melhor jeito de não ter a polícia na cola é não deixar ele subir demais. A cada nível, a polícia melhora as táticas e as viaturas.^^O alerta cai se você usar outro carro e vencer corridas ou escapar de perseguições. Pra cair mais rápido, muda o visual: pintura, kit de carroceria, aerofólio etc. Nem toda mudança ajuda igual, mas todas ajudam.^^E lembra: se for baixar o alerta, baixa um nível inteiro pra valer a pena.
+SMS_MESSAGE_132_SUBJECT	Baixando o alerta.
+SMS_MESSAGE_133	Quando o alerta fica alto, a polícia começa a bloquear as ruas. Todo bloqueio tem um ponto fraco. Alguns não cobrem a rua toda, então o melhor é passar pelo lado. Nos que cobrem, procura os cavaletes, que costumam ser o ponto fraco.^^Se sair de uma curva e der com um bloqueio, usa o Speedbreaker pra ter mais tempo de manobrar. Mira na traseira das viaturas, que é mais leve e dá mais chance de passar.^^Com o alerta alto, cuidado com as faixas de pregos. Se parece que falta um carro num pedaço da rua, olha de novo: pode ser uma armadilha, e isso quase sempre acaba em prisão. A polícia avisa pelo rádio onde estão os pregos, então olhos e ouvidos bem abertos.
+SMS_MESSAGE_133_SUBJECT	Dica sobre bloqueios.
+SMS_MESSAGE_134	Se a grana estiver curta, você pode voltar às corridas que não completou enquanto subia na Blacklist. Abre a Blacklist, escolhe um rival já derrotado, vai na página Corridas e termina o que faltou. Também dá pra repetir corridas que já venceu e ganhar mais dinheiro.^^A outra saída é vender um carro. É dinheiro rápido, mas as lojas só pagam metade do preço original, e o que você gastou em melhorias se perde. Pra vender, vai no esconderijo, na tela de escolher carro.
+SMS_MESSAGE_134_SUBJECT	Ganhando um extra.
+SMS_MESSAGE_135	Não dá pra usar o mesmo ajuste em toda corrida se você quer ficar na frente. Pensa em acertar o carro pra cada corrida ou tipo de prova.^^Olha a relação de marchas. Em pista travada, cheia de curvas, mais aceleração compensa. Em rodovia, talvez seja melhor puxar pra velocidade final.^^São várias opções, então experimenta. Um bom ajuste pode ser a diferença entre vencer e chegar em segundo. O ajuste de desempenho fica no menu de pausa.
+SMS_MESSAGE_135_SUBJECT	O ajuste de desempenho pode ajudar.
+SMS_MESSAGE_136	Você está chamando muita atenção. Fica de olho no alerta do carro.^^Se chegar no nível 5, seu dia vai ser péssimo. Ele atrai a elite da polícia: SUVs mais pesados, helicópteros mais agressivos e o seu pior pesadelo, o esquadrão de Corvettes do Cross. Se der pra evitar, evita.
+SMS_MESSAGE_136_SUBJECT	O próximo nível da polícia.
+SMS_MESSAGE_137	Presta atenção, porque só vou explicar uma vez.^^Quando você corre contra alguém da lista, os documentos dos carros entram na aposta. Se vencer, você escolhe 2 marcadores. Eles podem ser desde peças até favores pra te livrar da polícia. No meio deles está o documento do carro. É só ter sorte e escolher o certo.^^Simples, né? Vamos ver.
+SMS_MESSAGE_21	Presta atenção, porque só vou explicar uma vez.^^Quando você corre contra alguém da lista, os documentos dos carros entram na aposta. Se vencer, você escolhe 2 marcadores. Eles podem ser desde peças até favores pra te livrar da polícia. No meio deles está o documento do carro. É só ter sorte e escolher o certo.^^Simples, né? Vamos ver.
+SMS_MESSAGE_137_SUBJECT	As regras pra correr contra a Blacklist.
+SMS_MESSAGE_21_SUBJECT	As regras pra correr contra a Blacklist.
+SMS_MESSAGE_13_SUBJECT	Boa corrida.
+SMS_MESSAGE_15	Oi, sou eu.^^Olha o seu mapa. Vai até o lugar que te falei. Te encontro lá. Até.
+SMS_MESSAGE_15_SUBJECT	Te encontro lá.
+SMS_MESSAGE_16	Soube do que aconteceu. Eu avisei que esses caras jogavam sujo. Se você é inimigo do Razor, é meu amigo.^^Me chamam de Rog.^^A gente se vê.
+SMS_MESSAGE_16_SUBJECT	Me chamam de Rog.
+SMS_MESSAGE_17	É o seu amigão Razor.^^Soube que você voltou. Espero que tenha curtido as férias. Acho que agora devo te chamar de docinho, hein? Bom saber que você gosta de apanhar. E a propósito... valeu pelo carro.^^A gente se vê.
+SMS_MESSAGE_17_SUBJECT	Valeu pelas rodas!
+SMS_MESSAGE_18	Ei, é o Rog.^^Se precisar de peças ou achar que já tem grana pra um carro novo, passa numa das lojas. Falei que você é meu amigo, então vai ser tranquilo.^^Elas estão no seu mapa. Dá uma olhada.
+SMS_MESSAGE_18_SUBJECT	Se precisar de peças...
+SMS_MESSAGE_19	Oi, tudo bem? É a Mia.^^Parece que o Razor está de olho em você. Acho que ele nunca pensou que ia te ver de novo.^^Gosto da ideia de ele ter que olhar pra trás daqui pra frente.^^Continua mandando ver.^^Te ligo depois.
+SMS_MESSAGE_19_SUBJECT	Sobre o Razor...
+SMS_MESSAGE_20	Ei, cara, aquele mané do Sonny quer correr. Ele ainda é novo na Blacklist, então a hora é agora.^^Não estraga tudo.
+SMS_MESSAGE_20_SUBJECT	O Sonny quer correr.
+SMS_MESSAGE_22	Boa corrida.^^Olha só: o Razor saiu desta área. Está correndo em Rockport. Pra chegar nele, você tem que subir na Blacklist e limpar cada distrito. São três: aqui é Rosewood, Camden Beach fica no litoral, e Rockport vem logo depois.^^Sem fama suficiente, você não entra no próximo nível. Pra isso, tem que vencer. Aqui não existe segundo lugar. Vai cumprindo os objetivos até poder desafiar alguém da Blacklist.^^Te passo mais coisas quando descobrir. Até.
+SMS_MESSAGE_22_SUBJECT	Coisas que você deve saber.
+SMS_MESSAGE_23	Ei, tenho novidades sobre as metas de perseguição. Parece que quem lança são os corredores da Blacklist. São desafios pra quem acha que consegue bater os recordes deles. Se quer que falem de você, é assim que se faz.^^Quanto mais metas de perseguição você bater, mais famoso fica na Blacklist.
+SMS_MESSAGE_23_SUBJECT	Sobre as metas de perseguição.
+SMS_MESSAGE_24	É, aqui é o Vic.^^Fica quieto e escuta. Não me interessa o que você tem com os outros. Só não entra no meu caminho. Estas ruas são minhas, entendeu?^^Cai fora quando mandarem e fica tudo certo.
+SMS_MESSAGE_24_SUBJECT	Sai do meu caminho e fica tudo bem.
+SMS_MESSAGE_25	Oi, sou eu.^^Vou ser sincera. Acho ótimo ajudar quem foi passado pra trás, mas também preciso ganhar algo com isso. Você limpa a Blacklist e eu te arrumo esconderijos. Em troca, você finge que não vê as apostas que eu fizer em você. É um ótimo negócio, vai por mim.^^Pede ajuda pro tal do Rog. Só não deixa ele descobrir o que está rolando.^^Até.
+SMS_MESSAGE_25_SUBJECT	Papo reto.
+SMS_MESSAGE_26	É a Mia.^^Tenho uma informação de dentro da polícia que pode ajudar. Dá pra despistar eles entrando em locais escondidos. Só garante que ninguém está te vendo. Tem vários espalhados por aí. Dá umas voltas e descobre onde ficam.^^Até.
+SMS_MESSAGE_26_SUBJECT	De dentro da polícia.
+SMS_MESSAGE_27	Ei.^Quando a polícia estiver te perseguindo, olha o mapa: tem vários ícones. São estruturas que servem pra tirar eles da sua cola. É só bater nelas e pronto, um Pursuit Breaker na hora. Quem não se estragar provavelmente vai parar pra ajudar os outros.^^Confia em mim, funciona.
+SMS_MESSAGE_29	Suas vitórias deram o que falar e chamaram a atenção do Taz. Ele é o próximo da Blacklist. O cara é doido e atrai muita polícia, então se cuida. Ele está esperando a sua ligação.^^Até.
+SMS_MESSAGE_29_SUBJECT	Estão falando de você.
+SMS_MESSAGE_30	Estou impressionada. O Taz te subestimou e pagou o preço. Não vai cometer o mesmo erro.^^Falo com você depois.
+SMS_MESSAGE_30_SUBJECT	O Taz nem viu de onde veio.
+SMS_MESSAGE_31	Ei, você está mesmo se garantindo por aí.^^Não acredito no tamanho dessa coisa toda. Quero só ver como é em Camden Beach. Ouvi dizer que lá pagam melhor. Vamos ver.^^Continua tirando esses caras do caminho. O Razor está por aí, é só questão de tempo.^^A gente se vê.
+SMS_MESSAGE_32	É, aqui é o Vic.^^Parece que você sabe dirigir.^^Digamos que eu fiz uma ligação e agora a polícia te quer de verdade. Vamos ver se você é bom mesmo, moleque.
+SMS_MESSAGE_32_SUBJECT	Animando a sua vida.
+SMS_MESSAGE_33	Ei, andei investigando e parece que a tal da Mia está apostando muita grana em você. Não gosto dela.^^Também descobri que ela tem uma ficha bem longa. A polícia deve estar de olho nela. Se eu fosse você, ficava longe.
+SMS_MESSAGE_33_SUBJECT	A Mia está ganhando uma grana.
+SMS_MESSAGE_35	Ei, é o Rog!^^Olha só: o próximo da Blacklist é a chave pra Camden Beach. Acaba com ele e o próximo distrito é seu.^^Vou ver se descubro algo sobre ele.^^A gente se fala.
+SMS_MESSAGE_35_SUBJECT	Quer ver o mar?
+SMS_MESSAGE_36	Beleza, é a vez do Vic. É o cabeça-dura que te falei, o capanga do Razor. Ele está te desafiando.^^Tira ele da Blacklist. Isso vai mandar um recado pro Razor e pra turma dele.^^Fico de olho em você até acabar.
+SMS_MESSAGE_36_SUBJECT	O Vic quer correr.
+SMS_MESSAGE_37	Oi, sou eu.^^Soube que você entrou em Camden Beach. Mandou bem. Parece que o tal do Rog está fazendo a parte dele.^^Te arrumei outro esconderijo, mais perto do litoral. Assim você não precisa voltar até Rosewood. É longe demais com a polícia na cola.^^Fica esperto. Melhor não ser pego de surpresa.^^Até.
+SMS_MESSAGE_37_SUBJECT	Bom trabalho.
+SMS_MESSAGE_38	Oi, sou eu.^^Soube que aquele policial, o Cross, está muito interessado em você. Ele dirige um Corvette C6, então fica de olho.^^A unidade dele contra rachas está te procurando. Se vir esses caras, não deixa te cercarem. Eles andam em três e sempre tentam te fechar. Acredita, foi assim que me pegaram.^^Te aviso se surgir mais alguma coisa.
+SMS_MESSAGE_38_SUBJECT	O Cross tem a sua ficha.
+SMS_MESSAGE_40	Ei. Soube que você está rodando por aí.^^Se Rockport for parecido com isto, você vai ter muito carro preparado pela frente.^^Dizem que o Razor anda provocando muita gente. Eu não ligaria. Ele só quer tirar a sua concentração.^^Mantém o foco. Logo ele vai pagar.^^Tenho que acertar umas apostas em você.^^A gente se vê.
+SMS_MESSAGE_40_SUBJECT	Mantém o foco.
+SMS_MESSAGE_41	Sou eu.^^Parece que a tal da Izzy quer te enfrentar. Está dizendo pra todo mundo que vai te chutar de volta pra Rosewood. Eu não deixaria isso barato.^^Não a subestime só porque é mulher. Aquela ali sabe dirigir.^^Te ligo depois que você vencer.
+SMS_MESSAGE_41_SUBJECT	A Izzy quer correr.
+SMS_MESSAGE_42	Acabou pra Izzy.^^Continua queimando pneu.^^Falo com você depois.
+SMS_MESSAGE_42_SUBJECT	Bom trabalho com a Izzy.
+SMS_MESSAGE_43	Ei, você está mesmo deixando a sua marca.^^Consegui informação sobre o helicóptero da polícia. Se ele estiver em cima de você, entra embaixo de alguma coisa. Ele é rápido, mas não vê através das coisas. Só não deixa ele te ver entrando, senão vai chamar as viaturas.^^Até.
+SMS_MESSAGE_43_SUBJECT	Sobre o helicóptero da polícia.
+SMS_MESSAGE_46	Beleza, o Big Lou quer marcar uma corrida. Está esperando você se mexer.
+SMS_MESSAGE_46_SUBJECT	O Big Lou quer marcar uma corrida.
+SMS_MESSAGE_47	Oi, é a Mia.^^Outros corredores me contaram que o helicóptero não pode voar em certas áreas. Parece que o voo é restrito. Uma delas é o aeroporto. Se precisar despistar ele, procura essas áreas no mapa.^^A gente se vê.
+SMS_MESSAGE_47_SUBJECT	Áreas de voo restrito.
+SMS_MESSAGE_48	Ora, ora, ora, parece que o herói está subindo na vida, hein?^^Não se anima, moleque, você ainda não anda nas minhas ruas. E se depender de mim... nunca vai andar.
+SMS_MESSAGE_48_SUBJECT	As coisas vão ficar feias.
+SMS_MESSAGE_49	Ei, escuta. O pessoal está falando.^^Eu sei que não é verdade, mas dizem que você trabalha pra polícia. Prova que estão errados. Eu cuido do cara que espalhou o boato.
+SMS_MESSAGE_49_SUBJECT	Estão espalhando boatos sobre você.
+SMS_MESSAGE_50	Oi, sou eu.^^Tem muita conversa rolando. No fim das contas, isto é uma disputa pra ser o melhor e mais famoso piloto que existe. Não esquece disso.^^O Razor quer tirar a sua concentração. Segue o plano. Chega ao topo e faz ele pagar pelo que fez, pelo que tirou de você.^^A gente se vê.
+SMS_MESSAGE_50_SUBJECT	Segue o plano.
+SMS_MESSAGE_52	Beleza, você chamou a atenção do tal do Baron. Ele está louco pra correr com você.^^Não espera.
+SMS_MESSAGE_52_SUBJECT	O Baron está louco pra correr com você.
+SMS_MESSAGE_53	Oi, sou eu.^^Que corrida! Queria ver a cara do Razor agora.^^Continua assim. Rockport está logo ali.^^Tenho que ir, até.
+SMS_MESSAGE_53_SUBJECT	Que corrida!
+SMS_MESSAGE_54	Ei, você entrou no top 10. Eu não fazia ideia de que a coisa no litoral era desse tamanho.^^Continua assim. Eu te ligo.^^Até.
+SMS_MESSAGE_55	Aqui é o Earl. E aí?^^Não achou que ia ser fácil, achou?^^Quero ver você se segurar quando souberem que vale uma bolada. Boa sorte pra sair dessa.
+SMS_MESSAGE_55_SUBJECT	Uma bolada.
+SMS_MESSAGE_57	O nº 9 está pronto.^^Ele ouviu tudo o que falam de você, e dizem que não tem tanta certeza de que ganha. Pega ele agora.^^É o único que te impede de entrar em Rockport.^^Vamos acabar com isso.
+SMS_MESSAGE_57_SUBJECT	O nº 9 acha que não ganha de você.
+SMS_MESSAGE_58	É a Mia.^^Aí sim! Você é oficialmente o nº 9 da Blacklist. Olha bem à sua volta... Rockport City. Te arrumei outro esconderijo. Fica perto. Aprende bem o caminho, você pode ter que chegar lá correndo.^^Até.
+SMS_MESSAGE_58_SUBJECT	Aí sim!
+SMS_MESSAGE_59	E aí, sou eu.^^É, eu conheço o tal do Rog. Ele está cuidando de você. Só fico me perguntando por que ele faz isso.^^Acho meio estranho. Mas quem sou eu pra julgar? Vai ver vocês se conheceram na cadeia.^^Até.
+SMS_MESSAGE_59_SUBJECT	O tal do Rog.
+SMS_MESSAGE_60	Ei, acabei de saber que o Razor está pagando gente pra te derrubar. Não sei até onde isso vai, então se cuida. Não confia em ninguém até isso passar.^^Falo com você depois.
+SMS_MESSAGE_60_SUBJECT	O Razor está pagando pra te derrubarem.
+SMS_MESSAGE_61	É a Mia.^^Dá pra acreditar? Eu não sabia que em Rockport era tudo tão organizado. Esses corredores planejaram cada detalhe. Rodei por estas ruas um tempão e nunca soube disso. Vai lá e descobre até onde isso vai.^^Falo com você depois.
+SMS_MESSAGE_61_SUBJECT	Essa turma da Blacklist é organizada.
+SMS_MESSAGE_63	Ei! É a sua vez.^^A Jewels está pronta. Ela pode ser um doce, mas lembra: vence ela e você é o nº 8 da Blacklist.
+SMS_MESSAGE_63_SUBJECT	A Jewels quer correr.
+SMS_MESSAGE_64	É, aqui é o Ronnie. Achou fácil ganhar dele? Pois é, vamos ver se vai ser fácil quando for comigo.
+SMS_MESSAGE_64_SUBJECT	Ei, valentão.
+SMS_MESSAGE_65	Oi, é a Mia.^^Soube dos subornos do Razor. Ninguém está caindo nessa. O pessoal começou a recuar. E tem mais: um contato meu na prefeitura acabou de baixar o seu alerta. Por enquanto, a polícia te tirou da lista. Isso deve te dar um respiro.^^Volta lá e acaba com essa Blacklist. Até.
+SMS_MESSAGE_65_SUBJECT	Ninguém aceita os subornos do Razor.
+SMS_MESSAGE_66	Oi, docinho, é o Razor.^^Na sua pressa pra chegar em mim, você atropelou muita gente que não tinha nada a ver com o que te aconteceu.^^Eu sei que é a mim que você quer, mas vou te contar uma coisa: a maioria deles topa tudo pra te fazer pagar. Lembra disso quando estiver andando por Rockport.
+SMS_MESSAGE_66_SUBJECT	É mesmo você contra o mundo.
+SMS_MESSAGE_69	Soube que a Kaze está espalhando que quer uma corrida. Aquela garota é maluca.^^Vai lá e acaba com ela.
+SMS_MESSAGE_69_SUBJECT	A Kaze é maluca.
+SMS_MESSAGE_70	E aí, cara!^^Só se fala de você. Sério, tem gente de todo canto acompanhando. A polícia está ficando louca.^^Faltam 5 da Blacklist, e 2 deles são da turma do Razor. Não perde o rumo. Estamos chegando perto.^^A gente se vê.
+SMS_MESSAGE_70_SUBJECT	Só se fala de você.
+SMS_MESSAGE_72	Beleza, você já sabe como é.^^O Ming sabe da sua fama. Não quer esperar mais pra te enfrentar. Resolve logo essa corrida.
+SMS_MESSAGE_72_SUBJECT	O Ming quer correr.
+SMS_MESSAGE_73	E aí, qual é a sensação? Nº 6 da Blacklist depois de voltar do nada. Quem diria. Deve ser boa.^^Continua assim.
+SMS_MESSAGE_73_SUBJECT	Nº 6, qual é a sensação?
+SMS_MESSAGE_74	É, aqui é o Vic.^^Olha, não sei por quê, mas você tem a chance de ganhar um carro de graça. Se eu fosse você, aceitava.
+SMS_MESSAGE_74_SUBJECT	Carro de graça.
+SMS_MESSAGE_76	Esse nerd está pronto.^^Marca aí e acaba com ele.
+SMS_MESSAGE_76_SUBJECT	O nerd.
+SMS_MESSAGE_77	Ora, ora, ora, nº 5 da Blacklist. Parabéns.^^Mas não se anima demais, porque ainda faltam os meus parceiros, e tenho a impressão de que as coisas vão ficar bem mais difíceis pra você. Aham. Bem mais difíceis...
+SMS_MESSAGE_77_SUBJECT	Nº 5 da Blacklist.
+SMS_MESSAGE_79	Ei, é a vez do nº 4 da Blacklist. O JV é querido pela galera, então acaba com ele rápido e segue em frente.^^Não deixa isso se arrastar.
+SMS_MESSAGE_79_SUBJECT	O JV é popular, acaba com ele.
+SMS_MESSAGE_80	Nº 4 da Blacklist. Soa bem, né?^^E saiba que andam dizendo que o Razor está com medo. Todo mundo sabe o que aconteceu. O seu assunto com ele é só isso: assunto seu, de mais ninguém.^^Daqui pra frente, você não deve ter outras preocupações.
+SMS_MESSAGE_80_SUBJECT	O Razor está com medo.
+SMS_MESSAGE_81	Ei, você sabe quem é.^^Parece que as corridas nos distritos estão sendo estouradas antes de começar. A polícia está em todo lugar. E a última pessoa que passou por lá foi você.^^Digamos que não fui só eu que reparei. É bom olhar pra trás.
+SMS_MESSAGE_81_SUBJECT	DEDO-DURO.
+SMS_MESSAGE_82	Sou eu.^^Olha, sei que você falou com o Razor. Não deixa ele te abalar. Ele só está te provocando. Mantém o foco. Você cuida das corridas e eu cuido do resto. Tenho planos pra ele.^^Até.
+SMS_MESSAGE_82_SUBJECT	Não perde o foco.
+SMS_MESSAGE_84	É, aqui é o Ronnie. Olha, não me importa o que dizem de você. Vou te varrer da pista!^^É só chamar, moleque.
+SMS_MESSAGE_84_SUBJECT	Vou te varrer da pista.
+SMS_MESSAGE_85	Oi, sou eu.^^Vi que você entrou no top 3. E pensar que saiu da cadeia sem nada e lutou até voltar ao topo. Nada mal. Só falta mais um da Blacklist e o Razor é nosso.^^A gente se vê.
+SMS_MESSAGE_85_SUBJECT	Entrou no top 3.
+SMS_MESSAGE_86	Escuta aqui, moleque. Você sabe quem é, então cala a boca e abre os ouvidos.^^Ou você está ajudando a polícia, ou alguém que anda com você está, e pra mim tanto faz. Mas vamos ver se você gosta quando o jogo virar...
+SMS_MESSAGE_86_SUBJECT	Virando o jogo.
+SMS_MESSAGE_88	Beleza, chegou a hora. O nº 2 da Blacklist está em jogo. O Toru está esperando a sua ligação. O mané dirige uma McLaren. Preciso dizer mais?^^Acaba com ele rápido.
+SMS_MESSAGE_88_SUBJECT	O Toru te espera.
+SMS_MESSAGE_89	Qual é a sensação? Demorou pra chegar aqui.^^Já falei tudo o que tinha pra falar. Você sabe o que fazer. Chegou longe demais pra deixar escapar.
+SMS_MESSAGE_89_SUBJECT	Qual é a sensação?
+SMS_MESSAGE_90	Já saquei o seu jogo, moleque. Você está entregando a gente, que surpresa. Não sei como, mas está. E por isso vai pagar.^^Você nunca vai chegar ao topo. Nunca. Pode ter certeza. Você vai se queimar.
+SMS_MESSAGE_90_SUBJECT	Você está nos traindo.
+SMS_MESSAGE_91	Ei, a sua fama por aqui saiu do controle. O Razor deve estar suando frio. Você está quase lá.^^Até.
+SMS_MESSAGE_91_SUBJECT	Você está quase lá.
+SMS_MESSAGE_93	Beleza, é isso. Está feito.^^Todo mundo quer ver a corrida entre você e o Razor. Não tem mais volta. Está marcada. Nunca se viu tanto dinheiro numa corrida. Tem gente até de Bayview apostando nela.^^Você é o favorito. Acaba com ele.
+SMS_MESSAGE_93_SUBJECT	Você contra o Razor: está marcado.
+SMS_MESSAGE_94	Chegou a hora. Traz você e essa sua lata velha pro lugar marcado no mapa.^^Não me faz esperar.
+SMS_MESSAGE_94_SUBJECT	Chegou a hora!
+SMS_MESSAGE_95	Ei, craque.^^Valeu pela ajuda. Graças a você, conseguimos prender todos os corredores da Blacklist.^^Vou levar isso em conta se você se entregar.^^E aí, o que vai ser?
+SMS_MESSAGE_95_SUBJECT	Vamos fazer um acordo.
+SMS_MESSAGE_96	É a Mia. Olha, não desliga.^^Você não pode voltar pra nenhum esconderijo, o Cross sabe de todos. Vai pra ponte velha. O lugar está no seu mapa.^^O seu carro é rápido o bastante pra fazer o salto. É o único jeito.^^Até.
+SMS_MESSAGE_96_SUBJECT	Uma saída.
+SMS_MESSAGE_97	Parece que você chamou a atenção da polícia. Este carro já tem advertências demais. Estão rebocando ele pra delegacia.^^Você vai ter que arrumar outro carro ou pagar pra tirar esse de lá. Seja o que for, faz isso no seu esconderijo.^^A polícia não parece de bom humor.
+SMS_MESSAGE_97_SUBJECT	Apreendido.
+SMS_MESSAGE_98	Ei, é bom me escutar.^^Não deixa te prenderem. Cada vez que te pegam, o seu carro leva uma advertência. Com 3, eles apreendem o carro. E pra tirar de lá, tem que pagar multa.
+SMS_MESSAGE_98_SUBJECT	Preso.
+SMS_MOBILE_MESSAGE	MENSAGEM DE CELULAR
+SMS_REPLAY	Repetir
+SMS_SUBJECT	Assunto:
+SMS_TEXT	Texto
+SMS_VOICE	Voz
+SPEEDTRAP_OPTIONS	opções dos radares
+SPEED_BREAKER_USED	Speedbreaker usado
+SPIKE_STRIPS_DODGED	> FAIXAS DE PREGOS EVITADAS
+SPLIT_SCREEN	Tela dividida
+SPRINT_LEADER	Líder do sprint
+SPRINT_OPTIONS	opções do sprint
+SPRINT_RUNNERUP	Vice do sprint
+SS_SELECT_PLAYER_ORDER	ordem dos jogadores
+SS_SELECT_PLAYER_ORDER_360	escolha o jogador 2
+START_CAREER	Começar carreira
+START_NEW_CAREER	Nova carreira
+SWITCH_VIEW	Mudar vista
+TIP_BLACKLIST_DESC	A Blacklist mostra o seu progresso e o que você precisa fazer para desafiar o próximo rival.^^Abra a Blacklist pelo sistema de acesso no passeio livre ou em qualquer esconderijo.
+TIP_BOUNTY_DESC	Há 3 jeitos de aumentar a recompensa.^^Cumprir metas dá recompensa.^^Cada segundo de perseguição também. Quanto maior o alerta, mais rápido ela sobe.^^Inutilizar viaturas dá um extra: quanto mais avançada a viatura, maior o valor. Inutilizar várias de uma vez dá um bônus de combinação.
+TIP_BOUNTY_HEADER	RECOMPENSA
+TIP_BOX_FORMATION_DESC	A polícia vai tentar te cercar em movimento.^^Quando as viaturas estiverem em formação por todos os lados, prepare-se para o fechamento.^^É a hora de frear e forçar a saída.^^Se o cerco se fechar, você vai ficar parado no meio da polícia. Evite chegar a esse ponto.
+TIP_BOX_FORMATION_HEADER	CERCO
+TIP_BUSTED_DESC	Quando for preso, você paga todas as infrações pendentes do carro que estava usando.^^O carro também leva uma advertência. Se for a última, ele é apreendido.^^Com um marcador Saia da Prisão, a polícia ignora a situação. É como se a perseguição nunca tivesse acontecido.
+TIP_CARLOTS_DESC	Vá às lojas de carros se tiver dinheiro e quiser um carro novo.^^Cada região tem pelo menos uma. Veja no mapa onde ficam.^^Cada rival vencido libera carros novos na loja. Olhe todos e decida o que quer. É preciso ter dinheiro para comprar.
+TIP_CARLOTS_HEADER	LOJAS DE CARROS
+TIP_CHALLENGE_SERIES_DESC	Se quer variar um pouco, tente a Série de desafios.^^São mais de 60 provas que testam a sua pilotagem e as suas fugas.^^Cada prova é mais difícil que a anterior, então pode ser preciso treinar.
+TIP_CHALLENGE_SERIES_HEADER	SÉRIE DE DESAFIOS
+TIP_CROSS_DESC	Quando o alerta fica bem alto, o Sargento Cross pode vir atrás de você.^^O Cross é o melhor piloto da polícia de Rockport.^^Ele fica na sua cola a perseguição toda e comanda as táticas contra você.
+TIP_CUSTOMIZATION_SHOPS_DESC	Nas oficinas você muda o visual e o desempenho do carro.^^O ícone NOVO mostra as categorias com peças liberadas quando você venceu o último rival. Siga o ícone pelos menus para achar as peças novas.^^Mudar o visual baixa o alerta do carro. Quanto mais você muda, mais ele cai. O azul no medidor de alerta mostra essa redução.
+TIP_CUSTOMIZATION_SHOPS_HEADER	OFICINAS
+TIP_ENGAGE_MECHANIC_DESC	Procure os ícones de lojas e corridas quando estiver no passeio livre.^^Eles dão acesso às lojas e às corridas.^^Perto de um ícone, o sistema de acesso aparece no canto superior esquerdo da tela.
+TIP_ENGAGE_MECHANIC_HEADER	SISTEMA DE ACESSO
+TIP_HELICOPTER_DESC	A polícia de Rockport tem um helicóptero.^^Quando é chamado, ele acompanha a perseguição do alto.^^Com o alerta maior, ele fica mais agressivo, desce e participa da perseguição.^^Procure túneis longos para se esconder dele. E lembre: o combustível dele é limitado.
+TIP_HELICOPTER_HEADER	HELICÓPTERO
+TIP_HIDING_SPOTS_DESC	Quando a polícia te perde de vista, começa o Esfriamento.^^Nessa hora, as viaturas vão até o último lugar em que você foi visto e procuram na área.^^O melhor jeito de não ser achado é ir direto para um local de esconderijo.^^Esses locais só aparecem no mapa durante o Esfriamento.^^Quando o medidor de Esfriamento enche, você escapou.
+TIP_HIDING_SPOTS_HEADER	ESCONDER-SE
+TIP_MARKER_REWARDS_DESC	Ao vencer um rival, você escolhe 2 marcadores como prêmio.^^Os marcadores variados trazem algo útil. Um deles pode ser o documento do carro do rival.^^Os outros dão melhorias grátis para o seu carro na oficina.^^Escolha com cuidado.
+TIP_MARKER_REWARDS_HEADER	MARCADORES
+TIP_PURSUIT_BREAKERS_DESC	Os Pursuit Breakers são muito úteis para fugir da polícia.^^Durante uma perseguição, eles são marcados com ícones.^^Passe pelos ícones e bata nos objetos para ativá-los.^^Quando ativados, eles bloqueiam e inutilizam as viaturas que tiverem o azar de estar atrás de você.
+TIP_RAP_SHEET_DESC	A polícia sempre registra o seu progresso na ficha criminal.^^Abra a ficha no esconderijo.^^Ela guarda estatísticas e classificações de todos os rivais da Blacklist.
+TIP_RIVAL_CHALLENGES_DESC	Para subir na Blacklist, você tem que desafiar e vencer os rivais numa série de corridas.^^Cada rival exige um mínimo de vitórias, metas cumpridas e recompensa.^^Com tudo cumprido, você pode desafiar o rival... Aí é só vencer.
+TIP_RIVAL_CHALLENGES_HEADER	DESAFIOS DOS RIVAIS
+TIP_ROADBLOCKS_DESC	Todo bloqueio tem um ponto fraco.^^O melhor jeito de passar é atropelando um cavalete.^^Não bata na viatura do lado do motor. O peso extra não deixa você passar.^^Use o Speedbreaker logo antes do bloqueio para ter mais chance de escapar.^^Com o alerta alto, cuidado com as faixas de pregos. Elas acabam com uma perseguição rapidinho.
+TIP_ROADBLOCKS_HEADER	BLOQUEIOS
+TIP_ROLLING_ROADBLOCK_DESC	A polícia pode usar um bloqueio em movimento para te parar.^^Escute o rádio da polícia para saber quando vão tentar.^^Quando vir viaturas em formação à sua frente, freie forte ou procure um jeito de desviar.^^Se não sair a tempo, elas vão frear uma após a outra e tentar te prender.
+TIP_ROLLING_ROADBLOCK_HEADER	BLOQUEIO EM MOVIMENTO
+TIP_SAFEHOUSE_DESC	Há vários esconderijos em Rockport. Veja no mapa onde ficam.^^Neles você troca de carro, vê a sua posição na Blacklist ou invade o banco de dados da polícia para ver a sua ficha.^^O esconderijo também é um ótimo lugar para baixar o alerta do carro.
+TIP_SAFEHOUSE_HEADER	ESCONDERIJOS
+TIP_SMS_DESC	Durante a carreira, você vai receber SMS com ajuda e novidades.^^Quando aparecer o ícone, abra o SMS pelo sistema de acesso no passeio livre.^^Você recebe mensagens de texto e de voz.
+TIP_SMS_HEADER	MENSAGENS SMS
+TIP_SPEEDBREAKER_DESC	O Speedbreaker deixa tudo mais lento para você passar com o carro por lugares apertados.^^Use nas corridas ou para fugir da polícia. Ele ajuda muito em situações inesperadas.^^Ele é limitado, então use com cuidado. Recarrega sozinho quando você corre bastante.
+TIP_STRIKEOUT_DESC	Toda vez que a polícia te prende, o carro que você usava leva uma advertência.^^Se for preso vezes demais no mesmo carro, ele é apreendido.^^O marcador Advertência extra aumenta o limite de advertências do carro, até no máximo 5.^^Lembre: com um marcador Saia da Prisão, a polícia ignora a situação. É como se a perseguição nunca tivesse acontecido.
+TIP_STRIKEOUT_HEADER	ADVERTÊNCIAS
+TIP_SUVRAM_DESC	As unidades Rhino são SUVs que tentam bater em você de frente.^^Quando ouvir falar delas no rádio da polícia, fique atento à pista.^^Use o Speedbreaker antes da batida para tirar o carro do caminho.
+TIP_SUVRAM_HEADER	BATIDA DE SUV
+TIP_UNLOCKS_DESC	O único jeito de liberar peças novas e outras regiões da cidade é vencendo rivais.^^Cada rival vencido libera peças, melhorias de desempenho, carros e, às vezes, uma região nova.^^A barra na tela de marcadores mostra as categorias liberadas.^^O ícone NOVO mostra o que foi liberado desde o último rival.
+TIP_UNLOCKS_HEADER	LIBERAÇÕES
+TIP_WORLDMAP_DESC	O mapa mostra onde fica tudo e como chegar.^^Provas, lojas e esconderijos ficam no filtro Locais. As corridas e as metas de radar ficam no filtro Provas.^^Você também pode usar o mapa nas perseguições para planejar a fuga.
+TIP_WORLDMAP_HEADER	MAPA
+WORLD_MAP	MAPA
+TITLE_CAREER	menu da carreira
+TITLE_CHALLENGE_SERIES	série de desafios
+TITLE_CUSTOMIZE	personalizar
+TITLE_MARKER	marcadores
+TITLE_OPTIONS	opções
+TITLE_QR	corrida rápida
+TITLE_SAFEHOUSE	esconderijo
+TOLLBOOTH_OPTIONS	opções do pedágio
+TOP_SPEED_HEADER	VELOCIDADE MÁXIMA
+TOTAL_COPS_INVOLVED	> TOTAL DE VIATURAS ENVOLVIDAS
+TRACKNAME_8_7_1_R	Estádio Riverfront
+0x52EC032A	Estádio Riverfront
+TRACK_DIRECTION	Sentido da pista
+TRACK_REGION_CITY	Cidade
+TRACK_REGION_COLLEGE	Faculdade
+TRACK_SELECT_CIRCUIT	pista de circuito
+TRACK_SELECT_DRAG	pista de arrancada
+TRACK_SELECT_KNOCKOUT	pista de eliminação
+TRACK_SELECT_SPEEDTRAP	pista de radares
+TRACK_SELECT_SPRINT	pista de sprint
+TRACK_SELECT_TOLLBOOTH	pista de pedágio
+TRACK_UNLOCK_MSG	Libere esta pista^vencendo %s,^nº %d da Blacklist.
+TRADE_IN_HEADER	Valor da troca:
+TRAFFIC_COLLISIONS	Batidas no trânsito
+TS_BEST_LAP_HEADER	Melhor volta:
+TS_BEST_TIME_HEADER	Melhor tempo:
+TS_MODE_HEADER	Modo:
+TUNING_HELP	AJUDA DO AJUSTE
+TWO_PLAYER	Dois jogadores
+UI_ONLINE_SELECT_CAR	Escolher carro
+UNCHECK	Tirar
+VIEW_TUTORIAL	Ver tutorial
+WINDOW_TINT_STOCK	Sem película
+WINDSHIELD_TINT_L1_BLACK	Preto claro
+WINDSHIELD_TINT_L1_BLUE	Azul médio
+WINDSHIELD_TINT_L1_GREEN	Verde claro
+WINDSHIELD_TINT_L1_MED_BLACK	Preto médio
+WINDSHIELD_TINT_L1_MED_GREEN	Verde médio
+WINDSHIELD_TINT_L1_RED	Vermelho médio
+WINDSHIELD_TINT_L2_AQUA	Água escuro
+WINDSHIELD_TINT_L2_BLACK	Preto escuro
+WINDSHIELD_TINT_L2_BLUE	Azul escuro
+WINDSHIELD_TINT_L2_GOLD	Ouro escuro
+WINDSHIELD_TINT_L2_GRAPE	Coral escuro
+WINDSHIELD_TINT_L2_GREEN	Verde escuro
+WINDSHIELD_TINT_L2_LAVENDER	Roxo escuro
+WINDSHIELD_TINT_L2_LIME	Limão escuro
+WINDSHIELD_TINT_L2_ORANGE	Laranja escuro
+WINDSHIELD_TINT_L2_PINK	Magenta escuro
+WINDSHIELD_TINT_L2_RED	Vermelho escuro
+WINDSHIELD_TINT_L2_YELLOW	Amarelo escuro
+WINDSHIELD_TINT_L3_PEARL_AQUA	Água escuro perolado
+WINDSHIELD_TINT_L3_PEARL_BLACK	Preto escuro perolado
+WINDSHIELD_TINT_L3_PEARL_BLUE	Azul escuro perolado
+WINDSHIELD_TINT_L3_PEARL_GOLD	Dourado escuro perolado
+WINDSHIELD_TINT_L3_PEARL_GRAPE	Coral escuro perolado
+WINDSHIELD_TINT_L3_PEARL_GREEN	Verde escuro perolado
+WINDSHIELD_TINT_L3_PEARL_LAVENDER	Roxo escuro perolado
+WINDSHIELD_TINT_L3_PEARL_LIME	Limão escuro perolado
+WINDSHIELD_TINT_L3_PEARL_ORANGE	Laranja escuro perolado
+WINDSHIELD_TINT_L3_PEARL_PINK	Magenta escuro perolado
+WINDSHIELD_TINT_L3_PEARL_RED	Vermelho escuro perolado
+WINDSHIELD_TINT_L3_PEARL_YELLOW	Amarelo escuro perolado
+WM_CAR_LOTS	Loja de carros
+0xA2E10E8D	Loja de carros
+WM_CHECKPOINT	Passagem
+WM_COP_CAR	Viatura
+WM_COP_CARS	Viaturas
+WM_COP_HELI	Helicóptero
+WM_DEACTIVATE_GPS	Desligar GPS
+WM_DLG_ACTIVATE_GPS	Quer ligar o GPS para este local?^
+WM_DLG_DEACTIVATE_AUTODRIVE	Quer desligar o piloto automático?
+WM_DLG_DEACTIVATE_GPS	Quer desligar o GPS?
+WM_EVENT	PROVA
+WM_HIDE_ICON	Esconder ícones
+WM_HIDE_SHOW_ICON	Esconder/mostrar ícone
+WM_HIDING_SPOT	Refúgio
+WM_NAVIGATION	LOCAIS
+WM_PLAYER_CAR	Seu carro
+WM_RACE	CORRIDA
+WM_ROADBLOCK	Bloqueio
+WM_ROADBLOCKS	Bloqueios
+WM_SAFEHOUSES	Esconderijo
+WM_SHOPS	Loja
+WM_SHOW_ICON	Mostrar ícones
+WM_SPEEDTRAP	Corrida de radares
+WM_TOGGLE_VISIBILITY	Mostrar/esconder ícones
+WM_ZOOM_ALL	Zoom total
+YELLOW	Amarelo
+0x52EC0309	Delegacia de Rosewood
+0x21C1E2C7	Se você procura encrenca, aqui é o ninho das vespas. Tem sempre polícia entrando e saindo da delegacia.
+0x52EC030A	Bombeiros de Rosewood
+0x24170B68	Os rachas perto dos quartéis dos bombeiros fizeram a polícia aumentar a patrulha nessas áreas. As ruas em volta são ótimas pra correr e fugir.
+0x52EC030B	Country Club Forest Green
+0x266C3409	A cidade e a polícia protegem muito o Country Club. Se resolver aparecer por lá, tenha certeza de que sabe andar fora do asfalto.
+0x52EC030C	Loja de rosquinhas
+0x28C15CAA	A cafeteria é um bom lugar pra achar a polícia, e eles não gostam de ser incomodados na hora do intervalo.
+0x52EC030D	Delegacia de Ocean Hills
+0x2B16854B	Um ótimo lugar pra dar uns belos saltos, e a polícia está sempre atrás de motoristas imprudentes.
+0x52EC030E	Bombeiros de Ocean Hills
+0x2D6BADEC	As patrulhas constantes deixam este lugar cheio de polícia. Veja se as pontes e os túneis estão livres antes de tentar.
+0x52EC030F	Penitenciária de Camden
+0x2FC0D68D	Tem que ser meio doido pra tentar esta. Poucas saídas e muita polícia pra te parar.
+0x3215FF2E	Não se engane com a vista bonita. A polícia daqui não dá moleza pra corredor. Você pode se arrepender de encarar esta.
+0x52EC0311	Delegacia de Rockport
+0x346B27CF	A delegacia do centro tem um labirinto de curvas fechadas e retas curtas. Também falam de uns atalhos pelo esgoto pra quando a coisa complica.
+0x52EC0329	Bombeiros de Rockport
+0x6C66F6E7	Só venha a esta parte antiga de Rockport se quiser encrenca. Como nos bombeiros de Rosewood, a polícia vigia a área atrás de corredores.
+0x6EBC1F88	Um lugar que te leva rápido à velocidade máxima. Use a rodovia pra acelerar e veja por quanto tempo aguenta.
+0x52EC032B	Century Square de Rockport
+0x71114829	A Century Square te deixa no centro de Rockport. Daí em diante, é você quem escolhe o caminho.
+0xBE41ACDE	Se você é doido de encarar estes lugares, a sua recompensa deve subir. Entre numa perseguição e escape da polícia pra ganhar moral com a Blacklist. Escolha um ponto e caia direto na ação.
+0xB14018B4	Desvie de %s bloqueios com faixa de pregos e escape da perseguição para cumprir este desafio.
+0x1A85AB83	Desafio das faixas de pregos
+0xB14018B5	Fique numa perseguição por pelo menos %s minutos. Você precisa escapar para cumprir este desafio.
+0x677FE844	Desafio de tempo de perseguição
+0xB14018B6	Escape de uma perseguição em menos de %s minutos para cumprir este desafio.
+0xB14018B7	Consiga %s de recompensa numa só perseguição. Depois, escape.
+0xB14018B8	Escape de %s perseguições seguidas sem ser preso.
+0x4E6E9E87	Fugas seguidas
+0xB14018B9	Escape da perseguição causando um prejuízo ao Estado de %s para cumprir este desafio.
+0x561412ED	Escape da perseguição causando um prejuízo ao Estado de %s para cumprir este desafio.
+0x5614130E	Escape da perseguição causando um prejuízo ao Estado de %s para cumprir este desafio.
+0x56141332	Escape da perseguição causando um prejuízo ao Estado de %s para cumprir este desafio.
+0x9B68DB48	Desafio de prejuízo ao Estado
+0xB14018BA	Desvie de %s bloqueios da polícia e escape da perseguição para cumprir este desafio.
+0xE8631809	Desafio dos bloqueios
+0xB14018BB	Encoste em pelo menos %s viaturas e escape da perseguição para cumprir este desafio.
+0x561412EF	Encoste em pelo menos %s viaturas e escape da perseguição para cumprir este desafio.
+0x5614130D	Encoste em pelo menos %s viaturas e escape da perseguição para cumprir este desafio.
+0x56141312	Encoste em pelo menos %s viaturas e escape da perseguição para cumprir este desafio.
+0xB14018BC	Escape da perseguição com pelo menos %s infrações para cumprir este desafio.
+0x561412F0	Escape da perseguição com pelo menos %s infrações para cumprir este desafio.
+0x5614130C	Escape da perseguição com pelo menos %s infrações para cumprir este desafio.
+0x56141313	Escape da perseguição com pelo menos %s infrações para cumprir este desafio.
+0x8257918B	Desafio das infrações
+0xB14018BD	Passe por um radar a mais de %s para cumprir este desafio.
+0xCF51CE4C	Desafio do radar
+0xB14018D5	Receba ao todo %s multas por excesso de velocidade na sua ficha criminal.
+0xB14018D7	Receba ao todo %s multas por excesso de velocidade na sua ficha criminal.
+0x06C78064	Multas por velocidade
+0xA0BBF9E6	Multas por velocidade
+0xB14018D6	Receba ao todo %s multas por bater em viaturas na sua ficha criminal.
+0x53C1BD25	Multas por bater em viaturas
+0xB14018D8	Receba ao todo %s multas por direção perigosa na sua ficha criminal.
+0xEDB636A7	Multas por direção perigosa
+0xB14018D9	Receba ao todo %s multas por bater e fugir na sua ficha criminal.
+0x3AB07368	Multas por bater e fugir
+0xB14018DA	Receba ao todo %s multas por dano ao patrimônio na sua ficha criminal.
+0x87AAB029	Multas por dano ao patrimônio
+0xB14018DB	Receba ao todo %s multas por resistir à prisão na sua ficha criminal.
+0xD4A4ECEA	Multas por resistir à prisão
+0xB14018DC	Receba ao todo %s multas por sair da pista na sua ficha criminal.
+0x219F29AB	Multas por sair da pista
+0xB14018DD	Tenha uma recompensa mínima de %s em %s carros.
+0x6E99666C	Atingir a recompensa
+0x6D92C3CE	O Razor disparou até o topo da Blacklist com o seu carro. Agora se mantém lá e anda pelas ruas como se fosse o dono. Faz qualquer coisa pra levar vantagem, até mexer com a sua cabeça. Lembre: não dá pra confiar em nada do que ele diz.
+0x6A0FB157	Você sabe o que tem que fazer.
+0x82772723	Tudo
+0x6DA4DC4F	Se não fosse o Razor, o Toru ainda estaria nas docas sonhando com a Blacklist. O bobo acha que tem um carro disfarçado, chama isso de psicologia reversa. A única coisa original ali é a pintura. Ele gosta do carro impecável, então dê uma encostada sempre que puder.
+0xEF6C6698	O mesmo de sempre. Consiga estas vitórias e metas.
+0x8681B844	Corridas Sprint
+0xA2CBB02B	Corridas Sprint
+0x13F38FC7	Corridas Sprint
+0x6DB6F4D0	Você conhece o Ronnie. É um daqueles ricos que acham que são da quebrada. Com certeza não é daqui. Ganhou o carro dos pais na formatura. Mas não se engane, ele sabe dirigir. Já passou por tudo que é escola de pilotagem.
+0x74C91BD9	Falta pouco. Continue firme pra desafiar o Ronnie.
+0x8A8C4965	Inutilizar viaturas
+0x6DC90D51	Não sei como o JV consegue, cara. As noites^são nas baladas e os dias, nas ruas. O cara tem muita fama. A polícia odeia ele e os corredores querem ser como ele. O Dodge Viper verde chamativo vive cercado de viaturas.
+0xFA25D11A	O JV está esperando. Consiga estas vitórias e metas pra chamar a atenção dele. Não se esqueça da polícia e da sua recompensa.
+0x8E96DA86	Corridas de radares
+0x6DDB25D2	O Webster só fala de carros, desempenho, corredores, blá, blá, blá. Não cala a boca. Tem uma ideia maluca de que vai ficar famoso. Quando não está nas ruas, está nas oficinas. O carro dele é preparado ao máximo. Dizem que tirou de dentro tudo o que não tem a ver com velocidade.
+0x7F82865B	Olha só estes números... Agora, ao trabalho.
+0x92A16BA7	Fugir de perseguições
+0x6DED3E53	Este aqui é o Ming. Ele se orgulha do carro com cara de original. É rápido e detona todo radar que encontra. É dos bons. Dizem que ganhou o carro de um ricaço que falou quando devia ter escutado. Não encare ele antes de estar pronto.
+0x04DF3B9C	Atinja os números abaixo pra enfrentar o Ming.
+0x96ABFCC8	Multas de radar
+0x6DFF56D4	A Kaze é maluca. O que não vence na habilidade, destrói na velocidade. Não se engane com a carinha de anjo. Ela bate em tudo o que vê, inclusive em você. Não tem medo de amassar o carro pra te tirar da corrida.
+0x8A3BF0DD	Chegue a estes números pra enfrentar essa maluca.
+0x6E116F55	Esta gracinha atende pelo nome de Jewels. O negócio dela é motor grande e carro musculoso. Tem muita estrada nas costas, então não tente nenhuma besteira. Tem potência de sobra embaixo daquele capô.
+0x0F98A61E	Os números abaixo são o que falta pra você enfrentar a Jewels.
+0x9EC11F0A	Arrancadas
+0x6E2387D6	Este cara veio da parte pobre do leste de Rockport, mas agora corre no litoral. É fã de importados e faz questão de encarar os motores grandes.
+0x94F55B5F	Beleza, você sabe o que fazer pra enfrentar o Earl.
+0x6FD5D3EE	Este figura se chama de Baron. É um ricaço do litoral. Pra ele, carro montado em garagem é desculpa de quem não tem dinheiro. Se não é de marca, não vale nada. Vai lá e mostra o que um carro feito em casa sabe fazer.
+0x15A65977	Junte estes números e aumente a recompensa pra correr contra o Baron.
+0x6FE7EC6F	Este armário coreano se acha um galã. É só pose. Dizem que ele entra em pânico perto da polícia e abandona a corrida na primeira chance. Também dizem que se enrola com a embreagem e larga mal. Se eu fosse você, não contava com isso.
+0x9B030EB8	O Big Lou pede números grandes. Consiga estas vitórias e metas e terá a chance de enfrentar ele. Não se esqueça da recompensa.
+0x07D3DC64	Provas de pedágio
+0x6FFA04F0	Com a Izzy é melhor não mexer. Ela sabe tudo de carro, dentro e fora da pista. O carro dela é acertado nos mínimos detalhes. Vem de uma família de fanáticos por corrida: todo mundo que anda com ela é primo, amigo ou tio. São muito unidos, então não a irrite.
+0x205FC3F9	Beleza, você já sabe. Aumente a recompensa, vença a concorrência, cumpra as metas e a Izzy vem atrás de você.
+0x0BDE6D85	Corridas de eliminação
+0x700C1D71	O cara segura a 13ª posição^faz um tempão. Ele não sai do lugar e ninguém consegue tirar ele de lá. É folgado e perigoso, mas sabe dirigir. Se tiver a chance, acaba com você.
+0xA5BC793A	O mesmo da última vez. Consiga estas vitórias e metas e terá a chance de tirar o Vic do caminho.
+0x701E35F2	Este doido atrai muita polícia. A Blacklist deu a ele o nome de Taz. Ele odeia a polícia e ela odeia ele. Cuidado perto desse cara. Ele ronda as ruas de Rosewood atrás de novatos.
+0x2B192E7B	Olha os números abaixo. Você tem que chegar neles pra enfrentar o Taz.
+0x70304E73	Este aqui é o Sonny. Ele enterrou uma grana no carro. É bem preparado, então não se engane: é um foguete. Ele faz de tudo pra pôr as mãos nas peças antes de chegarem às lojas.
+0xB075E3BC	Pra desafiar o Sonny, você precisa de um certo número de vitórias e metas... e também aumentar a sua recompensa. Quando chegar nesses números, terá a chance de correr contra ele.
+0x17FE20E8	Corridas de circuito
+0x4EF2A115	Libere este carro vencendo %s, nº %d da Blacklist.
+0x561412EA	Escape da perseguição depois de pelo menos %s minuto para cumprir este desafio.
+0x561412EB	Escape da perseguição com uma recompensa de %s para cumprir este desafio.
+0x5614130F	Escape da perseguição com uma recompensa de %s para cumprir este desafio.
+0x561412EC	Escape desta perseguição em menos de %s minutos para cumprir este desafio.
+0x561412F2	Escape desta perseguição em menos de %s minutos para cumprir este desafio.
+0x56141310	Escape desta perseguição em menos de %s minutos para cumprir este desafio.
+0x561412EE	Desvie de pelo menos %s bloqueios da polícia e escape da perseguição para cumprir este desafio.
+0x5614130B	Desvie de pelo menos %s bloqueios da polícia e escape da perseguição para cumprir este desafio.
+0x56141311	Desvie de pelo menos %s bloqueios da polícia e escape da perseguição para cumprir este desafio.
+0x561412F1	Desvie de pelo menos %s faixas de pregos e escape da perseguição para cumprir este desafio.
+0x5614130A	Escape da perseguição depois de pelo menos %s minutos para cumprir este desafio.
+0x5614132B	Escape da perseguição depois de pelo menos %s minutos para cumprir este desafio.
+0x5614132C	Com uma picape, desvie de %s bloqueios. Você precisa escapar da perseguição para cumprir este desafio.
+0x5614132D	Com uma viatura, desvie de %s faixas de pregos e escape da polícia para cumprir este desafio.
+0x5614132E	Com um caminhão de lixo, escape da perseguição causando um prejuízo ao Estado de %s para cumprir este desafio.
+0x5614132F	Com um SUV da polícia, escape da perseguição em menos de %s minutos.
+0x56141330	Com um caminhão betoneira, escape da perseguição com uma recompensa de %s para cumprir este desafio.
+0x56141331	Escape da perseguição em menos de %s minutos para cumprir este desafio.
+0x56141333	Escape da perseguição com uma recompensa de %s para cumprir este desafio épico.
+0x56141334	Desvie de pelo menos %s bloqueios da polícia e escape da perseguição para cumprir o desafio.
+0x5614134C	Aguente %s minutos de perseguição nos níveis mais altos de alerta e depois tente escapar para cumprir este desafio.
+0xD587C69A	Libere esta melhoria de motor vencendo %s, da Blacklist.
+0xD587C69B	Libere esta melhoria de transmissão vencendo %s, da Blacklist.
+0xD587C69C	Libere esta melhoria de suspensão vencendo %s, da Blacklist.
+0xD587C69D	Libere esta melhoria de nitro vencendo %s, da Blacklist.
+0xD587C69E	Libere esta melhoria de pneus vencendo %s, da Blacklist.
+0xD587C69F	Libere esta melhoria de freios vencendo %s, da Blacklist.
+0xD587C6A0	Libere esta melhoria de turbo vencendo %s, da Blacklist.
+0xD587C6A1	Libere esta melhoria de supercharger vencendo %s, da Blacklist.
+0xFD9356FC	Libere esta película vencendo %s, da Blacklist.
+0xFD9356FD	Libere esta pintura metálica vencendo %s, da Blacklist.
+0xFD9356FE	Libere esta pintura especial vencendo %s, da Blacklist.
+0xFD9356FF	Libere este tipo de vinil vencendo %s, da Blacklist.
+0xFD935700	Libere este vinil vencendo %s, da Blacklist.
+0xFD935701	Libere esta pintura de roda vencendo %s, da Blacklist.
+0xFD935702	Libere este adesivo vencendo %s, da Blacklist.
+0xFD935703	Libere estes números vencendo %s, da Blacklist.
+0xFD935704	Libere este painel vencendo %s, da Blacklist.
+0xEC659B79	A sala secreta é uma parte especial das oficinas, com itens exclusivos para poucos. Consiga os marcadores certos para ter as peças certas.
+0xA94093F0	Para comprar um carro novo, vá a uma loja de carros. Há várias em Rockport. Use o mapa para achar a mais próxima.
+0xFDCADF5E	Há dinheiro espalhado pelo caminho, com três valores possíveis. Pegue mais que os adversários e fique com ele depois da corrida.
+0x2FA72EF8	A Série de desafios é um conjunto de provas que te colocam contra a polícia em várias situações. Use para treinar as fugas e chegar afiado ao modo carreira.
+0x4454A540	Você pode escolher entre várias configurações de controle. Elas ficam em Opções, no menu principal, na parte Controles.
+0x70149AA3	A arrancada se ganha na troca de marchas. Olhe o indicador: quando ficar verde, troque. Uma troca perfeita acelera mais. Se passar do giro, o motor estoura. Vigie a temperatura do motor para não quebrar.
+0xBB0BF327	Se a polícia te prender vezes demais no mesmo carro, ele é apreendido. Já escapar de várias perseguições reduz as advertências do carro.
+0x9898408B	Durante a perseguição, a polícia anota cada infração que você comete. Se te prenderem, pode vir uma pilha delas de uma vez.
+0x467F20A5	As corridas de eliminação são sempre em circuito. No fim de cada volta, o mais lento sai. Fique na frente do grupo, ou não vai durar muito.
+0xD318BAA0	Você escolhe marcadores ao vencer desafios de celular e de rivais. Cada um tem uma função, desde melhorias para o carro até tirar o seu carro do pátio de graça.
+0xF5987315	Meus carros fica no menu principal. São 25 vagas para guardar e personalizar os carros liberados. Eles podem ser usados em todas as corridas fora do modo carreira.
+0x1663425B	O nitro aumenta a aceleração e te leva mais rápido à velocidade máxima. É essencial para sair na frente na largada ou despistar a polícia.
+0x02D749ED	Há várias oficinas em Rockport. Nelas você compra peças de desempenho ou personaliza o carro do seu jeito. Veja no mapa onde ficam.
+0x7C3E459E	Este modo da Corrida rápida sorteia carro, pista e tipo de corrida. O sorteio depende da sua posição na Blacklist e inclui os carros e pistas das duas próximas posições.
+0x53DC2782	A ficha criminal tem tudo o que a polícia de Rockport sabe sobre você e os carros que usou. Você acessa esse banco de dados no esconderijo.
+0xC085E9C1	Para trocar de carro, ver a sua posição na Blacklist ou invadir o banco de dados da polícia, vá a um esconderijo. Também é um ótimo lugar para guardar o carro quando o alerta sobe demais.
+0x47EAE59D	Os itens escolhidos nas oficinas ficam no carrinho de compras, que você abre a qualquer hora com um botão.
+0x244FE718	O Speedbreaker carrega quando o nitro está cheio. Para carregar, corra bastante... Use para bater em viaturas ou manter o controle do carro em situações extremas.
+0x992B392D	As corridas de radares são sempre num percurso Sprint com vários radares. O objetivo é ter a maior velocidade média neles. Faça a velocidade subir na hora certa.
+0x6A7D8DE1	O controle de estabilidade pode ficar ligado ou desligado, como você preferir. Ele fica em Opções, no menu principal, na parte Jogador.
+0x11DD531C	O pedágio é uma corrida contra o tempo. Há um limite para chegar a cada pedágio. Se não chegar, você está fora. Se chegar, o tempo que sobrar passa para o próximo trecho.
+0xA68326D1	O mapa é a sua melhor ajuda para andar por Rockport. Todos os lugares e provas estão nele. Ligue o GPS e ele mostra o caminho. Ligue o piloto automático e o carro vai sozinho.
+0xA5C4F35D	Configuração do controle
+0xC8F0EC20	Arrancada
+0xE8BBC164	Carro apreendido
+0x4058D4C2	Eliminação
+0x040DEEAA	Oficina
+0x34EC6ADE	Esconderijos
+0x6FF621FA	Carrinho de compras
+0x69A91AB9	Pedágio
+0xE690C5AF	Você foi desconectado
