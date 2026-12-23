@@ -215,6 +215,8 @@ TARGET	Alvo
 BL_RIDE	Carro:
 BL_RIVALS_BEST_TIME	Melhor tempo do rival:
 BL_STRENGTH	Ponto forte:
+BL_TOP_SPEED	Vel. máxima:
+OL_TOP_SPEED_HEADER	Vel. máxima:
 BL_VIEW_MOVIE	Ver vídeo do rival
 BL_VIEW_RIVAL_CAR	Ver carro do rival
 BOUNTY_ACCUMULATED	> RECOMPENSA DA PERSEGUIÇÃO
@@ -480,6 +482,8 @@ COMMON_MINIMUM	Mínimo
 COMMON_MODERATE	Moderado
 COMMON_NEXT	Próximo
 COMMON_NO	Não
+COMMON_NONE	Nenhum
+OL_RESTRICTION_NONE	Nenhum
 COMMON_OFF	Não
 JUKEBOX_PLAY_OFF	Não
 OPT_COMMON_OFF	Não
@@ -896,6 +900,8 @@ HUD_TOO_SLOW	Lento demais!
 HUD_TOTALBOUNTY	RECOMPENSA TOTAL:
 HUD_TOTALCTS	PREJUÍZO TOTAL:
 H_ADD_TO_CART	Pôr no carrinho
+H_ADVANCED	Avançado
+OL_RANK_TIER_4	Avançado
 H_BASIC	Básico
 H_DEFAULTS	Padrão
 H_HELP	Ajuda
@@ -939,6 +945,9 @@ PRP_INFRACTIONS_FLEEING	Resistir à prisão
 INFRACTION_SPEEDING	Excesso de velocidade
 PRP_INFRACTIONS_EXCESSIVE_SPEEDING	Excesso de velocidade
 JUKEBOX_INORDER	Em ordem
+JUKEBOX_PLAY_ALL	Tudo
+OLX_ALL	Tudo
+RACETYPES_ALL	Tudo
 JUKEBOX_RANDOM	Aleatório
 JUKE_PREVIEW	Ouvir
 JUKE_REOREDER	Pegar
@@ -955,6 +964,7 @@ LABEL_DAY	Dia
 LABEL_MONTH	Mês
 LABEL_NAME_CAPS	NOME
 MC_LABEL_NAME_CAPS	NOME
+LABEL_PLAYERS_ONLINE	Jogadores online:
 LABEL_TOTAL_GAMES	Total de corridas:
 LABEL_YEAR	Ano
 LANGUAGE_CAR_LOT_NO_ROOM	Você chegou ao máximo de carros que cabem no esconderijo.^Venda alguns antes de comprar mais.
@@ -1101,6 +1111,7 @@ MOVE_CURSOR	Mover cursor
 MS_PICK_MARKERS	Agora você pode escolher %d marcadores de %s.
 MS_SELECTIONS_REMAINING	Escolhas restantes: %d
 MU_OPTIONS_LOAD_FAILED	Falha ao carregar
+MU_PAUSE_VOIP_UNMUTE	Ligar voz
 MW_BUSTED_BY_CROSS	Você foi preso pelo Sargento Cross e o seu carro foi apreendido.
 MW_BUSTED_INSUFFICIENT_FUNDS	Você não tem dinheiro para pagar as multas. O seu carro foi apreendido e o dinheiro que restava foi confiscado.
 MW_BUSTED_STRIKE_LIMIT	O carro chegou ao limite de advertências. Agora a polícia vai apreendê-lo. Escolha outro carro no esconderijo, se tiver.^^DICA:^Você vai receber um SMS quando o carro puder ser retirado.
@@ -1130,6 +1141,13 @@ NEIGHBOURHOOD_SOUTH_ROSEWOOD	Rosewood Sul
 NOS_USED	N2O usado
 OLX_QUIT	Sair
 PC_QUIT	Sair
+OL_GAMEROOM_LAPS_HEADER	Voltas:
+QPB_LAPS_HEADER	Voltas:
+OL_GAMEROOM_LENGTH_HEADER	Extensão:
+QPB_LENGTH_HEADER	Extensão:
+TS_LENGTH_HEADER	Extensão:
+OL_GAME_ROOM_VIEW_CAR	Ver carro
+SHOWCASE_VIEW_CAR	Ver carro
 ONE_PLAYER	Um jogador
 ON_CNTRY_JP	Japão
 REGION_JAPAN	Japão
@@ -1224,10 +1242,21 @@ OPT_VIDEO_FE_SIZE	Tamanho da tela
 OPT_VIDEO_SCREEN_POS_HORIZONTAL	Posição X
 OPT_VIDEO_SCREEN_POS_VERTICAL	Posição Y
 OPT_VIDEO_TITLE	vídeo
+OPT_VIDEO_WIDESCREEN	Tela larga
 OPT_VO_CUSTOMIZE_DISPLAY	Personalizar vídeo
 OPT_VO_LOD	Nível de detalhe
 OPT_VO_RESOLUTION	Resolução
 ORANGE	Laranja
+ORDINAL_EIGHTH	º
+ORDINAL_FIFTH	º
+ORDINAL_FOURTH	º
+ORDINAL_NINTH	º
+ORDINAL_SEVENTH	º
+ORDINAL_SIXTH	º
+ORDINAL_ZEROTH	º
+ORDINAL_FIRST	º
+ORDINAL_SECOND	º
+ORDINAL_THIRD	º
 PAUSE_AUDIO_OPTIONS_TITLE	ÁUDIO
 PAUSE_CONFIRM_BACK_TO_CRIB	Ir para o esconderijo?
 PAUSE_CONFIRM_QUIT_FREEROAM_SAFEHOUSE	Quer mesmo ir para o esconderijo?
@@ -1492,6 +1521,7 @@ PRR_LAP_RESULTS_BUTTON_TEXT	Voltas
 QR_OPT_LAPS	Voltas
 PRR_POSITION	Posição
 PRR_SINGLE_RACE	Resultado da corrida:
+PRR_SPEEDTRAPS_RESULTS_BUTTON_TEXT	Radares
 PRR_STAGE_RESULTS_BUTTON_TEXT	Trechos
 PRR_TIME_LEFT_TITLE	Tempo restante
 PRR_TOKENS_TITLE	Marcadores
@@ -1540,6 +1570,7 @@ PURPLE	Roxo
 PURSUIT_LENGTH	> DURAÇÃO DA PERSEGUIÇÃO
 QPB_OPPONENTS_HEADER	Adversários:
 QPB_TRACK_HEADER	Pista:
+QR_2P_PRESS_START	Jogador %d, aperte o botão START.
 QR_MODE_OPTIONS	opções da corrida rápida
 QR_OPT_CATCH_UP	Ajuda ao último
 QR_OPT_DIFFICULTY	Dificuldade
@@ -1558,6 +1589,7 @@ QUIT_GAME	Quer mesmo sair? O que não foi salvo será perdido.
 RACER_KNOCKED_OUT	%s foi eliminado!
 RACETYPES_CELLPHONE	Celular
 RACETYPES_CUSTOM_RACE	Corrida personalizada
+RACETYPES_DRAG	Arrancada
 RACETYPES_FREE_RUN	Volta livre
 RACETYPES_KNOCKOUT	Eliminação
 RACETYPES_PHOTOTICKET	Multa de radar
@@ -1566,6 +1598,7 @@ RACETYPES_RANDOM	Jogo rápido
 0xD51A971B	Jogo rápido
 RACETYPES_SPEEDTRAP	Radares
 0xF0F700CA	Radares
+RACETYPES_TOLLBOOTH	Pedágio
 RACETYPES_UNKNOWN	Outro
 RACE_BIN_PASSED	Parabéns! Novo nível liberado.
 RACE_CHALLENGE_PASSED_DESTROYED_COPS_10	Desafio cumprido! 10 viaturas inutilizadas.
@@ -1765,6 +1798,7 @@ SCART_COST_OF_ITEMS	Custo dos itens:
 SCART_ITEMS	Itens
 SCART_PLAYER_FUNDS	Dinheiro restante:
 SCART_PRICE	Preço
+SCART_SUB_TOTAL	Subtotal:
 SCART_TRADE_IN	Troca
 SCART_TRADE_IN_TOTAL	Total da troca:
 SECONDARY_TITLE	Secundária

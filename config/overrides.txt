@@ -6,6 +6,7 @@
 0x0057E960 language file loaded: the title screen names the button to press (shims_mw.c mw_language_loaded)
 0x00517B30 a movie is about to play: tutorial or not, and subtitles in Portuguese (shims_mw.c mw_movie_subtitles)
 0x0056BB20 the game's language number: "not English" for the movie of 0x00517B30 (shims_mw.c mw_language_number)
+0x0056B7E0 the language's name in file names: the game's own Brazilian save messages (shims_mw.c mw_language_name)
 0x007F91BD movie row YUV to BGRA: NEON with the same result (runtime/common/movie_row.h)
 0x006BE800 native:mw_box_transform box through a matrix, one per mesh and view (runtime/common/hot_math.h)
 0x006CF2B0 native:mw_box_in_frustum box against the view's planes, one per mesh and view (hot_math.h)

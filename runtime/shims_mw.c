@@ -179,6 +179,21 @@ static void mw_movie_subtitles(void) {
     movie_subtitles_movie(&movie_subtitles, texts_in_portuguese());
     RETN(g_eax, 1);
 }
+/* sub_0056B7E0(language), cdecl: the language's name as its files have it. sub_00518260 asks for it to finish the path of
+ * the save and load messages, which is right above the argument. */
+int nfs_memcard_portuguese;       /* main.cpp: this copy of the game has the file */
+static void mw_language_name(void) {
+    static uint32_t portuguese;
+    if (memcard_texts_asked((const char*)gp(g_esp + 8u), nfs_memcard_portuguese && texts_in_portuguese())) {
+        if (!portuguese && (portuguese = nfs_mw_alloc(sizeof MEMCARD_PORTUGUESE)))
+            strcpy((char*)gp(portuguese), MEMCARD_PORTUGUESE);
+        if (portuguese) { printf("[NFSMW] Save messages: %s\n", MEMCARD_PORTUGUESE); RETC(portuguese); return; }
+    }
+    g_edx = ARG(0);
+    for (g_ecx = 0; g_ecx < 10u; ++g_ecx)          /* number, name and three more words each */
+        if (MEM32(0x8F40F8u + 20u * g_ecx) == g_edx) { RETC(MEM32(0x8F40FCu + 20u * g_ecx)); return; }
+    RETC(0x8A06D4u);
+}
 /* sub_0056BB20(): the game's language, 0 = English. */
 static void mw_language_number(void) { RETC(movie_subtitles_language(&movie_subtitles, MEM32(0x8F41C0u))); }
 
@@ -253,6 +268,7 @@ void (*nfs_override_lookup(uint32_t va))(void) {
     case 0x0057E960u: return mw_language_loaded;
     case 0x00517B30u: return mw_movie_subtitles;
     case 0x0056BB20u: return mw_language_number;
+    case 0x0056B7E0u: return mw_language_name;
     case 0x007B4580u: return mw_quick_play_message;
     case 0x007C4ADCu: return mw_memmove_back_tail_7;
     case 0x007C4AE4u: return mw_memmove_back_tail_6;

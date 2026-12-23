@@ -1,6 +1,7 @@
 // The game's texts in Portuguese (runtime/common/guest_texts.h, pt_br_texts.h) and when the movies show subtitles.
 #include "mini_test.h"
 #include "guest_texts.h"
+#include <string>
 #include <cstring>
 
 static const GuestText kSome[] = {{10u, "dez"}, {20u, "vinte"}, {0x90000000u, "alto"}};
@@ -48,5 +49,12 @@ MINI_TEST(GuestTexts, TutorialsKeepTheirOwnLayout) {
     EXPECT_TRUE(movie_is_tutorial("bounty_tutorial"));
     EXPECT_FALSE(movie_is_tutorial("storyfmv_bus12"));
     EXPECT_FALSE(movie_is_tutorial("sprint_tutorial"));
+}
+// The save and load messages come from another file: the game brings a Brazilian one that its menus never ask for.
+MINI_TEST(GuestTexts, SaveMessagesComeFromTheBrazilianFile) {
+    EXPECT_TRUE(memcard_texts_asked("memcard/LOCALE_", 1));
+    EXPECT_FALSE(memcard_texts_asked("memcard/LOCALE_", 0));   // texts in English, or no such file: as the original
+    EXPECT_FALSE(memcard_texts_asked("LANGUAGES\\", 1));       // the other files of the language
+    EXPECT_FALSE(memcard_texts_asked("", 1));
 }
 MINI_TEST_MAIN()

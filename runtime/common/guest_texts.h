@@ -35,6 +35,13 @@ static inline uint32_t movie_subtitles_language(MovieSubtitles* s, uint32_t lang
     return movie && !language ? 1u : language;
 }
 
+/* The file of the save and load messages. The game brings one in Brazilian Portuguese that none of its languages asks
+ * for. The path is made of these three; `path` is what the game has of it when it asks for the language's name, and
+ * `portuguese` says that the texts are in Portuguese and this copy of the game has the file. */
+#define MEMCARD_TEXTS "memcard/LOCALE_"
+#define MEMCARD_PORTUGUESE "BRAZILIAN_PORTUGUESE"
+static inline int memcard_texts_asked(const char* path, int portuguese) { return portuguese && !strcmp(path, MEMCARD_TEXTS); }
+
 /* The movies that sub_00517B30 knows by name: tutorial layout. */
 static inline int movie_is_tutorial(const char* name) {
     static const char* const names[] = {"drag_tutorial", "speedtrap_tutorial", "tollbooth_tutorial", "bounty_tutorial", "pursuit_tutorial"};

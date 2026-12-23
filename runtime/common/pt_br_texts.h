@@ -171,6 +171,7 @@ static const GuestText kPtBrTexts[] = {
     {0x141EDFE1u, "op\347\365es do ped\341gio"},   /* TOLLBOOTH_OPTIONS */
     {0x14200235u, "Ajuda: balan\347o de freio"},   /* CT_BRAKES_HELP */
     {0x14423322u, "O seu carro foi apreendido. Escolha outro no esconderijo."},   /* SB_IMPOUNDED_GET_DIFFERENT_CAR */
+    {0x1459065Cu, "Avan\347ado"},   /* H_ADVANCED */
     {0x149AE7E5u, "De:"},   /* SMS_FROM */
     {0x14A25F16u, "Texto"},   /* SMS_TEXT */
     {0x15000668u, "AJUSTE DE DESEMPENHO"},   /* PT_PERFORMANCE_TUNING */
@@ -346,6 +347,7 @@ static const GuestText kPtBrTexts[] = {
     {0x2D65B2EDu, "Rasgos"},   /* CO_VINYL_TEAR */
     {0x2D6609E3u, "Tipo de vinil"},   /* CO_VINYL_TYPE */
     {0x2D6BADECu, "As patrulhas constantes deixam este lugar cheio de pol\355cia. Veja se as pontes e os t\372neis est\343o livres antes de tentar."},   /* 0x2D6BADEC */
+    {0x2DC3A54Bu, "Avan\347ado"},   /* OL_RANK_TIER_4 */
     {0x2E14FA93u, "Mover cursor"},   /* MOVE_CURSOR */
     {0x2E54B7EDu, "Velocidade a menos"},   /* PRS_SPEED_BEHIND */
     {0x2E90D7EDu, "VEZES PRESO: %$d"},   /* RAP_RS_TIMES_BUSTED */
@@ -504,6 +506,7 @@ static const GuestText kPtBrTexts[] = {
     {0x4349998Bu, "Sair para a corrida r\341pida"},   /* PAUSE_QUIT_TO_FE */
     {0x43512519u, "Ligar GPS"},   /* ACTIVATE_GPS */
     {0x436A98E9u, "Branco"},   /* CDC_WHITE */
+    {0x438DA7C0u, "\272"},   /* ORDINAL_EIGHTH */
     {0x43B80E94u, "Padr\343o"},   /* PT_TYPE_1 */
     {0x43C825EDu, "modo tela dividida"},   /* MODE_SELECT_SPLIT_SCREEN */
     {0x43CFBA16u, "Preju\355zo ao Estado"},   /* CHALLENGE_SERIES_DESC_14_HEADER */
@@ -523,6 +526,7 @@ static const GuestText kPtBrTexts[] = {
     {0x46148621u, "Tirar um carro do p\341tio"},   /* MARKER_NAME_RELEASE */
     {0x463B461Bu, "FUGAS: %$d"},   /* RAP_TOTAL_EVADED_PURSUITS */
     {0x465279A6u, "POL\315CIA DE ROCKPORT"},   /* ROCKPORT_PD */
+    {0x46573B3Fu, "\272"},   /* ORDINAL_FOURTH */
     {0x467F20A5u, "As corridas de elimina\347\343o s\343o sempre em circuito. No fim de cada volta, o mais lento sai. Fique na frente do grupo, ou n\343o vai durar muito."},   /* 0x467F20A5 */
     {0x46C9CC39u, "Voc\352 escolheu abrir a demo de %s. O que n\343o foi salvo no jogo atual ser\341 perdido. Quer mesmo continuar\077"},   /* CROSS_SELL_PROMPT */
     {0x46ED7D85u, "BUSCANDO A LISTA"},   /* RAP_LOGIN2_RETRIEVING_LIST */
@@ -547,6 +551,7 @@ static const GuestText kPtBrTexts[] = {
     {0x4AC68298u, "Marcadores de pe\347as restantes:"},   /* CS_PARTS_MARKER_REMAINING */
     {0x4B0FF103u, "Velocidade"},   /* PRP_INFRACTIONS_RACING */
     {0x4B3CD50Au, "Voc\352 precisa cumprir um n\372mero m\355nimo de metas antes de enfrentar o pr\363ximo rival^da Blacklist.^^As metas s\343o pr\363prias de cada rival e sempre envolvem encarar a pol\355cia e escapar. Ao iniciar uma meta, voc\352 cai direto numa persegui\347\343o. A boa not\355cia \351 que as outras metas que voc\352 cumprir nela tamb\351m contam, desde que voc\352 escape."},   /* HELP_MILESTONES */
+    {0x4B5B52C7u, "Voltas:"},   /* OL_GAMEROOM_LAPS_HEADER */
     {0x4B6140BFu, "Filtrar"},   /* OL_FILTER */
     {0x4B737A18u, "Nitro"},   /* 0x4B737A18 */
     {0x4B95274Du, "persegui\347\343o"},   /* TUTORIAL_PURSUIT_LABEL */
@@ -739,6 +744,7 @@ static const GuestText kPtBrTexts[] = {
     {0x58AB81FCu, "Desafio cumprido! A persegui\347\343o durou 60 segundos."},   /* RACE_CHALLENGE_PASSED_PURSUIT_LENGTH_60 */
     {0x58B828EDu, "Pronto"},   /* KEY_DONE */
     {0x58BBED2Au, "Nenhum carro na lista."},   /* CS_NO_CARS_IN_LIST */
+    {0x5912A1E4u, "Vel. m\341xima:"},   /* OL_TOP_SPEED_HEADER */
     {0x5933C020u, "VE\315CULO ATUAL: BMW M3 GTR AZUL"},   /* EG_CAR */
     {0x59ABA1E8u, "Secund\341ria"},   /* SECONDARY_TITLE */
     {0x59BB1918u, "COMPLETO"},   /* HUD_COMPLETE */
@@ -772,6 +778,7 @@ static const GuestText kPtBrTexts[] = {
     {0x5D6B7489u, "Ajuda: turbo"},   /* CT_TURBO_HELP */
     {0x5DABCBC0u, "Tirar"},   /* UNCHECK */
     {0x5DAC5A89u, "Libere este carro vencendo %s, da Blacklist."},   /* QR_QUICK_RACE_UNLOCK_MSG */
+    {0x5DE79F0Bu, "Ver carro"},   /* SHOWCASE_VIEW_CAR */
     {0x5DFB6667u, "VENCEDOR"},   /* PF_WINNER */
     {0x5E18D044u, "ESFRIAMENTO"},   /* HUD_COOLDOWN */
     {0x5E5C5F2Eu, "Nitro"},   /* BUTTON_NITROUS */
@@ -818,6 +825,8 @@ static const GuestText kPtBrTexts[] = {
     {0x63A51AA2u, "Marcadores de supercharger"},   /* CB_MARKERS_SUPERCHARGER */
     {0x63AA639Du, "Virar"},   /* BUTTON_STEER */
     {0x63C65468u, "Coisas que voc\352 deve saber."},   /* SMS_MESSAGE_22_SUBJECT */
+    {0x63EB6A03u, "\272"},   /* ORDINAL_SECOND */
+    {0x63F6A01Cu, "Jogador %d, aperte o bot\343o START."},   /* QR_2P_PRESS_START */
     {0x640E06E6u, "Al\364oo.^^Fiquei sabendo que voc\352 quer levar pro lado pessoal. Ent\343o saiba que voc\352 subiu de n\355vel. Agora n\363s dois temos as nossas pr\363prias regras.^^Ah, e se est\341 se perguntando como consegui o seu n\372mero, digamos que nem todo mundo por a\355 \351 seu amigo. Principalmente quem precisa tirar o carro do p\341tio.^^Tenha uma boa noite. A gente se v\352."},   /* SMS_MESSAGE_100 */
     {0x640E06E7u, "Estou cansado de pegar leve com voc\352. Acabou o bonzinho. Vou te esmagar no asfalto. E quando eu acabar com voc\352 e com o seu carro, n\343o vai sobrar nada.^^Pode acreditar que a gente vai se ver."},   /* SMS_MESSAGE_101 */
     {0x640E06E8u, "Ei! Ei! Mano, olha s\363! Ainda se fala \042mano\042\077 Nem sei, sou da velha guarda. E a\355, como vai\077^^Pelo visto, dirigir bem n\343o quer dizer ter bom gosto. Achei que voc\352s s\363 ligassem pra fama nas ruas. O qu\352\077 N\343o, \351 brincadeira, \351 brincadeira...^^Qual \351 a desse seu carro\077 Voc\352 n\343o liga pra apar\352ncia dele\077 Sei l\341, cara... posso te ajudar com uns frisos, os meus favoritos.^^Mal posso esperar pra te prender... de novo, de novo e de novo... Ent\343o vai descansar. A gente se v\352."},   /* SMS_MESSAGE_102 */
@@ -937,8 +946,10 @@ static const GuestText kPtBrTexts[] = {
     {0x6EF7AEE4u, "Desafio:"},   /* REP_RC_CHALLENGE_HEADER */
     {0x6F3D479Cu, "Ganhando um extra."},   /* SMS_MESSAGE_134_SUBJECT */
     {0x6F5401D1u, "Escolha o c\342mbio."},   /* COMMON_TRANSMISSION */
+    {0x6F547E4Cu, "Arrancada"},   /* RACETYPES_DRAG */
     {0x6F827182u, "Nome"},   /* LAN_NAME_HEADER */
     {0x6F878F46u, "Contraste refor\347ado"},   /* OPT_DO_ENHANCED_CONTRAST */
+    {0x6F9E0608u, "Subtotal:"},   /* SCART_SUB_TOTAL */
     {0x6FD5D3EEu, "Este figura se chama de Baron. \311 um rica\347o do litoral. Pra ele, carro montado em garagem \351 desculpa de quem n\343o tem dinheiro. Se n\343o \351 de marca, n\343o vale nada. Vai l\341 e mostra o que um carro feito em casa sabe fazer."},   /* 0x6FD5D3EE */
     {0x6FD91524u, "aten\347\343o"},   /* DIALOG_ATTENTION */
     {0x6FE607CBu, "O Baron est\341 louco pra correr com voc\352."},   /* SMS_MESSAGE_52_SUBJECT */
@@ -988,6 +999,7 @@ static const GuestText kPtBrTexts[] = {
     {0x73F36979u, "Op\347\365es da pista"},   /* LAN_TRACK_OPTIONS */
     {0x74317CBCu, "Quer mesmo comprar este carro\077"},   /* CAR_PURCHASE_CONFIRM */
     {0x74413352u, "Metas"},   /* PRP_BUTTON_TEXT_MILESTONES */
+    {0x7447C0E3u, "\272"},   /* ORDINAL_ZEROTH */
     {0x7448870Bu, "Persegui\347\343o"},   /* PRP_BUTTON_TEXT_PURSUIT */
     {0x7449D26Du, "Motor estourado!"},   /* HUD_DNF_BLOWN_ENGINE */
     {0x744BF441u, "Assunto:"},   /* SMS_SUBJECT */
@@ -1020,6 +1032,7 @@ static const GuestText kPtBrTexts[] = {
     {0x7956F7B0u, "Bandeiras de pa\355ses"},   /* CO_VINYL_NATIONAL_FLAG */
     {0x79C8B6DBu, "Prova de ped\341gio"},   /* CHALLENGE_SERIES_DESC_46_HEADER */
     {0x79CC1D52u, "Agora sai do carro!"},   /* SUBTITLE_STORY_1_80_1 */
+    {0x79CE88AFu, "Vel. m\341xima:"},   /* BL_TOP_SPEED */
     {0x79F61014u, "Prata"},   /* SILVER */
     {0x79FB7D16u, "MULTAS A PAGAR: %$d"},   /* RAP_TOTAL_FINES_DUE */
     {0x7A24B237u, "Frisos."},   /* SMS_MESSAGE_102_SUBJECT */
@@ -1199,9 +1212,11 @@ static const GuestText kPtBrTexts[] = {
     {0x8C451EBAu, "Quer comprar este carro e j\341 sair dirigindo ou mandar entregar no esconderijo\077"},   /* CARLOT_BUYMSG */
     {0x8C52E32Cu, "H\341 v\341rios esconderijos em Rockport. Veja no mapa onde ficam.^^Neles voc\352 troca de carro, v\352 a sua posi\347\343o na Blacklist ou invade o banco de dados da pol\355cia para ver a sua ficha.^^O esconderijo tamb\351m \351 um \363timo lugar para baixar o alerta do carro."},   /* TIP_SAFEHOUSE_DESC */
     {0x8C96B853u, "Barras estabilizadoras especiais"},   /* PD_CHASSIS_JUNKMAN */
+    {0x8CAC9D6Au, "Tudo"},   /* OLX_ALL */
     {0x8CD567B8u, "Voltar"},   /* COMMON_BACK */
     {0x8CD6BD6Du, "Pronto"},   /* COMMON_DONE */
     {0x8CDC1006u, "Pr\363ximo"},   /* COMMON_NEXT */
+    {0x8CDC3937u, "Nenhum"},   /* COMMON_NONE */
     {0x8CDCB8EDu, "Valor da troca:"},   /* TRADE_IN_HEADER */
     {0x8CE654D9u, "Passe para a sala secreta da oficina: um motor exclusivo para qualquer carro seu."},   /* MARKER_NAME_DESCRIPTION_ENGINE */
     {0x8D3EAD36u, "Kits de carroceria exclusivos"},   /* MARKER_NAME_BODYKIT */
@@ -1209,6 +1224,7 @@ static const GuestText kPtBrTexts[] = {
     {0x8D86E1FAu, "Prova de ped\341gio"},   /* CHALLENGE_SERIES_DESC_45_HEADER */
     {0x8DD87541u, "Mapa"},   /* PAUSE_WORLD_MAP */
     {0x8DE9E91Au, "Frear / R\351"},   /* GAME_ACTION_BRAKE */
+    {0x8DEECE42u, "Jogadores online:"},   /* LABEL_PLAYERS_ONLINE */
     {0x8DF17226u, "Ver v\355deo do rival"},   /* BL_VIEW_MOVIE */
     {0x8E22AC8Au, "Quer sair do jogo\077"},   /* PC_EXIT_GAME_MSG */
     {0x8E3EFBD8u, "A pol\355cia de Rockport tem um helic\363ptero.^^Quando \351 chamado, ele acompanha a persegui\347\343o do alto.^^Com o alerta maior, ele fica mais agressivo, desce e participa da persegui\347\343o.^^Procure t\372neis longos para se esconder dele. E lembre: o combust\355vel dele \351 limitado."},   /* TIP_HELICOPTER_DESC */
@@ -1348,6 +1364,7 @@ static const GuestText kPtBrTexts[] = {
     {0x972C3B80u, "Desempenho m\341ximo"},   /* CM_MAX_PERF */
     {0x972DD7EDu, "Criar jogo"},   /* CREATE_GAME_TITLE */
     {0x973CF81Du, "PR\323XIMO RIVAL"},   /* REP_RC_NEXT_RIVAL_HEADER */
+    {0x97CBC6D8u, "Ligar voz"},   /* MU_PAUSE_VOIP_UNMUTE */
     {0x9853D9A6u, "Motor"},   /* CO_ENGINE */
     {0x986A3183u, "CUSTO"},   /* RAP_CTS_COST */
     {0x9887EB98u, "Quer mesmo sair para o passeio livre\077^O progresso da corrida ser\341 perdido."},   /* PAUSE_CONFIRM_RESUME_EXPLORE */
@@ -1399,6 +1416,7 @@ static const GuestText kPtBrTexts[] = {
     {0x9C222CEFu, "Pastilhas de corrida"},   /* PD_BRAKES_4_3 */
     {0x9C88B5C8u, "B\341sico"},   /* H_BASIC */
     {0x9C8D7FE8u, "VOLTAS"},   /* PRR_HEADER_LAP_RESULTS */
+    {0x9CCE64C4u, "Tudo"},   /* JUKEBOX_PLAY_ALL */
     {0x9CCE9F86u, "N\343o"},   /* JUKEBOX_PLAY_OFF */
     {0x9D460E18u, "Cinza escuro"},   /* DARKGREY */
     {0x9D4B8398u, "Dicas pra corrida de radares."},   /* SMS_MESSAGE_130_SUBJECT */
@@ -1415,6 +1433,7 @@ static const GuestText kPtBrTexts[] = {
     {0x9E1B9128u, "ARGENTINA"},   /* PN_NF_ARGENTINA */
     {0x9E4B65D7u, "Afastar"},   /* H_Z_OUT */
     {0x9E5FB82Au, "Volume das falas"},   /* OPT_AUDIO_SPEECH_VOL */
+    {0x9E8C1179u, "Voltas:"},   /* QPB_LAPS_HEADER */
     {0x9EB9D5E6u, "PONTOS"},   /* PHOTOFINISH_POINTS */
     {0x9EBD5988u, "metas"},   /* REP_MILESTONES */
     {0x9EC11F0Au, "Arrancadas"},   /* 0x9EC11F0A */
@@ -1430,6 +1449,7 @@ static const GuestText kPtBrTexts[] = {
     {0xA0B4117Cu, "Metas cumpridas"},   /* BL_MILESTONE_WINS */
     {0xA0BBF9E6u, "Multas por velocidade"},   /* 0xA0BBF9E6 */
     {0xA1450D19u, "Prova de ped\341gio"},   /* CHALLENGE_SERIES_DESC_44_HEADER */
+    {0xA15E4505u, "Ped\341gio"},   /* RACETYPES_TOLLBOOTH */
     {0xA1BFBD99u, "Adicionar"},   /* CSHOP_CHECK */
     {0xA1C1EEE2u, "Limpar tudo"},   /* CSHOP_CLEAR */
     {0xA1CD823Eu, "Para tr\341s"},   /* BACKWARD */
@@ -1617,12 +1637,14 @@ static const GuestText kPtBrTexts[] = {
     {0xAD2884CCu, "> NA CIDADE"},   /* EG_CITYWIDE */
     {0xAD524B30u, "RESISTIR \300 PRIS\303O"},   /* RAP_US_RESISTING_ARREST */
     {0xADBFD917u, "VOLTAS NA LIDERAN\307A:"},   /* PRS_LAPS_LED */
+    {0xAE0A43E7u, "Tudo"},   /* RACETYPES_ALL */
     {0xAE280D3Du, "MELHOR VOLTA:"},   /* PRS_BEST_LAP */
     {0xAE3F1A8Eu, "Bom trabalho."},   /* SMS_MESSAGE_37_SUBJECT */
     {0xAE47D4B4u, "PERSEGUI\307\325ES"},   /* RAP_RS_PURSUITS */
     {0xAE5BC899u, "Agora voc\352 pode escolher %d marcadores de %s."},   /* MS_PICK_MARKERS */
     {0xAEAEB62Fu, "Infra\347\365es"},   /* PRP_BUTTON_TEXT_INFRACTIONS */
     {0xAEBF8BB4u, "Se\347\343o"},   /* SECTION */
+    {0xAEF51E9Du, "Radares"},   /* PRR_SPEEDTRAPS_RESULTS_BUTTON_TEXT */
     {0xAEFEDAD9u, "Pendente"},   /* CS_PENDING */
     {0xAF70E736u, "M\351trico"},   /* OPT_GAMEPLAY_UNITS_METRIC */
     {0xAFA456ACu, "Ajuste o brilho da tela at\351 ver bem os dois logotipos. Depois diminua at\351 ainda ver os dois, mas sem nenhuma caixa em volta."},   /* OPT_VIDEO_CALTEXT_1 */
@@ -1750,12 +1772,17 @@ static const GuestText kPtBrTexts[] = {
     {0xBB6812BBu, "Supercharger"},   /* CO_SUPERCHARGER */
     {0xBB951DF6u, "Bloqueio"},   /* CHALLENGE_SERIES_DESC_05_HEADER */
     {0xBBFF9182u, "ALEMANHA"},   /* PN_NF_GERMANY */
+    {0xBC4CAE38u, "\272"},   /* ORDINAL_FIFTH */
+    {0xBC4CE12Fu, "\272"},   /* ORDINAL_FIRST */
     {0xBC535100u, "dicas de recompensa"},   /* BOUNTY_TIPS_TITLE */
     {0xBC8BF7F0u, "Vice do circuito"},   /* CIRCUIT_RUNNERUP */
     {0xBCAE8539u, "Este carro j\341 est\341 no limite m\341ximo de advert\352ncias."},   /* CS_ADD_IMPOUND_BOX_AT_MAX */
     {0xBCB18F38u, "Perfis"},   /* SAVELOAD_PROFILE_MANAGER */
+    {0xBCDD9448u, "\272"},   /* ORDINAL_NINTH */
     {0xBD27349Fu, "Jogo completo:"},   /* 0xBD27349F */
     {0xBD31164Au, "Te encontro l\341."},   /* SMS_MESSAGE_15_SUBJECT */
+    {0xBD383957u, "\272"},   /* ORDINAL_SIXTH */
+    {0xBD498562u, "\272"},   /* ORDINAL_THIRD */
     {0xBD563BE5u, "Libere esta pista^vencendo %s,^n\272 %d da Blacklist."},   /* TRACK_UNLOCK_MSG */
     {0xBD81116Cu, "Op\347\365es"},   /* UI_ONLINE_OPTIONS */
     {0xBD8BAC91u, "Libere este carro completando a prova 68 da S\351rie de desafios."},   /* CARLOT_BONUSCAR_UNLOCK_MSG_01 */
@@ -1842,6 +1869,7 @@ static const GuestText kPtBrTexts[] = {
     {0xC7228AA0u, "Laranja escuro"},   /* WINDSHIELD_TINT_L2_ORANGE */
     {0xC782183Eu, "DERROTADO"},   /* BL_DEFEATED */
     {0xC7AC72EAu, "H\341 3 jeitos de aumentar a recompensa.^^Cumprir metas d\341 recompensa.^^Cada segundo de persegui\347\343o tamb\351m. Quanto maior o alerta, mais r\341pido ela sobe.^^Inutilizar viaturas d\341 um extra: quanto mais avan\347ada a viatura, maior o valor. Inutilizar v\341rias de uma vez d\341 um b\364nus de combina\347\343o."},   /* TIP_BOUNTY_DESC */
+    {0xC7BF51EFu, "Extens\343o:"},   /* TS_LENGTH_HEADER */
     {0xC83F7261u, "%s foi eliminado!"},   /* RACER_KNOCKED_OUT */
     {0xC8A8097Eu, "Tenha mais de um carro."},   /* SMS_MESSAGE_127_SUBJECT */
     {0xC8AC5FA4u, "Volta livre"},   /* RACETYPES_FREE_RUN */
@@ -1913,6 +1941,7 @@ static const GuestText kPtBrTexts[] = {
     {0xD320C6C3u, "BLOQUEIOS MONTADOS"},   /* RAP_CTS_ROADBLOCKS_DEPLOYED */
     {0xD32729A6u, "Pel\355cula"},   /* CO_WINDOW_TINT */
     {0xD3338FBEu, "Ajuda: dire\347\343o"},   /* CT_STEERING_HELP */
+    {0xD3588630u, "Tela larga"},   /* OPT_VIDEO_WIDESCREEN */
     {0xD38DF194u, "Mudar c\342mera"},   /* BUTTON_CHANGE_POV */
     {0xD398A65Eu, "CUSTO TOTAL:"},   /* MW_TOTAL_COST */
     {0xD3A2D4D3u, "Marcadores de pintura"},   /* CB_MARKERS_PAINT */
@@ -2005,6 +2034,7 @@ static const GuestText kPtBrTexts[] = {
     {0xDA743C77u, "Libere estas pinturas vencendo^Sonny, n\272 15 da Blacklist."},   /* CUSTOMIZATION_VISUAL_PAINT_2 */
     {0xDA743C78u, "Libere estas pinturas vencendo^Izzy, n\272 12 da Blacklist."},   /* CUSTOMIZATION_VISUAL_PAINT_3 */
     {0xDA86FCBDu, "Prova de ped\341gio"},   /* CHALLENGE_SERIES_DESC_57_HEADER */
+    {0xDAE0B2CBu, "Extens\343o:"},   /* QPB_LENGTH_HEADER */
     {0xDAE908B2u, "Olhar para tr\341s"},   /* CAM_ACTION_LOOKBACK */
     {0xDAF7F119u, "Ver carro do rival"},   /* BL_VIEW_RIVAL_CAR */
     {0xDB54BA02u, "Ao vencer um rival, voc\352 escolhe 2 marcadores como pr\352mio.^^Os marcadores variados trazem algo \372til. Um deles pode ser o documento do carro do rival.^^Os outros d\343o melhorias gr\341tis para o seu carro na oficina.^^Escolha com cuidado."},   /* TIP_MARKER_REWARDS_DESC */
@@ -2076,6 +2106,8 @@ static const GuestText kPtBrTexts[] = {
     {0xE1FE7277u, "Voc\352 foi preso e o seu carro foi apreendido, porque voc\352 n\343o pode pagar as multas."},   /* SB_IMPOUND_CAR_NOT_ENOUGH_CASH */
     {0xE21D083Cu, "PROCESSO: %s"},   /* RAP_CASE_FILE */
     {0xE270F4FCu, "Para subir na Blacklist, voc\352 tem que desafiar e vencer os rivais numa s\351rie de corridas.^^Cada rival exige um m\355nimo de vit\363rias, metas cumpridas e recompensa.^^Com tudo cumprido, voc\352 pode desafiar o rival... A\355 \351 s\363 vencer."},   /* TIP_RIVAL_CHALLENGES_DESC */
+    {0xE2AB0284u, "\272"},   /* ORDINAL_SEVENTH */
+    {0xE2D5AD1Eu, "Ver carro"},   /* OL_GAME_ROOM_VIEW_CAR */
     {0xE2DF460Au, "Ver carrinho"},   /* H_VIEW_CART */
     {0xE2ED7A8Eu, "BANCO DE VE\315CULOS"},   /* RAP_VD_VEHICLE_DATABASE */
     {0xE3117434u, "Fuga da pol\355cia"},   /* CHALLENGE_SERIES_DESC_03_HEADER */
@@ -2233,6 +2265,7 @@ static const GuestText kPtBrTexts[] = {
     {0xF802B289u, "Replay"},   /* PAUSE_REPLAY */
     {0xF868EB0Bu, "Rodas"},   /* CO_RIMS */
     {0xF8798275u, "Preto m\351dio"},   /* WINDSHIELD_TINT_L1_MED_BLACK */
+    {0xF8857F99u, "Extens\343o:"},   /* OL_GAMEROOM_LENGTH_HEADER */
     {0xF893AFA1u, "Reiniciar"},   /* PAUSE_RESTART */
     {0xF8B38F95u, "Escolha Nova carreira ou Carregar para voltar^ao \372ltimo jogo salvo."},   /* GAME_OVER_02 */
     {0xF8B4303Bu, "Sem uso"},   /* BUTTON_NOT_USED */
@@ -2249,6 +2282,7 @@ static const GuestText kPtBrTexts[] = {
     {0xFA4C00A9u, "S\355mbolos"},   /* KB_BTN_SPEC_CHARS */
     {0xFA4E0274u, "TAIL\302NDIA"},   /* PN_NF_THAILAND */
     {0xFAC0D69Bu, "Dica sobre bloqueios."},   /* SMS_MESSAGE_133_SUBJECT */
+    {0xFAC4999Eu, "Nenhum"},   /* OL_RESTRICTION_NONE */
     {0xFB197367u, "Meta cumprida!"},   /* HUD_MILESTONE_COMPLETE */
     {0xFB415E78u, "INFRA\307\325ES"},   /* PRP_HEADER_INFRACTIONS */
     {0xFB8FE2CDu, "Todo bloqueio tem um ponto fraco.^^O melhor jeito de passar \351 atropelando um cavalete.^^N\343o bata na viatura do lado do motor. O peso extra n\343o deixa voc\352 passar.^^Use o Speedbreaker logo antes do bloqueio para ter mais chance de escapar.^^Com o alerta alto, cuidado com as faixas de pregos. Elas acabam com uma persegui\347\343o rapidinho."},   /* TIP_ROADBLOCKS_DESC */
@@ -2290,4 +2324,4 @@ static const GuestText kPtBrTexts[] = {
     {0xFF7427EBu, "Essa turma da Blacklist \351 organizada."},   /* SMS_MESSAGE_61_SUBJECT */
     {0xFFC2867Cu, "Voc\352 chegou em s\351timo!"},   /* HUD_FINISH_SEVENTH */
 };
-enum { kPtBrTextCount = 2286 };
+enum { kPtBrTextCount = 2320 };

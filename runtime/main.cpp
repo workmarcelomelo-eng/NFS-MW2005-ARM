@@ -25,6 +25,8 @@ extern "C" int __llvm_profile_write_file(void) __attribute__((weak));  // clang 
 #include "settings_menu.h"
 #include "button_icons.h"
 #include "sdl_gamepad.h"
+#include "guest_path.h"
+#include "guest_texts.h"
 #include "guest_resolution.h"
 #include "render_size.h"
 #include "video_driver.h"
@@ -176,6 +178,7 @@ static void settingsMenuSetVisible(bool visible) {
     std::printf("[NFSMW] Settings menu %s\n", visible ? "opened" : "closed");
 }
 extern "C" uint32_t nfs_scenery_scale;      // shims_mw.c
+extern "C" int nfs_memcard_portuguese;      // shims_mw.c
 static void settingsMenuStep(int dx, int dy) {
     if (dy) settings_menu::moveRow(dy);
     if (!dx) return;
@@ -501,6 +504,7 @@ int main(int argc, char** argv) {
     g_settingsFile = settings_menu::settingsFile(config.gameDir);
     const settings_menu::Setting& distant = settings_menu::settings()[settings_menu::kDistantObjects];
     nfs_scenery_scale = settings_menu::sceneryScale(settings_menu::choiceIndex(distant, std::getenv(distant.key)));
+    nfs_memcard_portuguese = resolve_guest_path(config.gameDir, MEMCARD_TEXTS MEMCARD_PORTUGUESE ".loc").has_value();
     std::signal(SIGTERM, signalHandler);
     std::signal(SIGINT, signalHandler);
 
