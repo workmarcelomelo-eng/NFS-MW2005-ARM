@@ -1,10 +1,12 @@
 #pragma once
 
 #include "d3d9_gles.h"
+#include "discard_ring.h"
 
 #include <algorithm>
 #include <atomic>
 #include <iterator>
+#include <memory>
 #include <vector>
 
 // Set by the D3D9 bridge (d3d9_render_thread.inc) while it creates a vertex/index buffer on the
@@ -25,6 +27,7 @@ struct GLESCaps {
     bool elementIndexUint = false; // GL_OES_element_index_uint
     bool blendMinMax = false;      // GL_EXT_blend_minmax
     bool halfFloatVertex = false;  // GL_OES_vertex_half_float
+    glc::MapRange mapRange = {};   // OpenGL ES 3; null = dynamic buffers are written in place
 };
 inline GLESCaps& glesCaps() { static GLESCaps c; return c; }
 
@@ -651,6 +654,7 @@ public:
         *ppbData = m_data.data() + OffsetToLock;
         m_lockedOffset = OffsetToLock;
         m_lockedSize = size;
+        m_lockedDiscard = (Flags & D3DLOCK_DISCARD) != 0;
         return D3D_OK;
     }
 
@@ -659,7 +663,16 @@ public:
         if (m_usage & D3DUSAGE_DYNAMIC) ++g_bufDynamicUnlocks;
         ensureGL();
         glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
-        glBufferSubData(GL_ARRAY_BUFFER, m_lockedOffset, m_lockedSize, m_data.data() + m_lockedOffset);
+        if (!m_ring && m_lockedDiscard && (m_usage & D3DUSAGE_DYNAMIC) && m_length <= (1u << 20) && glesCaps().mapRange.map)
+            m_ring = std::make_unique<DiscardRing>(m_length);
+        if (m_ring) {
+            // Without DISCARD the rest of the contents still counts: the new version is the whole buffer.
+            const UINT from = m_lockedDiscard ? m_lockedOffset : 0, bytes = m_lockedDiscard ? m_lockedSize : m_length;
+            if (m_ring->place(from + bytes)) glBufferData(GL_ARRAY_BUFFER, m_ring->size(), nullptr, GL_DYNAMIC_DRAW);
+            glc::writeUnused(glesCaps().mapRange, GL_ARRAY_BUFFER, m_ring->base() + from, bytes, m_data.data() + from);
+        } else {
+            glBufferSubData(GL_ARRAY_BUFFER, m_lockedOffset, m_lockedSize, m_data.data() + m_lockedOffset);
+        }
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         ++m_dataRevision;
         return D3D_OK;
@@ -679,6 +692,8 @@ public:
     }
 
     GLuint getVBO() const { ensureGL(); return m_vbo; }
+    // Where the buffer's byte 0 is in getVBO().
+    UINT glBase() const { return m_ring ? m_ring->base() : 0; }
     GLuint getSwizzledColorVBO(UINT stride, UINT colorOffset) {
         ensureGL();
         if (!stride || colorOffset + sizeof(uint32_t) > stride) return m_vbo;
@@ -736,6 +751,8 @@ private:
     std::vector<uint8_t> m_data;
     uint64_t m_dataRevision = 1;
     std::vector<SwizzledColorBuffer> m_swizzledColors;
+    std::unique_ptr<DiscardRing> m_ring;   // from the first D3DLOCK_DISCARD on
+    bool m_lockedDiscard = false;
     UINT m_lockedOffset = 0;
     UINT m_lockedSize = 0;
 };

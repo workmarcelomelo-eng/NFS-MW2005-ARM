@@ -141,6 +141,7 @@ struct ShaderObject {
     // Constant-table symbols whose matrix parameter is uploaded transposed (symbol, parameter index); found on first bind.
     std::vector<std::pair<const MOJOSHADER_symbol*, int>> transposed;
     bool transposedKnown = false;
+    uint32_t floatRegisters = kVertexRegisters;  // it reads none from here on (all: a shader that is not the effect's)
 };
 
 void releaseShader(ShaderObject* shader) {
@@ -373,6 +374,7 @@ ShaderObject* EffectObject::compileShader(const unsigned char* tokens, unsigned 
         releaseShader(shader);
         return nullptr;
     }
+    shader->floatRegisters = d3dx_effect_desc::floatRegistersRead(shader->parse, kVertexRegisters);
     return shader;
 }
 
@@ -430,8 +432,10 @@ void EffectObject::uploadConstants() {
     transposeMatrixConstants(boundVertex, vsRegisters, kVertexRegisters);
     transposeMatrixConstants(boundPixel, psRegisters, kPixelRegisters);
     onDevice([&] {
-        device->SetVertexShaderConstantF(0, vsRegisters, kVertexRegisters);
-        device->SetPixelShaderConstantF(0, psRegisters, kPixelRegisters);
+        const uint32_t vertex = boundVertex ? boundVertex->floatRegisters : kVertexRegisters;
+        const uint32_t pixel = boundPixel ? std::min(boundPixel->floatRegisters, kPixelRegisters) : kPixelRegisters;
+        if (vertex) device->SetVertexShaderConstantF(0, vsRegisters, vertex);
+        if (pixel) device->SetPixelShaderConstantF(0, psRegisters, pixel);
     });
 }
 

@@ -349,6 +349,24 @@ MINI_TEST(FxResource, WorldEffectParameterDesc) {
     MOJOSHADER_deleteEffect(effect);
 }
 
+// The registers uploaded for a draw must reach the last one the shader reads, arrays included, and no unknown case may
+// shorten them.
+MINI_TEST(FxResource, FloatRegistersReadCoversTheShader) {
+    MOJOSHADER_uniform u[4] = {};
+    u[0].type = MOJOSHADER_UNIFORM_FLOAT; u[0].index = 3;
+    u[1].type = MOJOSHADER_UNIFORM_FLOAT; u[1].index = 10; u[1].array_count = 30;
+    u[2].type = MOJOSHADER_UNIFORM_INT; u[2].index = 90;
+    u[3].type = MOJOSHADER_UNIFORM_FLOAT; u[3].index = 80; u[3].constant = 1;   // in the shader's own text
+    MOJOSHADER_parseData parse{};
+    EXPECT_EQ(d3dx_effect_desc::floatRegistersRead(&parse, 256), 0u);
+    parse.uniforms = u; parse.uniform_count = 4;
+    EXPECT_EQ(d3dx_effect_desc::floatRegistersRead(&parse, 256), 40u);
+    EXPECT_EQ(d3dx_effect_desc::floatRegistersRead(&parse, 32), 32u);
+    parse.error_count = 1;
+    EXPECT_EQ(d3dx_effect_desc::floatRegistersRead(&parse, 256), 256u);
+    EXPECT_EQ(d3dx_effect_desc::floatRegistersRead(nullptr, 256), 256u);
+}
+
 // IDI_SCREENFILTER_FX is the first effect after IDI_WORLD_FX with a ps_1_1 pixel shader that failed in the GLES
 // translator: a MOV into texture register t2 (register type 3, the same number as the vertex a0) was emitted as
 // "ps_t2.w = int(ps_t1.w)", which does not compile. A pixel shader MOV must stay a float assignment.

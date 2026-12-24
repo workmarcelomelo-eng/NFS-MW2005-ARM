@@ -1671,6 +1671,18 @@ IDirect3DDevice9GLES::IDirect3DDevice9GLES(IDirect3D9GLES* parentD3D, SDL_Window
     caps.elementIndexUint = hasGLExtension("GL_OES_element_index_uint");
     caps.blendMinMax = hasGLExtension("GL_EXT_blend_minmax");
     caps.halfFloatVertex = hasGLExtension("GL_OES_vertex_half_float");
+#ifndef __ANDROID__
+    // NFSMW_DISCARD_RING=0: dynamic buffers written in place, as before (discard_ring.h).
+    const char* ring = std::getenv("NFSMW_DISCARD_RING");
+    const char* version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
+    if (!(ring && *ring == '0') && version && std::strstr(version, "OpenGL ES 3")) {
+        glc::MapRange fn;
+        fn.map = reinterpret_cast<decltype(fn.map)>(SDL_GL_GetProcAddress("glMapBufferRange"));
+        fn.unmap = reinterpret_cast<decltype(fn.unmap)>(SDL_GL_GetProcAddress("glUnmapBuffer"));
+        if (fn.map && fn.unmap) caps.mapRange = fn;
+    }
+    std::printf("[D3D9 GLES] dynamic buffers: %s\n", caps.mapRange.map ? "each version in unused bytes" : "written in place");
+#endif
     glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &m_maxAttribs);
     if (m_maxAttribs > 16) m_maxAttribs = 16;
     std::printf("[D3D9 GLES] caps: npot=%d d24s8=%d uint=%d minmax=%d half=%d attribs=%d\n", caps.npot,
@@ -1931,7 +1943,7 @@ float overlayTextWidth(const char* text, float scale = 1.0f) {
 // Draws overlay triangles (virtual units: virtW x 480, scaled to the framebuffer) with the overlay font.
 void submitOverlay(const std::vector<OverlayVertex>& verts, int fbW, int fbH, GLuint fbo, float virtW) {
     static GLuint prog = 0, tex = 0;
-    static GLint scaleLoc = -1;
+    static GLint scaleLoc = -1, texLoc = -1;
     if (!prog) {
         const char* vs =
             "attribute vec2 a_pos; attribute vec4 a_col; attribute vec2 a_uv; uniform vec2 u_scale;\n"
@@ -1951,6 +1963,7 @@ void submitOverlay(const std::vector<OverlayVertex>& verts, int fbW, int fbH, GL
         glBindAttribLocation(prog, 2, "a_uv");
         glLinkProgram(prog);
         scaleLoc = glGetUniformLocation(prog, "u_scale");
+        texLoc = glGetUniformLocation(prog, "u_tex");   // asked once: the answer waits for the whole GL thread
         glGenTextures(1, &tex);
         glBindTexture(GL_TEXTURE_2D, tex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, kVkbdFontW, kVkbdFontH, 0, GL_ALPHA, GL_UNSIGNED_BYTE, kVkbdFont);
@@ -1975,7 +1988,7 @@ void submitOverlay(const std::vector<OverlayVertex>& verts, int fbW, int fbH, GL
     glUniform2f(scaleLoc, 2.0f / virtW, 2.0f / 480.0f);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex);
-    glUniform1i(glGetUniformLocation(prog, "u_tex"), 0);
+    glUniform1i(texLoc, 0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     for (GLuint i = 0; i < 3; ++i) glEnableVertexAttribArray(i);
     for (GLuint i = 3; i < 16; ++i) glDisableVertexAttribArray(i);
@@ -3821,7 +3834,7 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
             const int64_t off = static_cast<int64_t>(sb.offset) + e.Offset + static_cast<int64_t>(baseVertex) * sb.stride;
             if (off < 0) continue;
             glBindBuffer(GL_ARRAY_BUFFER, sb.buffer->getVBO());
-            ptr = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(off));
+            ptr = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(off) + sb.buffer->glBase());
             stride = static_cast<GLsizei>(sb.stride);
         }
         GLint size = 4;

@@ -265,6 +265,19 @@ inline void BufferData(GLenum target, GLsizeiptr size, const void* data, GLenum 
 inline void BufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void* data) {
     glq::postData(data, static_cast<size_t>(size), [=](const void* p) { (glBufferSubData)(target, offset, size, p); });
 }
+// Writes bytes of the bound buffer that no draw has used: no wait and no copy by the driver. ES 3 entry points.
+struct MapRange {
+    void* (*map)(GLenum, GLintptr, GLsizeiptr, GLbitfield) = nullptr;
+    GLboolean (*unmap)(GLenum) = nullptr;
+};
+inline void writeUnused(MapRange fn, GLenum target, GLintptr offset, GLsizeiptr size, const void* data) {
+    if (size <= 0) return;
+    glq::postData(data, static_cast<size_t>(size), [=](const void* p) {
+        void* to = fn.map(target, offset, size, 0x2 | 0x4 | 0x20 /* write, invalidate range, unsynchronized */);
+        if (to) std::memcpy(to, p, static_cast<size_t>(size));
+        if (!to || !fn.unmap(target)) (glBufferSubData)(target, offset, size, p);
+    });
+}
 inline void TexImage2D(GLenum target, GLint level, GLint internal, GLsizei w, GLsizei h, GLint border, GLenum format, GLenum type, const void* data) {
     auto f = [=] { (glTexImage2D)(target, level, internal, w, h, border, format, type, data); };
     if (data) glq::call(f); else glq::post(f);

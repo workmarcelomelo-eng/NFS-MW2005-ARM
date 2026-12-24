@@ -3,6 +3,7 @@
 // The layouts are the 32-bit guest layouts: each struct is an array of dwords, and each string is a guest address.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <vector>
@@ -146,6 +147,19 @@ inline bool matrixNeedsTranspose(const MOJOSHADER_effectValue& param, const MOJO
            param.type.parameter_class == MOJOSHADER_SYMCLASS_MATRIX_ROWS &&
            symbol.info.parameter_class == MOJOSHADER_SYMCLASS_MATRIX_COLUMNS && param.valuesF && param.type.rows > 0 &&
            param.type.columns > 0;
+}
+
+// How many float registers, counted from 0, hold everything the shader reads (`limit` when it is not known). Uploading
+// the whole register file for every draw was 13 of the 16 GB the render thread copied in the opening scene.
+inline uint32_t floatRegistersRead(const MOJOSHADER_parseData* parse, uint32_t limit) {
+    if (!parse || parse->error_count > 0) return limit;
+    uint32_t end = 0;
+    for (int i = 0; i < parse->uniform_count; ++i) {
+        const MOJOSHADER_uniform& u = parse->uniforms[i];
+        if (u.type != MOJOSHADER_UNIFORM_FLOAT || u.constant) continue;
+        end = std::max(end, uint32_t(u.index) + uint32_t(u.array_count > 0 ? u.array_count : 1));
+    }
+    return std::min(end, limit);
 }
 
 // Writes the symbol's registers from a MATRIX_ROWS parameter as columns. MojoShader stores row r of element e at
