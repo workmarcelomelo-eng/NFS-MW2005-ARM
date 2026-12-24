@@ -750,6 +750,7 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
 
 - **Menu:** de 31 para 22 opções. Só no arquivo: ritmo, FSR, vídeo em núcleo separado, som em paralelo, desfoque, tratamento de cor e os dois
   ajustes finos do reflexo no carro. As duas opções da sombra viraram uma (`NFSMW_CAR_SHADOW_TONE`, com `original`).
+  Fumaça, objetos distantes e reflexo no carro ficam em "Opções avançadas de vídeo": 6 opções na página principal, 8 em cada uma das outras.
 - **Padrões:** os ajustes que o usuário usa no RG52 Mini (nível 2 com reflexo, objetos distantes no mínimo, luzes mais suaves, temperatura 2).
 - **Console reconhecido pelo lançador** (`NFSMW.sh`): processador em `/proc/device-tree/compatible`, tela em `/sys/class/drm` (a embutida antes
   da TV) ou `fb0/modes`. O nome fica em `NFSMW_DEVICE`. Perfil completo para o RK3562 e os mais fortes; leve para o RK3326 e os desconhecidos.

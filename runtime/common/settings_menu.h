@@ -39,9 +39,9 @@ inline std::vector<Choice> resolutions(const char* panel) {
 inline const std::vector<Setting>& settings() {
     static const std::vector<Setting> all = {
         {"NFSMW_SHOW_FPS", "Contador de FPS", true, 0, {{"0", "Desligado"}, {"1", "Ligado"}}},
-        {"NFSMW_SMOKE_LIGHT", "Fumaça dos pneus", true, 0, {{"0", "Normal"}, {"1", "Reduzida"}}},
+        {"NFSMW_SMOKE_LIGHT", "Fumaça dos pneus", true, 0, {{"0", "Normal"}, {"1", "Reduzida"}}, kAdvancedPage},
         {"NFSMW_FPS", "Limite de FPS", true, 1, {{"0", "Sem limite"}, {"30", "30 FPS"}}},
-        {"NFSMW_DISTANT", "Objetos distantes", true, 0, {{"0", "Original"}, {"1", "Menos"}, {"2", "Mínimo"}}},
+        {"NFSMW_DISTANT", "Objetos distantes", true, 0, {{"0", "Original"}, {"1", "Menos"}, {"2", "Mínimo"}}, kAdvancedPage},
         {"NFSMW_BUTTON_ICONS", "Ícones dos botões", true, 0, {{"0", "Console"}, {"1", "Xbox"}, {"2", "PlayStation"}, {"3", "Teclado (original)"}}},
         // The picture's colours and light (picture_look.h).
         {"NFSMW_COLORS", "Paleta de cores", true, 1, {{"0", "Original"}, {"1", "Moderna"}, {"2", "Fria"}, {"3", "Vibrante"}}, kPicturePage},
@@ -55,7 +55,7 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, resolutions(std::getenv("NFSMW_PANEL_RENDER"))},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
-        {"NFSMW_REFLECTION", "Reflexo no carro e no chão", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}, {"2", "Desligado (original)"}}},
+        {"NFSMW_REFLECTION", "Reflexo no carro e no chão", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}, {"2", "Desligado (original)"}}, kAdvancedPage},
         // The game's advanced video screen (graphics_level.h, kAdvancedOptions), less what only the file has: fine tuning of
         // the reflection, motion blur (costs 10% of the frames), and the visual treatment, whose low end undoes the colours page.
         {"NFSMW_TEXTURE_FILTER", "Filtro de texturas", false, 0, {{"", "Do nível"}, {"0", "Baixo"}, {"1", "Médio"}, {"2", "Alto"}}, kAdvancedPage},

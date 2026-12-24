@@ -116,8 +116,12 @@ MINI_TEST(SettingsMenu, AccentsSplitIntoLetterAndMark) {
     }
 }
 MINI_TEST(SettingsMenu, AdvancedPageOffersWhatTheGameTakes) {
+    // First the port's own that lighten the game, then the ones of the game's screen.
+    const char* own[] = {"NFSMW_SMOKE_LIGHT", "NFSMW_DISTANT", "NFSMW_REFLECTION"};
+    for (int i = 0; i < 3; ++i) EXPECT_TRUE(std::string(settings()[pageRows(kAdvancedPage)[i]].key) == own[i]);
     int found = 0;
-    for (int i : pageRows(kAdvancedPage)) {
+    for (size_t row = 3; row < pageRows(kAdvancedPage).size(); ++row) {
+        const int i = pageRows(kAdvancedPage)[row];
         if (isLink(i)) continue;
         const Setting& s = settings()[i];
         EXPECT_FALSE(s.live);
@@ -128,7 +132,7 @@ MINI_TEST(SettingsMenu, AdvancedPageOffersWhatTheGameTakes) {
             EXPECT_TRUE(std::to_string(a.most) == s.choices.back().value);
         }
     }
-    EXPECT_EQ(found, static_cast<int>(pageRows(kAdvancedPage).size()) - 1);
+    EXPECT_EQ(found, static_cast<int>(pageRows(kAdvancedPage).size()) - 4);
 }
 MINI_TEST(SettingsMenu, EverySettingIsOnOnePageAndThePagesLeadToEachOther) {
     size_t rows = 0, links = 0;
@@ -142,7 +146,7 @@ MINI_TEST(SettingsMenu, EverySettingIsOnOnePageAndThePagesLeadToEachOther) {
     }
     EXPECT_TRUE(settings().size() <= static_cast<size_t>(kMaxSettings));
     EXPECT_EQ(pageRows(kMainPage)[0], static_cast<int>(kFpsCounter));
-    EXPECT_EQ(pageRows(kMainPage)[1], static_cast<int>(kLightSmoke));
+    EXPECT_EQ(pageRows(kMainPage)[1], static_cast<int>(kFrameCap));
 }
 MINI_TEST(SettingsMenu, RowsWrapWithinThePage) {
     openPage(kAdvancedPage);
