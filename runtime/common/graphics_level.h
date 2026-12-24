@@ -14,7 +14,8 @@ inline int graphicsLevel(const char* setting) { return setting && *setting ? std
 
 // Reflections apart from the level: NFSMW_REFLECTION=0 off, 1 on (also when not set). In the game's own table only
 // level 3 has them: the live reflection on the car and the wet road.
-inline bool reflectionsOn(const char* setting) { return !(setting && *setting == '0'); }
+// 2 is off with the game's black paint (car_unlit.h).
+inline bool reflectionsOn(const char* setting) { return !(setting && (*setting == '0' || *setting == '2')); }
 
 inline std::vector<std::pair<const char*, int>> graphicsLevelOptions(int level, bool reflections) {
     if (level < 1 || level > 3) return {};

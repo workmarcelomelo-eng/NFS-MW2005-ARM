@@ -34,7 +34,7 @@ target_include_directories(nfsmw_common PUBLIC "${COMMON_DIR}")
 
 if(NOT CMAKE_CROSSCOMPILING)
     enable_testing()
-    foreach(t test_case_resolve test_resolution test_render_size test_stretch_rect test_relock_policy test_quick_play test_graphics_level test_settings_menu test_alpha_test_glsl test_present_pacer test_path_index test_discard_ring test_car_shadow)
+    foreach(t test_case_resolve test_resolution test_render_size test_stretch_rect test_relock_policy test_quick_play test_graphics_level test_settings_menu test_alpha_test_glsl test_present_pacer test_path_index test_discard_ring test_car_shadow test_car_unlit)
         add_executable(${t} "${PORT_ROOT}/tests/runtime/${t}.cpp")
         target_include_directories(${t} PRIVATE "${PORT_ROOT}/tests/runtime")
         target_link_libraries(${t} PRIVATE nfsmw_common)

@@ -689,3 +689,14 @@ Pixels estourados (acima de 97% de brilho) em seis quadros: até 40% no original
 - **Opção:** `NFSMW_CAR_SHADOW` (1 padrão, 0 original), no menu em "Cores e iluminação", na hora.
 - **Teste:** `tests/runtime/test_car_shadow.cpp`: calçadas de 8 a 25 cm em várias posições, ângulos e ladeiras; nenhuma parte sob o chão.
 - **Tom:** `NFSMW_CAR_SHADOW_TONE` (0 original, 1 a 3 = 75%, 55% e 35% da força). Muda em `0x0074449F` a força (alfa) que o jogo já calculou; nenhum desenho a mais.
+
+## 32. Carro escuro com o reflexo desligado (24/12/2026)
+
+- **O que se via:** com "Reflexo no carro e no chão" desligado, o carro ficava muito mais escuro que a rua.
+- **Causa (do jogo original):** a pintura sempre soma o que o carro reflete, um cubo de seis imagens. Com `g_CarEnvironmentMapEnable` em 0
+  o jogo limpa as seis de preto uma vez (`0x6DE85D`) e nunca mais desenha nelas: a lataria perde a luz do ambiente.
+- **Correção:** `runtime/common/car_unlit.h`, chamada em `0x006BD446`: a mesma limpeza, com cinza 107 (de 255) em vez de preto.
+- **O valor** vem de quadros da cena da carreira, comparando a pintura vermelha com reflexo, com preto e com um cinza de teste (140).
+- **Limite:** a luz é fixa. Na sombra o carro fica um pouco mais claro do que com o reflexo ao vivo; em sol forte, um pouco mais escuro.
+- **Custo:** nenhum medido: 1370 quadros (preto) e 1379 (cinza de teste) nos 48,4 s da cena; com reflexo, 1362.
+- **Opção:** `NFSMW_REFLECTION`: 0 desligado (corrigido), 1 ligado (padrão), 2 desligado como no jogo original. Vale ao reabrir o jogo.

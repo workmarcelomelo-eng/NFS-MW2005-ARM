@@ -1,5 +1,6 @@
 # Hook sites for speed.exe SHA-1 eb0a5d2c505ca0f18dee1c33988a1de413a0c824 (build Oct 19 2005).
 # Format: <VA> <note>. Empty until a hook is needed.
+006BD446 a view is cleared: the empty reflection of the cars (runtime/common/car_unlit.h)
 0074443C car shadow: the 16 points of the mesh have their heights (runtime/common/car_shadow.h)
 0074449F car shadow: its colour is in eax, the darkness in the top byte
 0081C0B5 audio diag (NFSMW_AUDIO_DIAG): sub_0081BED4, obj[0x118] != 0 before sub_00821A97

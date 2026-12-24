@@ -13,6 +13,7 @@
 #include "bench_scene.h"
 #include "path_index.h"
 #include "car_shadow.h"
+#include "car_unlit.h"
 #include "settings_menu.h"
 extern "C" uint64_t nfsFramePeriodNs(unsigned cap);
 extern "C" void nfsSetFrameCap(unsigned fps);
@@ -1175,6 +1176,7 @@ recomp_func_t lookupImportLocked(uint32_t va) {
 // Host hook for the lifted code (config/hooks-<sha1>.txt -> RECOMP_HOOK).
 //   0x0074443C sub_00743EA0 (the shadow under a car): the 16 points at esp+0x130 (x, y, height, w) have their heights;
 //              car_shadow.h raises the ones beside a kerb (menu: "Sombra do carro").
+//   0x006BD446 sub_006BD3B0 clears a view (its number at [esi], the colour at esp+0x10): car_unlit.h.
 //   0x0074449F the same shadow: its colour is in eax, how dark it is in the top byte (menu: "Tom da sombra do carro").
 // The others only work with NFSMW_AUDIO_DIAG=1: they read guest registers and memory and print, and never write either:
 //   0x0081C0B5 sub_0081BED4, obj[0x118] != 0, about to call sub_00821A97(obj[4], obj+0x108)   esi=obj
@@ -1184,6 +1186,11 @@ recomp_func_t lookupImportLocked(uint32_t va) {
 extern "C" void recomp_hook(uint32_t va) {
     if(va==0x0074443Cu) {
         if(settings_menu::state().on(settings_menu::kCarShadow)) car_shadow_over_steps(reinterpret_cast<float*>(g_mem_base+g_esp+0x138u),4);
+        return;
+    }
+    if(va==0x006BD446u) {
+        static const bool gameBlack=[]{ const char* e=std::getenv("NFSMW_REFLECTION"); return e&&*e=='2'; }();
+        if(!gameBlack) write32(g_esp+0x10u,car_unlit_color(read32(g_esp+0x10u),read32(g_esi),read32(0x009017B8u)));
         return;
     }
     if(va==0x0074449Fu) {

@@ -59,10 +59,10 @@ Edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_TEMPERATURE`, `NFSMW_SATURATION`, `NFSMW_CONTRAST` e `NFSMW_BRIGHTNESS`: ajuste fino da imagem, de `-2` a `2` (`0` normal).
   Tudo isso está no menu do port, em "Cores e iluminação", e muda na hora. Para a imagem do jogo original, deixe paleta e luzes em `0`.
 - `NFSMW_CAR_SHADOW`: sombra embaixo do carro com um lado na calçada: `1` inteira (padrão), `0` como no jogo original, em que a calçada esconde uma parte. Fica na mesma página do menu.
-- `NFSMW_CAR_SHADOW_TONE`: tom dessa sombra: `0` original (escura), `1` mais clara (padrão), `2` clara, `3` bem clara. Fica na mesma página do menu.
+- `NFSMW_CAR_SHADOW_TONE`: tom dessa sombra: `0` original (escura), `1` mais clara, `2` clara (padrão), `3` bem clara. Fica na mesma página do menu.
   Com "Tratamento de cor" em Baixo (opções avançadas de vídeo) esses ajustes não agem.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.
-- `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.
+- `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado: `1` ligado (padrão), `0` desligado, com a lataria recebendo uma luz fixa do ambiente, `2` desligado como no jogo original, com o carro bem escuro.
 - `NFSMW_CAR_SHINE`: reflexo na lataria, `0` suave (padrão) ou `1` como no jogo original.
 - `NFSMW_SMOKE_LIGHT`: `1` dissolve a fumaça perto da câmera (mais leve), `0` normal (padrão).
 - `NFSMW_DISTANT`: objetos distantes, `0` original (padrão), `1` menos ou `2` mínimo. Tira do cenário o que aparece pequeno

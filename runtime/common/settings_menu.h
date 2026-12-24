@@ -43,11 +43,11 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_CONTRAST", "Contraste", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_BRIGHTNESS", "Brilho da imagem", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_CAR_SHADOW", "Sombra do carro", true, 1, {{"0", "Original"}, {"1", "Inteira na calçada"}}, kPicturePage},   // car_shadow.h
-        {"NFSMW_CAR_SHADOW_TONE", "Tom da sombra do carro", true, 1, {{"0", "Original"}, {"1", "Mais clara"}, {"2", "Clara"}, {"3", "Bem clara"}}, kPicturePage},
+        {"NFSMW_CAR_SHADOW_TONE", "Tom da sombra do carro", true, 2, {{"0", "Original"}, {"1", "Mais clara"}, {"2", "Clara"}, {"3", "Bem clara"}}, kPicturePage},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
-        {"NFSMW_REFLECTION", "Reflexo no carro e no chão", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},
+        {"NFSMW_REFLECTION", "Reflexo no carro e no chão", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}, {"2", "Desligado (original)"}}},
         {"NFSMW_CAR_SHINE", "Brilho da lataria", false, 0, {{"0", "Suave"}, {"1", "Original"}}},
         {"NFSMW_GL_THREAD", "Vídeo em núcleo separado", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},
         {"NFSMW_SOUND_PARALLEL", "Som em paralelo", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},
