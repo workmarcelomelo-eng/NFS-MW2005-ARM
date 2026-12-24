@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("COMPILE SEU NFS MW")]
 [assembly: AssemblyProduct("COMPILE SEU NFS MW")]
 [assembly: AssemblyDescription("COMPILE SEU NFS MW")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 static class Abrir
 {

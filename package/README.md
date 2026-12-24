@@ -52,7 +52,7 @@ Na primeira vez que o port abre em um console, ele reconhece o processador e a t
 | RK3562 (RG52 Mini), RK3566, RK3568, RK3576, RK3588, RK3399 | a da tela, até 1280x720 | nível 2 com reflexo, cores modernas |
 | RK3326 (R36S) e os que não estão na lista | a da tela, até 480 linhas | nível 1 sem reflexo, fumaça reduzida, cores originais |
 
-Só o RG52 Mini foi testado. Depois da primeira vez vale o que você mudar. Se o cartão for para outro console, o port guarda os ajustes
+O RG52 Mini é o console de teste; no R36S, um jogador relatou 20 a 25 FPS com uma versão anterior. Depois da primeira vez vale o que você mudar. Se o cartão for para outro console, o port guarda os ajustes
 do anterior em `nfsmw-<console>.cfg` e os traz de volta quando o cartão voltar.
 
 Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:

@@ -1,6 +1,6 @@
 # NFS Most Wanted (2005) para ARM64
 
-![Port nativo ARM64 de Need for Speed: Most Wanted para o RG52 Mini, em português, testado com dArkOS e ROCKNIX. Outros consoles com processador Rockchip: testar](docs/img/capa.jpg)
+![Port nativo ARM64 de Need for Speed: Most Wanted, RG52 Mini Ultimate Edition, em português, testado com dArkOS e ROCKNIX e também no R36S](docs/img/capa.jpg)
 
 Port nativo da versão de PC de *Need for Speed: Most Wanted* (2005) para consoles portáteis Linux ARM64. Foi feito e
 testado no **RG52 Mini** (RK3562, Mali-G52, 2 GB de RAM) com **dArkOS** e **ROCKNIX**.
@@ -55,16 +55,30 @@ Nomes de pistas, carros e marcas ficam como no original.
 | Select + R3 | Liga ou desliga o contador de FPS |
 | Select + Start | Sai do jogo |
 
+## Imagem
+
+Tudo isto fica no menu do port, já escolhido para cada console:
+
+- **Suavização de serrilhado:** 2x nos consoles fortes; também 4x ou desligada.
+- **Vinis redesenhados:** a pintura de cada carro é refeita com mais definição na hora, sem mexer nos arquivos do jogo (esta fica só em `nfsmw.cfg`).
+- **Cores e iluminação:** paleta moderna, luzes fortes mais suaves e ajuste fino; as cores originais continuam no menu.
+- **Sombra do carro** inteira, sem buracos na calçada e nas ladeiras, em cinco tons.
+
+O port também dá mais luz às partes escuras da imagem e ao lado do carro sem sol, sem ajuste.
+
+| Vinil do jogo | Vinil redesenhado |
+|---|---|
+| ![Vinil do jogo](docs/img/vinil-antes.jpg) | ![Vinil redesenhado](docs/img/vinil-depois.jpg) |
+
 ## Estado atual
 
 Funciona: menus, vídeos, corrida rápida, começo do modo carreira, som, controle e perfil salvo no cartão.
 
-Com o limite de 30 FPS ligado, no RG52 Mini em 1280x720 e nível gráfico 1 com reflexos, no ROCKNIX (versão de 22/12/2026):
+Com o limite de 30 FPS ligado, no RG52 Mini em 1280x720 e nível gráfico 2 com reflexos, no ROCKNIX (versão de 24/12/2026):
 
 | Sessão | FPS |
 |---|---|
-| Corrida rápida, cerca de 1.000 objetos por quadro | média 29,9, pior trecho de 4 s 29,5 |
-| Carreira com perseguição da polícia | 28 ou mais em 97% dos trechos, pior trecho 26,4 |
+| Carreira, 10 minutos com passeio, perseguição e chuva, suavização 2x na maior parte | média 29,8, 29 ou mais em 86% dos trechos, pior trecho de 4 s 25,1 |
 
 Sem limite de quadros, medido em uma versão anterior, mais lenta (valores medianos):
 
@@ -77,10 +91,10 @@ Sem limite de quadros, medido em uma versão anterior, mais lenta (valores media
 Limitações conhecidas:
 
 - Não mantém 60 FPS em corrida. Nas cenas pesadas o limite é o processador.
-- Mesmo com o limite de 30 FPS, as cenas mais cheias da perseguição ainda caem para 26 a 29.
+- Mesmo com o limite de 30 FPS, as cenas mais cheias da perseguição ainda caem para 25 a 29.
 - As sombras do nível gráfico alto deixam a cena escura e por isso não aparecem no menu.
 - O modo carreira não foi jogado até o fim.
-- O jogo usa perto de 800 MB de memória. Aparelhos com 1 GB, como o R36S, não foram testados.
+- O jogo usa perto de 800 MB de memória. No R36S, que tem 1 GB, um jogador relatou 20 a 25 FPS.
 - Sem modo online. As telas dele continuam em inglês.
 
 ## Jeito fácil, no Windows
@@ -92,7 +106,7 @@ O **COMPILE SEU NFS MW** gera o port a partir do seu jogo, sem instalar nada:
 pasta do jogo e onde salvar (o cartão SD do console ou uma pasta do PC) e clique em COMPILAR. Passo a passo:
 [montador/LEIA-ME.txt](montador/LEIA-ME.txt). Como o zip é feito e o que vai dentro: [montador/README.md](montador/README.md).
 
-Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, mas sem garantia: na primeira vez que abre, o port reconhece o processador e a tela e escolhe os ajustes. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem.
+Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, mas sem garantia: na primeira vez que abre, o port reconhece o processador e a tela e escolhe os ajustes. Um jogador testou no R36S e relatou 20 a 25 FPS; esse console tem só 1 GB de memória.
 
 ## Como compilar no Linux
 

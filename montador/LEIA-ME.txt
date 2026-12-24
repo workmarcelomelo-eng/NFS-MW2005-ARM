@@ -21,7 +21,8 @@ Se o cartão não aparece no Windows, salve em uma pasta do PC e copie para o co
 
 Em qual console
 Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, mas sem
-garantia. Em aparelhos com 1 GB de memória, como o R36S, é provável que não rode bem: o jogo usa perto de 800 MB.
+garantia. Também foi testado por um jogador em um R36S, com 20 a 25 FPS: ele tem só 1 GB de memória e o jogo usa
+perto de 800 MB, então espere quedas. Na primeira vez que abre, o port reconhece o console e escolhe os ajustes.
 
 Se algo der errado
 - A janela diz o que aconteceu. O detalhe fica no arquivo montador.log, no botão "Ver detalhes".
