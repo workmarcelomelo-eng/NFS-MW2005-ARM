@@ -49,9 +49,11 @@ Nomes de pistas, carros e marcas ficam como no original.
 
 ## Atalhos do port
 
+![Controles do menu do port: Select + X abre ou fecha, direcional escolhe e muda, B entra na página, A volta ou fecha](docs/img/controles-menu.jpg)
+
 | Atalho | O que faz |
 |---|---|
-| Select + X (botão de cima) | Abre o menu de ajustes do port |
+| Select + X (botão de cima) | Abre ou fecha o menu de ajustes do port |
 | Select + R3 | Liga ou desliga o contador de FPS |
 | Select + Start | Sai do jogo |
 
