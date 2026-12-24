@@ -743,3 +743,5 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
   algumas, com a câmera baixa ou de longe, ainda sobra um pedaço.
 - **Custo:** nenhum medido (29,5 FPS). A sombra pode escurecer até 15 cm da base de um pneu à frente dela.
 - O `[SHADOW]` do log conta também os pontos abaixo da rua.
+- **Aprovado pelo usuário** em corrida, no ponto da falha (24/12/2026): 30,2 FPS, pior trecho 29,8, sem erros. Só 8 de 22.200 sombras tinham ponto a mais
+  de 20 cm abaixo dos outros (até 25 cm), então quem resolveu foi, ao que tudo indica, a folga de profundidade.
