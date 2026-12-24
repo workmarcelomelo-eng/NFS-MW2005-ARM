@@ -1294,12 +1294,14 @@ static void threadMain() {
     uint64_t heldNs = 0;
     for (;;) {
         Item it;
+        unsigned waiting;   // frames in line behind this one
         {
             std::unique_lock<std::mutex> l(S.m);
             S.cvItem.wait(l, [] { return S.stop || !S.items.empty(); });
             if (S.items.empty()) break;
             it = S.items.front();
             S.items.pop_front();
+            waiting = static_cast<unsigned>(S.items.size());
         }
         using clk = std::chrono::steady_clock;
         const auto t0 = clk::now();
@@ -1323,10 +1325,15 @@ static void threadMain() {
                 pacer.setHold(hold);
                 g_refreshNs.store(meter.periodNs(), std::memory_order_relaxed);
                 g_paceHold.store(hold, std::memory_order_relaxed);
-                const uint32_t target = pacer.ready(refresh);
+                const uint32_t target = pacer.ready(refresh, waiting);
                 if (target != refresh) {
-                    (glFlush)();   // the blit runs on the GPU meanwhile
                     const auto h0 = clk::now();
+                    // The blit runs on the GPU meanwhile. Waited for, not only flushed: left to the swap it can queue
+                    // behind the next frame's drawing and miss the refresh the frame was held for.
+                    if (void* f = S.fenceSync(0x9117 /* GL_SYNC_GPU_COMMANDS_COMPLETE */, 0)) {
+                        S.clientWait(f, 1 /* GL_SYNC_FLUSH_COMMANDS_BIT */, 30000000ull);
+                        S.deleteSync(f);
+                    }
                     if (panel.waitFor(target, meter.periodNs(), refresh)) distrust = 0;
                     else if (++distrust == 5)   // in a row
                         std::printf("[NFSMW PACE] the screen's refresh counter is not reliable: frames are paced by the clock only\n");

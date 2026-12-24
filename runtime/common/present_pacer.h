@@ -2,6 +2,7 @@
 // Which screen refresh each frame goes to. With a 30 FPS cap on a 60 Hz panel a frame should stay for exactly two
 // refreshes; paced only by a clock, the end of the work drifts around a refresh and frames stay for one or three: the
 // average is still 30 and the movement looks uneven. Counters are the panel's refresh numbers (they wrap around).
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -21,15 +22,19 @@ public:
     void setHold(unsigned refreshes) {
         if (refreshes == hold_) return;
         hold_ = refreshes;
+        owed_ = 0;
         restart();
         window_ = kWindow;
     }
     // The frame's work ended at refresh `now`: the refresh to wait for before it goes to the screen (`now` = no wait).
-    uint32_t ready(uint32_t now) {
+    // waiting: finished frames in line behind it. With one there, a refresh lost by the frame before is made up at once;
+    // without, showing this one sooner would only move the gap to the next.
+    uint32_t ready(uint32_t now, unsigned waiting = 0) {
         if (!hold_ || !started_) return now;
         uint32_t target = shown_ + hold_ - 1;
         const int32_t spare = static_cast<int32_t>(target - now);
         if (spare <= 0) { restart(); return now; }
+        if (owed_ && waiting) { --owed_; return target - 1; }
         // Every frame of the window was done a whole refresh early: that is delay left by an old hitch, which the player
         // feels in the controls. Give one refresh back.
         if (spare < least_) least_ = spare;
@@ -45,16 +50,18 @@ public:
     uint32_t queued(uint32_t now) {
         const uint32_t next = now + 1, stayed = started_ ? next - shown_ : 0;
         if (hold_ && stayed > hold_ + 1) window_ = kWindow;
+        if (hold_ && stayed > hold_) owed_ = std::min(owed_ + stayed - hold_, kMostOwed);
         shown_ = next;
         started_ = true;
         return stayed;
     }
 private:
     static constexpr unsigned kWindow = 120, kLongest = 1920;
+    static constexpr uint32_t kMostOwed = 2;    // a long stop is not followed by a burst
     void restart() { seen_ = 0; least_ = INT32_MAX; }
     unsigned hold_ = 0, seen_ = 0, window_ = kWindow;
     int32_t least_ = INT32_MAX;
-    uint32_t shown_ = 0;
+    uint32_t shown_ = 0, owed_ = 0;
     bool started_ = false;
 };
 

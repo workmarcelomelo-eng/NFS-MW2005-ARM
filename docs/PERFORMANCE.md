@@ -700,3 +700,23 @@ Pixels estourados (acima de 97% de brilho) em seis quadros: até 40% no original
 - **Limite:** a luz é fixa. Na sombra o carro fica um pouco mais claro do que com o reflexo ao vivo; em sol forte, um pouco mais escuro.
 - **Custo:** nenhum medido: 1370 quadros (preto) e 1379 (cinza de teste) nos 48,4 s da cena; com reflexo, 1362.
 - **Opção:** `NFSMW_REFLECTION`: 0 desligado (corrigido), 1 ligado (padrão), 2 desligado como no jogo original. Vale ao reabrir o jogo.
+
+## 33. O ritmo com a tela perdia quadros (24/12/2026)
+
+- **O que se via:** em 1280x720 a corrida ficava em 26 a 29 FPS, contra 29,5 a 29,9 na 1.1, com a GPU e a CPU menos ocupadas.
+- **Causa:** `NFSMW_PACE` (seção 27). O quadro pronto esperava ~27 ms pela atualização certa, mas a cópia para a tela só terminava dentro
+  da troca, atrás do desenho do quadro seguinte. Quando passava da atualização, o quadro ficava 3 em vez de 2 e o tempo não voltava.
+- **Correção:** a cópia termina durante a espera (fence, `d3d9_gles.cpp`), e um quadro perdido é recuperado no seguinte se já houver
+  outro pronto na fila (`present_pacer.h`, no máximo 2 atualizações, para não virar rajada).
+
+Cena da carreira, 1280x720, nível 1, sem reflexo, limite de 30, duas rodadas cada:
+
+| | FPS | 95% dos quadros até | 99% até |
+|---|---|---|---|
+| Ritmo antigo | 28,2 / 28,2 | 47 / 46 ms | 68 / 67 ms |
+| Livre | 29,2 / 29,2 | 42 / 43 ms | 78 / 80 ms |
+| Ritmo corrigido | 29,5 / 29,4 | 41 / 42 ms | 92 / 96 ms |
+
+Fora dos trechos de carregamento, 297 a 299 de cada 300 quadros ficam exatas 2 atualizações na tela (antes, 240 a 283).
+O 1% pior ficou mais alto: são os trancos das trocas de cena, que antes ficavam diluídos nos quadros atrasados ao redor.
+Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8 para 28,9 FPS (corridas diferentes, ritmo antigo).

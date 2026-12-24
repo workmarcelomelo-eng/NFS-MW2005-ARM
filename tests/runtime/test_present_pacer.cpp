@@ -1,6 +1,7 @@
 // The rhythm of the frames on screen: with a 30 FPS cap on a 60 Hz panel every frame stays for two refreshes.
 #include "mini_test.h"
 #include "present_pacer.h"
+#include <algorithm>
 #include <cmath>
 #include <initializer_list>
 
@@ -66,6 +67,34 @@ MINI_TEST(PresentPacer, DelayLeftByAHitchIsGivenBack) {
     }
     EXPECT_EQ(ones, 3);          // the three refreshes of delay, one at a time
     EXPECT_EQ(others, 0);
+}
+
+// Frames always waiting in line and a swap that now and then misses its refresh: no frame may be lost to it.
+MINI_TEST(PresentPacer, AMissedRefreshIsMadeUpWhenFramesAreWaiting) {
+    for (bool waiting : {false, true}) {
+        present_pacer::Pacer p;
+        p.setHold(2);
+        uint32_t now = 100, first = 0, last = 0; int longest = 0, ones = 0;
+        for (int i = 0; i < 1000; ++i) {
+            now = p.ready(now, waiting ? 1 : 0);
+            if (i % 10 == 9) ++now;                            // the swap was late by one refresh
+            const uint32_t stayed = p.queued(now);
+            if (!i) first = now;
+            longest = std::max(longest, static_cast<int>(stayed)); ones += stayed == 1; last = now;
+        }
+        EXPECT_EQ(longest, 3);
+        if (waiting) { EXPECT_TRUE(last - first <= 999 * 2 + 1); EXPECT_TRUE(ones >= 99); }
+        else EXPECT_TRUE(last - first > 999 * 2 + 80);         // nothing in line: showing sooner would only move the gap
+    }
+}
+MINI_TEST(PresentPacer, ALongStopIsNotMadeUpWithABurst) {
+    present_pacer::Pacer p;
+    p.setHold(2);
+    uint32_t now = 100; p.queued(now);
+    now = p.ready(now, 1) + 30; p.queued(now);                 // half a second lost
+    int ones = 0;
+    for (int i = 0; i < 100; ++i) { now = p.ready(now, 1); ones += p.queued(now) == 1; }
+    EXPECT_TRUE(ones <= 2);
 }
 
 MINI_TEST(PresentPacer, CounterWrapsAround) {
