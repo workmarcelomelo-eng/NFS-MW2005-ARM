@@ -214,6 +214,8 @@ MINI_TEST(FxResource, OnlyCarPaintReflectionIsSoftened) {
 
     for (const TranslatedShader& s : g_translated) {
         std::string glsl = s.glsl;
+        EXPECT_EQ(isCarPaint(s.glsl), softenCarReflection(glsl));   // the same shaders wear the redrawn vinyls
+        glsl = s.glsl;
         if (!softenCarReflection(glsl)) { EXPECT_TRUE(glsl == s.glsl); continue; }
         EXPECT_TRUE(std::string(name) == "IDI_CAR_FX");
         EXPECT_FALSE(softenCarReflection(glsl));

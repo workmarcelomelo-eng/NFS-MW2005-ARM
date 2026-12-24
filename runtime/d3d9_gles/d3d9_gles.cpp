@@ -7,6 +7,7 @@
 #include "car_shadow.h"
 #include "bench_scene.h"
 #include "d3d9_gles_device.h"
+#include "vinyl_remaster.h"
 #include "vkbd.h"
 #include "settings_menu.h"
 #include "button_icons.h"
@@ -2372,6 +2373,9 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         }
         (void)glAcc;
     }
+    if (vinyl::step(getD3D9PresentCount(), static_cast<int>(m_defaultBackBuffer->getHeight()))) { m_currentProgram = nullptr; m_fboDirty = true; }
+    leaveScene();       // what the port draws on top goes to the plain framebuffer
+    m_inScene = true;   // the next frame
     if (vkbd::state().visible.load()) {
         const UINT w = m_presentParams.BackBufferWidth ? m_presentParams.BackBufferWidth : kGuestBackBuffer.width;
         const UINT h = m_presentParams.BackBufferHeight ? m_presentParams.BackBufferHeight : kGuestBackBuffer.height;
@@ -2596,6 +2600,7 @@ STDMETHODIMP IDirect3DDevice9GLES::StretchRect(IDirect3DSurface9* pSourceSurface
         return fn;
     }();
     if (!blit) { noteUnimplemented("StretchRect (no glBlitFramebuffer)"); return D3D_OK; }
+    if (srcBB && ss.width == ds.width && ss.height == ds.height && !pSourceRect) leaveScene();
     if (m_fboDirty) bindRenderTarget();   // the back buffer FBO of this frame (presenter slot)
     static GLuint fbos[2] = {0, 0};
     if (!fbos[0]) glGenFramebuffers(2, fbos);
@@ -2632,7 +2637,80 @@ STDMETHODIMP IDirect3DDevice9GLES::StretchRect(IDirect3DSurface9* pSourceSurface
 // -----------------------------------------------------------------------------
 // Screen scaler: a back buffer that is not the window
 // -----------------------------------------------------------------------------
+void IDirect3DDevice9GLES::destroySceneTargets() {
+    for (const SceneTarget& t : m_sceneTargets) glDeleteFramebuffers(1, &t.fbo);
+    m_sceneTargets.clear();
+    if (m_sceneDepth) glDeleteRenderbuffers(1, &m_sceneDepth);
+    m_sceneDepth = 0;
+}
+
+// The framebuffer the 3D scene is drawn into: with the samples the menu asks for, or the plain one.
+GLuint IDirect3DDevice9GLES::sceneFramebuffer() {
+    const int samples = m_bbTex ? settings_menu::antialiasSamples() : 0;
+    if (samples != m_sceneSamples) { destroySceneTargets(); m_sceneSamples = samples; }
+    if (!samples) return m_bbFbo;
+    for (const SceneTarget& t : m_sceneTargets) if (t.tex == m_bbTex) return t.fbo;
+    using TextureFn = void (*)(GLenum, GLenum, GLenum, GLuint, GLint, GLsizei);
+    using StorageFn = void (*)(GLenum, GLsizei, GLenum, GLsizei, GLsizei);
+    static TextureFn attach = nullptr;
+    static StorageFn storage = nullptr;
+    static const bool has = [] {
+        const char* all = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
+        if (all && std::strstr(all, "GL_EXT_multisampled_render_to_texture")) {
+            attach = reinterpret_cast<TextureFn>(SDL_GL_GetProcAddress("glFramebufferTexture2DMultisampleEXT"));
+            storage = reinterpret_cast<StorageFn>(SDL_GL_GetProcAddress("glRenderbufferStorageMultisampleEXT"));
+        }
+        const bool ok = attach && storage;
+        std::printf("[D3D9 GLES] anti-aliasing: %s\n", ok ? "EXT_multisampled_render_to_texture" : "this GPU does not have it");
+        return ok;
+    }();
+    if (!has) return m_bbFbo;
+    const GLsizei w = static_cast<GLsizei>(m_defaultBackBuffer->getWidth()), h = static_cast<GLsizei>(m_defaultBackBuffer->getHeight());
+    const bool stencil = glesCaps().depth24Stencil8;
+    if (!m_sceneDepth) {
+        glGenRenderbuffers(1, &m_sceneDepth);
+        glBindRenderbuffer(GL_RENDERBUFFER, m_sceneDepth);
+        glq::post([=] { storage(GL_RENDERBUFFER, samples, stencil ? 0x88F0 /* GL_DEPTH24_STENCIL8_OES */ : GL_DEPTH_COMPONENT16, w, h); });
+        glBindRenderbuffer(GL_RENDERBUFFER, 0);
+    }
+    SceneTarget t{m_bbTex, 0};
+    glGenFramebuffers(1, &t.fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, t.fbo);
+    { const GLuint tex = t.tex; glq::post([=] { attach(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0, samples); }); }
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, m_sceneDepth);
+    if (stencil) glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_sceneDepth);
+    const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    std::printf("[D3D9 GLES] anti-aliasing: %dx on %dx%d (framebuffer 0x%X)\n", samples, w, h, status);
+    if (status != GL_FRAMEBUFFER_COMPLETE) { glDeleteFramebuffers(1, &t.fbo); t.fbo = m_bbFbo; }
+    m_sceneTargets.push_back(t);
+    return t.fbo;
+}
+
+// The scene is complete (the game copies it for its last pass) or the frame is over.
+void IDirect3DDevice9GLES::leaveScene() {
+    if (!m_inScene) return;
+    m_inScene = false;
+    if (m_sceneTargets.empty() || !m_sceneSamples) return;
+    if (!m_lateDepth) {   // no need to write the depth of every sample to memory
+        static const auto invalidate = reinterpret_cast<void (*)(GLenum, GLsizei, const GLenum*)>(SDL_GL_GetProcAddress("glInvalidateFramebuffer"));
+        const GLuint fbo = sceneFramebuffer();
+        if (invalidate && fbo != m_bbFbo) {
+            glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+            glq::post([] { const GLenum both[2] = {GL_DEPTH_ATTACHMENT, GL_STENCIL_ATTACHMENT}; invalidate(GL_FRAMEBUFFER, 2, both); });
+        }
+    }
+    m_fboDirty = true;
+}
+
+// Something after the copy wants the depth buffer: it is with the scene's framebuffer.
+void IDirect3DDevice9GLES::backToScene() {
+    m_inScene = true;
+    m_fboDirty = true;
+    if (m_sceneSamples && !m_lateDepth) { m_lateDepth = true; std::printf("[D3D9 GLES] anti-aliasing: depth used after the scene (frame %u)\n", getD3D9PresentCount()); }
+}
+
 void IDirect3DDevice9GLES::destroyBackBufferTarget() {
+    destroySceneTargets();
 #ifndef __ANDROID__
     if (presenter::active()) {
         presenter::drain();
@@ -2751,7 +2829,7 @@ void IDirect3DDevice9GLES::bindRenderTarget() {
     m_rtWidth = rt->getWidth();
     m_rtHeight = rt->getHeight();
     if (!offscreen) {
-        glBindFramebuffer(GL_FRAMEBUFFER, m_bbFbo);  // 0: the window itself
+        glBindFramebuffer(GL_FRAMEBUFFER, m_inScene ? sceneFramebuffer() : m_bbFbo);  // 0: the window itself
     } else {
         glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, rt->getTarget(), rt->getGLTexture(), rt->getLevel());
@@ -2858,6 +2936,7 @@ void IDirect3DDevice9GLES::applyViewportAndScissor() {
 
 STDMETHODIMP IDirect3DDevice9GLES::Clear(DWORD Count, const D3DRECT* pRects, DWORD Flags, D3DCOLOR Color, float Z, DWORD Stencil) {
     ++g_dcClear;
+    if (!m_inScene && !m_rtFlip && (Flags & (D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL)) && m_currentDepthBuffer) backToScene();
     if (m_fboDirty) bindRenderTarget();
     GLbitfield mask = 0;
     if (Flags & D3DCLEAR_TARGET) {
@@ -3628,6 +3707,7 @@ void IDirect3DDevice9GLES::applySamplerParams(int stage, IDirect3DBaseTexture9* 
 }
 
 void IDirect3DDevice9GLES::applyTextures(const ShaderVariant* psVariant, bool ffpPS, int ffpStages) {
+    static const bool sharpVinyls = settings_menu::fileSetting("NFSMW_SHARP_VINYLS", true);
     auto bindStage = [&](int stage, bool wantCube) {
         glActiveTexture(GL_TEXTURE0 + stage);
         IDirect3DBaseTexture9* tex = m_boundTextures[stage];
@@ -3639,6 +3719,20 @@ void IDirect3DDevice9GLES::applyTextures(const ShaderVariant* psVariant, bool ff
             if (is2D) {   // a keyboard key of the menus: the pad's button instead
                 const int key = static_cast<IDirect3DTexture9GLES*>(tex)->glObject()->buttonIcon.load(std::memory_order_relaxed);
                 if (key) if (const GLuint icon = buttonIconTexture(key)) { glBindTexture(GL_TEXTURE_2D, icon); return; }
+                if (psVariant && psVariant->carPaint && sharpVinyls) {
+                    auto* t = static_cast<IDirect3DTexture9GLES*>(tex);
+                    GLTextureObject* o = t->glObject();
+                    if (vinyl::isPaint(*o, t->format())) {
+                        o->paint = true;
+                        if (const GLuint sharp = vinyl::wear(o, getD3D9PresentCount())) {
+                            glBindTexture(GL_TEXTURE_2D, sharp);
+                            const GLint s = glWrap(m_ss[stage][D3DSAMP_ADDRESSU]), r = glWrap(m_ss[stage][D3DSAMP_ADDRESSV]);
+                            if (o->sharpWrapS != s) { glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, s); o->sharpWrapS = s; }
+                            if (o->sharpWrapT != r) { glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, r); o->sharpWrapT = r; }
+                            return;
+                        }
+                    }
+                }
             }
             glBindTexture(GL_TEXTURE_2D, is2D ? static_cast<IDirect3DTexture9GLES*>(tex)->getGLTexture() : m_dummy2D);
         }
@@ -3658,6 +3752,7 @@ void IDirect3DDevice9GLES::applyTextures(const ShaderVariant* psVariant, bool ff
 }
 
 bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT baseVertex, uint32_t instanceLayout, bool* instancingUnavailable) {
+    if (!m_inScene && !m_rtFlip && m_rs[D3DRS_ZENABLE] && m_currentDepthBuffer) backToScene();
     if (m_fboDirty) bindRenderTarget();
     const std::vector<D3DVERTEXELEMENT9>& elems = currentElements();
 

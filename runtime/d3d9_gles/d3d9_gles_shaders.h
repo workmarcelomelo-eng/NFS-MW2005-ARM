@@ -91,6 +91,7 @@ struct ShaderVariant {
     int int4Count = 0;
     int boolCount = 0;
     bool usesFog = false;
+    bool carPaint = false;      // a pixel shader of the car paint (car_paint.h)
     bool valid = false;
 };
 
@@ -414,6 +415,7 @@ private:
             }
             // NFSMW_CAR_SHINE=1: the game's own reflection sum on the car paint (car_paint.h).
             static const bool gameShine = [] { const char* e = std::getenv("NFSMW_CAR_SHINE"); return e && *e == '1'; }();
+            v.carPaint = isCarPaint(src);
             if (!gameShine) softenCarReflection(src);
             picture_look::add(src, std::getenv("NFSMW_LOOK_SPLIT") != nullptr);
             const uint32_t fogMode = (key >> kFogShift) & 7u;

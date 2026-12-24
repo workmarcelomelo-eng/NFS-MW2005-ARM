@@ -111,6 +111,8 @@ inline std::atomic<int64_t> g_texReadbackFails{0}; // re-locks whose previous co
 inline std::atomic<int64_t> g_bufUnlocks{0}, g_bufUnlockBytes{0}, g_bufUnlockWholeBytes{0}, g_bufDynamicUnlocks{0};
 
 // GL texture object shared by a D3D texture and its surfaces.
+struct GLTextureObject;
+namespace vinyl { inline void forget(GLTextureObject* o); }   // vinyl_remaster.h
 struct GLTextureObject {
     GLuint tex = 0;
     GLenum target = GL_TEXTURE_2D;
@@ -130,6 +132,12 @@ struct GLTextureObject {
     // on first use, on the render thread, in the format decided by then: an opaque DXT texture is allocated
     // as RGB565 once, instead of an RGBA8 chain that its first upload re-specifies.
     bool storagePending = false;
+    // A car's paint, redrawn sharper (vinyl_remaster.h): the texture, its scale, the upload it was made from.
+    GLuint sharp = 0;
+    int sharpScale = 0;
+    uint32_t uploads = 0, sharpOf = 0, sharpSeen = 0;
+    GLint sharpWrapS = 0, sharpWrapT = 0;
+    bool paint = false;         // a car wore it
 
     // The GL texture name; creates the storage of a texture made off the render thread.
     GLuint name() const {
@@ -174,6 +182,7 @@ struct GLTextureObject {
     bool mipmapped() const { return d3dLevels > 1 && (pot || glesCaps().npot); }
 
     void onUpload(UINT level, GLenum faceTarget) {
+        ++uploads;
         // Generate only the GL levels D3D does not expose; when the game supplies every level itself,
         // regenerating on each level-0 upload is wasted work (and then overwritten).
         if (level != 0 || !mipmapped() || renderTarget || d3dLevels >= glLevels) return;
@@ -425,6 +434,7 @@ public:
     }
 
     ~IDirect3DTexture9GLES() override {
+        if (m_obj.paint) vinyl::forget(&m_obj);
         g_texGLBytes -= m_glBytes;
         for (auto* s : m_surfaces) delete s;
         if (m_obj.tex) glDeleteTextures(1, &m_obj.tex);
@@ -506,6 +516,7 @@ public:
         surface->markUploaded();
         return true;
     }
+    D3DFORMAT format() const { return m_format; }
     IDirect3DSurface9GLES* getSurfaceLevel(UINT level) const { return (level < m_surfaces.size()) ? m_surfaces[level] : nullptr; }
 
 private:

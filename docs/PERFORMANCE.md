@@ -796,3 +796,30 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
 - **Custo:** cena de benchmark sem limite, duas passagens: original 41,1 e 39,2 FPS, forte 40,0 e 39,1. Dentro da variação.
 - **Não medido** em console mais fraco (R36S).
 - **Limite:** com `NFSMW_VISUAL_TREATMENT=0` só a luz do carro age.
+
+## 37. Suavização de serrilhado e vinis redesenhados (24/12/2026)
+
+### 37.1 Suavização de serrilhado (`NFSMW_ANTIALIAS`, no menu, muda na hora)
+
+- A do próprio jogo (`g_FSAALevel`) não tem efeito no port. A do port é por hardware: a cena é desenhada com 2 ou 4 amostras por ponto, que a
+  GPU guarda na memória interna e junta sozinha (`GL_EXT_multisampled_render_to_texture`). A última passada e o painel não a usam.
+- **Limite:** suaviza contornos de objetos. Folhas e grades recortadas por textura continuam como eram.
+- **Custo no RG52 Mini**, cena de benchmark sem limite: desligada 42,3, 2x 40,0, 4x 39,4 FPS. Em outra série, já com os vinis: 39,1 sem e
+  37,7 com 4x. O console frio faz mais quadros (a cena sem nada deu 42,3 e 39,7), então a diferença exata é incerta: de 1 a 3 FPS.
+  Com o limite de 30: 29,4 FPS sem nada e 29,0 com 4x e os vinis novos.
+- **Trocar com o jogo rodando:** mais de 160 trocas seguidas no console, sem erro.
+- **Padrão:** 4x no perfil completo, desligada no leve (2x custou 0,5 FPS com o perfil leve, mas medido no RG52 Mini, não em um R36S).
+
+### 37.2 Vinis (`NFSMW_SHARP_VINYLS`, só no arquivo)
+
+- **Não há níveis de qualidade no jogo.** Cada vinil dos `VINYLS.BIN` é uma imagem única de 512x512 com 256 cores. O jogo junta cor, vinil e
+  faixas do carro em uma textura de 512x512, sem versões menores: uma lateral ocupa uns 260x60 pontos dela.
+- **O que o port faz** (`vinyl_remaster.h`): redesenha essa textura pronta na GPU, em 2048x2048 (1024x1024 em imagem de até 480 linhas e do quinto
+  carro em diante). Segue a direção das bordas, alisa os degraus ao longo delas e firma a passagem de uma cor para a outra. Vale para qualquer
+  vinil e carro, e os arquivos do jogo não mudam. Também cria as versões menores que faltavam, para não tremer de longe.
+- Feito em 18 quadros, uma faixa por quadro; até terminar o carro usa a pintura do jogo. Uma pintura nova refaz o trabalho.
+- **Custo**, cena de benchmark sem limite: perfil leve com o console já quente, três passagens de cada, 54,1 FPS sem e 53,6 com;
+  perfil completo, uma de cada, 39,7 sem e 39,1 com. O usuário pediu para não usar no perfil leve se passasse de 1 FPS. Medido no
+  RG52 Mini com os ajustes do perfil leve, não em um R36S.
+- **Memória:** 21 MB por carro em 2048x2048, 5 MB em 1024x1024. Liberada 600 quadros depois de o carro sumir.
+- **Limite:** os desenhos ficam nítidos, mas não ganham detalhe que a arte original não tem; cantos muito agudos ficam um pouco arredondados.

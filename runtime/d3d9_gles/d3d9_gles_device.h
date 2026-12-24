@@ -270,6 +270,18 @@ private:
     // 0 when the sizes match: the game then draws straight into the window, as before.
     GLuint m_bbFbo = 0, m_bbTex = 0, m_bbDepth = 0;
     int m_screenW = 0, m_screenH = 0;
+    // Anti-aliasing (NFSMW_ANTIALIAS): while the game draws the 3D scene the back buffer's texture is bound with several
+    // samples per pixel, which the GPU keeps in its tile memory and averages by itself (EXT_multisampled_render_to_texture).
+    // From the copy of the finished scene on (the last pass, the HUD) the plain framebuffer is used again.
+    struct SceneTarget { GLuint tex, fbo; };
+    std::vector<SceneTarget> m_sceneTargets;     // one per back buffer texture
+    GLuint m_sceneDepth = 0;
+    int m_sceneSamples = 0;
+    bool m_inScene = true, m_lateDepth = false;  // m_lateDepth: a frame used the depth after the copy, so it has to be kept
+    GLuint sceneFramebuffer();
+    void destroySceneTargets();
+    void leaveScene();
+    void backToScene();
     bool m_rtFlip = false;      // rendering into a texture: flip Y so rows keep D3D orientation
     UINT m_rtWidth = kGuestBackBuffer.width, m_rtHeight = kGuestBackBuffer.height;
     bool m_fboDirty = true;

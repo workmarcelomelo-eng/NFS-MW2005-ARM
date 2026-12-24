@@ -4,6 +4,12 @@
 // one in use with g_ShadowDetail 0, also lacks the "reflection * 0.5" that all the ps_2_x versions have.
 #include <string>
 
+// Whether a pixel shader is one of them: they all end with that sum.
+inline bool isCarPaint(const std::string& glsl) {
+    return glsl.find("ps_r0.xyz = (ps_r1.xyz * ps_v0.www) + ps_r0.xyz;") != std::string::npos ||
+           (glsl.find("ps_r0.xyz = (ps_r0.xyz * ps_r1.www) + ps_r1.xyz;") != std::string::npos && glsl.find("uniform samplerCube") != std::string::npos);
+}
+
 // Rewrites that last sum: half the reflection in every version, fading where the paint is already bright, so it can no
 // longer push the colour to white. Dark paint keeps it. Returns false (source untouched) for any other shader.
 inline bool softenCarReflection(std::string& glsl) {
