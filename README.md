@@ -29,9 +29,9 @@ included: you build it from your own `speed.exe`, on Windows with the program in
 |---|---|
 | ![Mapa](docs/img/mapa.jpg) | ![Peças de desempenho](docs/img/pecas.jpg) |
 
-| Escolha da corrida rápida | Corrida rápida na cidade |
+| Escolha da corrida rápida | Passeio livre na cidade |
 |---|---|
-| ![Escolha da corrida rápida](docs/img/corrida-rapida.jpg) | ![Corrida rápida na cidade](docs/img/corrida-cidade.jpg) |
+| ![Escolha da corrida rápida](docs/img/corrida-rapida.jpg) | ![Passeio livre na cidade](docs/img/corrida-cidade.jpg) |
 
 | Menu de ajustes do port | Opções avançadas de vídeo |
 |---|---|
