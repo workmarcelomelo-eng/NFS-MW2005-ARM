@@ -1,0 +1,87 @@
+// The car's shadow over a kerb (runtime/common/car_shadow.h): a mesh of 4x4 points laid on the ground must not pass under it.
+#include "mini_test.h"
+#include "car_shadow.h"
+#include <algorithm>
+#include <cmath>
+
+namespace {
+constexpr float kOff = 0.02f, kWide = 2.1f, kLong = 4.9f;   // the game's own gap and a car's size, metres
+struct World {
+    float gx, gy;               // the road's slope along the car's width and length
+    float kerb, at, angle;      // height, distance from the car's middle, direction
+    float ground(float x, float y) const {
+        const float side = x * std::cos(angle) + y * std::sin(angle);
+        return 100 + gx * x + gy * y + (side > at ? kerb : 0.0f);
+    }
+};
+float px(float i) { return (i / 3 - 0.5f) * kWide; }
+float py(float j) { return (j / 3 - 0.5f) * kLong; }
+void sample(const World& w, float* h) { for (int j = 0; j < 4; ++j) for (int i = 0; i < 4; ++i) h[4 * j + i] = w.ground(px(i), py(j)) + kOff; }
+// Part of the shadow that the ground hides, and its largest height above the ground. The strips are triangles.
+void look(const World& w, const float* h, float& hidden, float& highest) {
+    int under = 0, all = 0; highest = 0;
+    for (int b = 0; b < 60; ++b) for (int a = 0; a < 60; ++a) {
+        const float u = (a + 0.5f) / 20, v = (b + 0.5f) / 20;
+        const int i = static_cast<int>(u), j = static_cast<int>(v);
+        const float s = u - i, t = v - j, p = h[4 * j + i], q = h[4 * j + i + 1], r = h[4 * j + 4 + i], o = h[4 * j + 5 + i];
+        const float z = s + t < 1 ? p + (q - p) * s + (r - p) * t : o + (r - o) * (1 - s) + (q - o) * (1 - t);
+        const float above = z - w.ground(px(u), py(v));
+        ++all; under += above < 0; highest = std::max(highest, above);
+    }
+    hidden = float(under) / all;
+}
+template <class F> void everyKerb(F f) {
+    for (float gx : {0.0f, 0.06f, -0.1f}) for (float gy : {0.0f, 0.12f, -0.2f}) for (float kerb : {0.08f, 0.15f, 0.25f})
+        for (float at = -1.2f; at <= 1.2f; at += 0.1f) for (float angle = 0; angle < 6.2f; angle += 0.3f) f(World{gx, gy, kerb, at, angle});
+}
+}  // namespace
+
+MINI_TEST(CarShadow, TheGamesOwnMeshIsCutByAKerb) {   // what the player saw: a third of the shadow gone
+    const World w{0, 0, 0.15f, -0.3f, 0};
+    float h[16], hidden, highest;
+    sample(w, h); look(w, h, hidden, highest);
+    EXPECT_TRUE(hidden > 0.15f);
+}
+MINI_TEST(CarShadow, NoPartIsUnderTheGround) {
+    float worst = 0, top = 0;
+    everyKerb([&](const World& w) {
+        float h[16], hidden, highest;
+        sample(w, h); car_shadow_over_steps(h, 1); look(w, h, hidden, highest);
+        worst = std::max(worst, hidden); top = std::max(top, highest - w.kerb);
+    });
+    EXPECT_TRUE(worst < 0.001f);
+    EXPECT_TRUE(top < 0.06f);       // it floats no higher than the kerb itself
+}
+MINI_TEST(CarShadow, AFlatOrSlopingRoadKeepsTheGamesShadow) {
+    for (float gx : {0.0f, 0.1f, -0.3f}) for (float gy : {0.0f, 0.2f, -0.4f}) {
+        float h[16], was[16];
+        sample(World{gx, gy, 0, 9, 0}, h); std::copy(h, h + 16, was);
+        car_shadow_over_steps(h, 1);
+        for (int i = 0; i < 16; ++i) EXPECT_TRUE(std::fabs(h[i] - was[i]) < 0.001f);
+    }
+}
+MINI_TEST(CarShadow, HeightsThatAreNotGroundAreLeftAlone) {
+    float h[16]; sample(World{0, 0, 0.15f, -0.3f, 0}, h);
+    h[3] = -431602080.0f; h[7] = -100.0f; h[12] = NAN;
+    car_shadow_over_steps(h, 1);
+    EXPECT_TRUE(h[3] == -431602080.0f); EXPECT_TRUE(h[7] == -100.0f); EXPECT_TRUE(std::isnan(h[12]));
+    for (int i : {0, 1, 2, 4, 5, 6, 8, 9, 10}) EXPECT_TRUE(h[i] > 99.9f && h[i] < 100.4f);
+    float none[16]; std::fill(none, none + 16, -431602080.0f);
+    car_shadow_over_steps(none, 1);
+    for (float v : none) EXPECT_TRUE(v == -431602080.0f);
+}
+MINI_TEST(CarShadow, AWallIsNotClimbed) {
+    float h[16]; const World w{0, 0, 1.5f, 0.5f, 0};
+    sample(w, h); car_shadow_over_steps(h, 1);
+    for (int j = 0; j < 4; ++j) EXPECT_TRUE(h[4 * j] < 100.05f && h[4 * j + 1] < 100.05f);
+}
+MINI_TEST(CarShadow, PointsMayLieApartInMemory) {     // the game keeps x, y, z, w per point
+    float h[16], xyzw[64];
+    const World w{0.05f, 0, 0.15f, 0.2f, 0.4f};
+    sample(w, h);
+    for (int i = 0; i < 16; ++i) { xyzw[4 * i] = 7; xyzw[4 * i + 1] = h[i]; xyzw[4 * i + 2] = 8; xyzw[4 * i + 3] = 9; }
+    car_shadow_over_steps(h, 1); car_shadow_over_steps(xyzw + 1, 4);
+    for (int i = 0; i < 16; ++i) { EXPECT_TRUE(xyzw[4 * i + 1] == h[i]); EXPECT_TRUE(xyzw[4 * i] == 7 && xyzw[4 * i + 2] == 8 && xyzw[4 * i + 3] == 9); }
+}
+
+MINI_TEST_MAIN()

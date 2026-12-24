@@ -58,6 +58,7 @@ Edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_LIGHTS`: luzes fortes, `0` originais, `1` suaves (padrão) ou `2` mais suaves.
 - `NFSMW_TEMPERATURE`, `NFSMW_SATURATION`, `NFSMW_CONTRAST` e `NFSMW_BRIGHTNESS`: ajuste fino da imagem, de `-2` a `2` (`0` normal).
   Tudo isso está no menu do port, em "Cores e iluminação", e muda na hora. Para a imagem do jogo original, deixe paleta e luzes em `0`.
+- `NFSMW_CAR_SHADOW`: sombra embaixo do carro com um lado na calçada: `1` inteira (padrão), `0` como no jogo original, em que a calçada esconde uma parte. Fica na mesma página do menu.
   Com "Tratamento de cor" em Baixo (opções avançadas de vídeo) esses ajustes não agem.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.

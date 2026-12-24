@@ -12,6 +12,8 @@
 #include "frame_pacer.h"
 #include "bench_scene.h"
 #include "path_index.h"
+#include "car_shadow.h"
+#include "settings_menu.h"
 extern "C" uint64_t nfsFramePeriodNs(unsigned cap);
 extern "C" void nfsSetFrameCap(unsigned fps);
 #if defined(__ANDROID__) || defined(NFS_D3D9_BACKEND)
@@ -1170,13 +1172,19 @@ recomp_func_t lookupImportLocked(uint32_t va) {
         NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","Guest import %s from %08x",imports[index].name.c_str(),g_cur_func);
     return imports[index].function;
 }
-// Host hook for the lifted code (config/hooks-<sha1>.txt -> RECOMP_HOOK). Only NFSMW_AUDIO_DIAG=1 does anything: reads
-// guest registers and memory and prints; it never writes either. Sites (all in gen/recomp_0072.c):
+// Host hook for the lifted code (config/hooks-<sha1>.txt -> RECOMP_HOOK).
+//   0x0074443C sub_00743EA0 (the shadow under a car): the 16 points at esp+0x130 (x, y, height, w) have their heights;
+//              car_shadow.h raises the ones beside a kerb (menu: "Sombra do carro").
+// The others only work with NFSMW_AUDIO_DIAG=1: they read guest registers and memory and print, and never write either:
 //   0x0081C0B5 sub_0081BED4, obj[0x118] != 0, about to call sub_00821A97(obj[4], obj+0x108)   esi=obj
 //   0x0081C977 sub_0081C930 (init), the caller's buffer is [ebp+0x14], its size [ebp+0x18]
 //   0x0081CB25 voice created: [esi*4+0x9C1B68] = ebx                                          esi=idx ebx=obj
 //   0x0081C8DF sub_0081C886 (destroy), the table slot is zeroed at 0x0081C8EE                esi=obj edi=idx
 extern "C" void recomp_hook(uint32_t va) {
+    if(va==0x0074443Cu) {
+        if(settings_menu::state().on(settings_menu::kCarShadow)) car_shadow_over_steps(reinterpret_cast<float*>(g_mem_base+g_esp+0x138u),4);
+        return;
+    }
     using namespace audiodiag;
     if(!on()||!memory) return;
     scan(va,true);

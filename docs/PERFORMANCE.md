@@ -677,3 +677,14 @@ Custo na mesma cena, original contra moderna:
 Em 1280x720 são uns 4% sem limite, porque a conta é feita por pixel. A linha de 960x540 é de antes de enxugar o shader.
 
 Pixels estourados (acima de 97% de brilho) em seis quadros: até 40% no original, 0% na moderna.
+
+## 31. Buraco na sombra embaixo do carro (24/12/2026)
+
+- **O que se via:** com um lado do carro na calçada, um pedaço da sombra sumia, com borda reta (fotos do usuário no console).
+- **Causa (do jogo original):** `sub_00743EA0` põe uma malha de 4x4 pontos no chão, 2 cm acima da altura achada em cada ponto. Entre um ponto
+  no asfalto e outro na calçada a linha reta passa por baixo da calçada, que esconde esse trecho.
+- **Correção:** `runtime/common/car_shadow.h`, chamada em `0x0074443C`, com as 16 alturas prontas. Cada ponto sobe até o maior degrau vizinho,
+  medido contra a inclinação da rua (até 40 cm; acima disso é parede). Nenhum ponto a mais e nenhum desenho a mais.
+- **Limite:** perto do meio-fio a sombra flutua sobre o asfalto até a altura do degrau. Em rua plana ou ladeira ela é a do jogo; em rua abaulada sobe poucos cm (4 no exemplo da carreira).
+- **Opção:** `NFSMW_CAR_SHADOW` (1 padrão, 0 original), no menu em "Cores e iluminação", na hora.
+- **Teste:** `tests/runtime/test_car_shadow.cpp`: calçadas de 8 a 25 cm em várias posições, ângulos e ladeiras; nenhuma parte sob o chão.
