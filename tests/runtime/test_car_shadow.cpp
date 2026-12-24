@@ -83,6 +83,62 @@ MINI_TEST(CarShadow, PointsMayLieApartInMemory) {     // the game keeps x, y, z,
     car_shadow_over_steps(h, 1); car_shadow_over_steps(xyzw + 1, 4);
     for (int i = 0; i < 16; ++i) { EXPECT_TRUE(xyzw[4 * i + 1] == h[i]); EXPECT_TRUE(xyzw[4 * i] == 7 && xyzw[4 * i + 2] == 8 && xyzw[4 * i + 3] == 9); }
 }
+// A point where the game finds no ground gets the height of the car's middle: right on the flat, wrong on every slope.
+namespace {
+struct Laid { float h[16], body[16]; bool found[16]; };
+Laid laid(const World& w, float tilt, bool (*lost)(int i, int j)) {
+    Laid l;
+    for (int j = 0; j < 4; ++j) for (int i = 0; i < 4; ++i) {
+        const int k = 4 * j + i;
+        l.body[k] = 100.5f + (w.gx + tilt) * px(i) + (w.gy - tilt) * py(j);     // the car rides over the road, not quite level with it
+        l.found[k] = !lost(i, j);
+        l.h[k] = l.found[k] ? w.ground(px(i), py(j)) + kOff : w.ground(0, 0);
+    }
+    return l;
+}
+}
+MINI_TEST(CarShadow, PointsWithoutGroundFollowTheSlope) {
+    bool (*lost[])(int, int) = {[](int i, int j) { return i == 3 && j == 3; }, [](int i, int) { return i == 3; }, [](int, int j) { return j == 0; },
+                                [](int, int j) { return j > 1; }, [](int i, int j) { return i == 0 || j == 3; }};
+    for (float gx : {0.0f, 0.15f, -0.25f}) for (float gy : {0.0f, 0.2f, -0.35f}) for (float tilt : {0.0f, 0.04f}) for (auto which : lost) {
+        const World w{gx, gy, 0, 9, 0};
+        Laid l = laid(w, tilt, which);
+        CarShadowLast last;
+        float hidden, highest;
+        car_shadow_fill(l.h, 1, l.found, l.body, last, 0, 0);
+        look(w, l.h, hidden, highest);
+        EXPECT_TRUE(hidden < 0.001f); EXPECT_TRUE(highest < 0.03f);
+    }
+}
+MINI_TEST(CarShadow, PointsWithGroundAreNotTouched) {
+    const World w{0.1f, -0.2f, 0.15f, -0.3f, 0.4f};
+    Laid l = laid(w, 0.03f, [](int i, int j) { return i == 2 && j == 1; });
+    const Laid was = l;
+    CarShadowLast last;
+    car_shadow_fill(l.h, 1, l.found, l.body, last, 0, 0);
+    for (int k = 0; k < 16; ++k) if (l.found[k]) EXPECT_TRUE(l.h[k] == was.h[k]);
+}
+MINI_TEST(CarShadow, NoGroundAtAllFollowsTheCarForAMoment) {
+    const World w{0.1f, 0.3f, 0, 9, 0};
+    CarShadowLast last;
+    Laid good = laid(w, 0, [](int, int) { return false; });
+    car_shadow_fill(good.h, 1, good.found, good.body, last, 10, 20);
+    Laid none = laid(w, 0, [](int, int) { return true; });
+    float hidden, highest;
+    car_shadow_fill(none.h, 1, none.found, none.body, last, 11.5f, 20);
+    look(w, none.h, hidden, highest);
+    EXPECT_TRUE(hidden < 0.001f); EXPECT_TRUE(highest < 0.03f);
+    // carried elsewhere, or a car that never had ground: the game's own
+    Laid far = laid(w, 0, [](int, int) { return true; }); const Laid was = far;
+    car_shadow_fill(far.h, 1, far.found, far.body, last, 400, 20);
+    for (int k = 0; k < 16; ++k) EXPECT_TRUE(far.h[k] == was.h[k]);
+    CarShadowLast never;
+    car_shadow_fill(far.h, 1, far.found, far.body, never, 0, 0);
+    for (int k = 0; k < 16; ++k) EXPECT_TRUE(far.h[k] == was.h[k]);
+    // and not for ever
+    for (int n = 0; n < 60; ++n) { far = laid(w, 0, [](int, int) { return true; }); car_shadow_fill(far.h, 1, far.found, far.body, last, 11.5f, 20); }
+    for (int k = 0; k < 16; ++k) EXPECT_TRUE(far.h[k] == was.h[k]);
+}
 MINI_TEST(CarShadow, TheToneOnlyChangesTheDarkness) {
     const uint32_t game = 0xDC808080u;
     EXPECT_EQ(car_shadow_tone(game, 0), game);

@@ -720,3 +720,14 @@ Cena da carreira, 1280x720, nível 1, sem reflexo, limite de 30, duas rodadas ca
 Fora dos trechos de carregamento, 297 a 299 de cada 300 quadros ficam exatas 2 atualizações na tela (antes, 240 a 283).
 O 1% pior ficou mais alto: são os trancos das trocas de cena, que antes ficavam diluídos nos quadros atrasados ao redor.
 Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8 para 28,9 FPS (corridas diferentes, ritmo antigo).
+
+## 34. Sombra que falha em ladeira e rua inclinada (24/12/2026)
+
+- **O que se via:** em alta velocidade, em rua inclinada para o lado, subida ou descida, a sombra do carro falhava por um instante.
+- **Causa provada (do jogo original):** quando a busca não acha chão em um dos 16 pontos, `sub_00743EA0` usa a altura do chão no meio do carro.
+  No plano é a mesma; em ladeira o ponto entra na rua ou fica no ar. Medido na cena da carreira: um canto 13 cm fora do lugar e, no carro
+  principal, um quadro sem nenhum ponto, com pontas até 19 cm fora.
+- **Correção:** `car_shadow_fill` (`car_shadow.h`). O ponto vai para o plano dos outros, medido contra a inclinação do carro; sem nenhum ponto vale a última
+  distância entre carro e chão, por até 20 quadros. Pontos com chão não mudam.
+- **Descartado na cena:** a rua desenhada estar acima da calculada. A parte escondida da sombra, pintada de vermelho, só apareceu sobre objetos à frente dela.
+- **Limite:** a cena tem pouca ladeira e o carro não salta. O log diz quantas sombras foram corrigidas (`[SHADOW]`), para conferir em corrida.

@@ -1175,7 +1175,7 @@ recomp_func_t lookupImportLocked(uint32_t va) {
 }
 // Host hook for the lifted code (config/hooks-<sha1>.txt -> RECOMP_HOOK).
 //   0x0074443C sub_00743EA0 (the shadow under a car): the 16 points at esp+0x130 (x, y, height, w) have their heights;
-//              car_shadow.h raises the ones beside a kerb (menu: "Sombra do carro").
+//              car_shadow.h lays the ones without ground on the slope and raises the ones beside a kerb (menu: "Sombra do carro").
 //   0x006BD446 sub_006BD3B0 clears a view (its number at [esi], the colour at esp+0x10): car_unlit.h.
 //   0x0074449F the same shadow: its colour is in eax, how dark it is in the top byte (menu: "Tom da sombra do carro").
 // The others only work with NFSMW_AUDIO_DIAG=1: they read guest registers and memory and print, and never write either:
@@ -1183,9 +1183,43 @@ recomp_func_t lookupImportLocked(uint32_t va) {
 //   0x0081C977 sub_0081C930 (init), the caller's buffer is [ebp+0x14], its size [ebp+0x18]
 //   0x0081CB25 voice created: [esi*4+0x9C1B68] = ebx                                          esi=idx ebx=obj
 //   0x0081C8DF sub_0081C886 (destroy), the table slot is zeroed at 0x0081C8EE                esi=obj edi=idx
+static void carShadowMesh() {
+    float* point=reinterpret_cast<float*>(g_mem_base+g_esp+0x130u);      // x, y, height, w
+    const float* car=reinterpret_cast<const float*>(g_mem_base+read32(g_ebp+0x14u));     // its matrix: up at [8], in rows
+    const float* at=reinterpret_cast<const float*>(g_mem_base+0x009B0C60u);
+    const uint32_t none=read32(g_ebx+0x1178u);      // what the game writes where its search finds nothing
+    if(read32(0x00925E90u)==6u&&read32(read32(g_ebx+0x84u))!=4u&&std::fabs(car[10])>0.3f) {
+        static struct { uint32_t car=0; CarShadowLast last; } known[32];
+        static unsigned next=0;
+        auto* k=known;
+        while(k!=known+32&&k->car!=g_ebx) ++k;
+        if(k==known+32) { k=&known[next++%32]; k->car=g_ebx; k->last=CarShadowLast{}; }
+        bool found[16]; float body[16];
+        for(int i=0;i<16;++i) {
+            const float* p=point+4*i;
+            uint32_t bits; std::memcpy(&bits,p+2,4);
+            found[i]=bits!=none&&std::fabs(p[2])<1e5f;
+            body[i]=at[2]-((p[0]-at[0])*car[8]+(p[1]-at[1])*car[9])/car[10];
+        }
+        float was[16]; int none16=0;
+        for(int i=0;i<16;++i) { was[i]=point[4*i+2]; none16+=!found[i]; }
+        car_shadow_fill(point+2,4,found,body,k->last,at[0],at[1]);
+        // One line per 600 shadows, and only if some had points without ground.
+        static uint32_t shadows=0,some=0,all=0; static float most=0;
+        if(none16&&k->last.lost>=0) {
+            ++(none16==16?all:some);
+            for(int i=0;i<16;++i) if(!found[i]) most=std::max(most,std::fabs(point[4*i+2]-was[i]));
+        }
+        if(++shadows==600) {
+            if(some||all) NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","[SHADOW] of %u car shadows %u had points without ground, %u had none; moved by up to %.2f m",shadows,some,all,most);
+            shadows=some=all=0; most=0;
+        }
+    }
+    car_shadow_over_steps(point+2,4);
+}
 extern "C" void recomp_hook(uint32_t va) {
     if(va==0x0074443Cu) {
-        if(settings_menu::state().on(settings_menu::kCarShadow)) car_shadow_over_steps(reinterpret_cast<float*>(g_mem_base+g_esp+0x138u),4);
+        if(settings_menu::state().on(settings_menu::kCarShadow)) carShadowMesh();
         return;
     }
     if(va==0x006BD446u) {

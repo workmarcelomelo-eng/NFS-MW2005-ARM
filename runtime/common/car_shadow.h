@@ -50,6 +50,44 @@ inline void car_shadow_over_steps(float* h, int stride) {
     }
 }
 
+// A point where the game's search finds no ground gets the height of the ground under the car's middle: on a slope that is
+// inside the road or in the air, for as long as the search misses. Such a point is laid here on the plane of the others, told
+// by how far they lie under the car, which follows the road. With no point found the last distance serves for a moment.
+// found: which heights are ground; body: height of the car's own plane at each point; x, y: where the car is.
+struct CarShadowLast { float gap = 0, x = 0, y = 0; int lost = -1; };   // lost: frames without ground, -1 never had any
+constexpr int kShadowLostFrames = 20;
+constexpr float kShadowLostMove = 6;    // metres in one frame: more is no driving
+inline void car_shadow_fill(float* h, int stride, const bool* found, const float* body, CarShadowLast& last, float x, float y) {
+    float d[24], gap[16];
+    int n = 0;
+    const auto middle = [](float* v, int m) {
+        std::sort(v, v + m);
+        return m & 1 ? v[m / 2] : (v[m / 2 - 1] + v[m / 2]) / 2;
+    };
+    for (int k = 0; k < 16; ++k) if (found[k]) { gap[k] = h[k * stride] - body[k]; ++n; }
+    const bool near = std::hypot(x - last.x, y - last.y) < kShadowLostMove;
+    last.x = x; last.y = y;
+    if (!n) {
+        if (last.lost < 0 || !near || ++last.lost > kShadowLostFrames) { last.lost = -1; return; }
+        for (int k = 0; k < 16; ++k) h[k * stride] = body[k] + last.gap;
+        return;
+    }
+    const auto slope = [&](int next, bool alongRow) {
+        int m = 0;
+        for (int j = 0; j < (alongRow ? 4 : 3); ++j) for (int i = 0; i < (alongRow ? 3 : 4); ++i) {
+            const int k = 4 * j + i;
+            if (found[k] && found[k + next]) d[m++] = gap[k + next] - gap[k];
+        }
+        return m ? middle(d, m) : 0.0f;
+    };
+    const float across = slope(1, true), along = slope(4, false);
+    int m = 0;
+    for (int k = 0; k < 16; ++k) if (found[k]) d[m++] = gap[k] - across * (k % 4) - along * (k / 4);
+    const float base = middle(d, m);
+    last.gap = base + 1.5f * (across + along); last.lost = 0;
+    for (int k = 0; k < 16; ++k) if (!found[k]) h[k * stride] = body[k] + base + across * (k % 4) + along * (k / 4);
+}
+
 // The shadow's colour with less of its darkness, the top byte: 0 the game's own, 1 to 3 lighter and lighter.
 inline uint32_t car_shadow_tone(uint32_t color, int tone) {
     constexpr uint32_t percent[] = {100, 75, 55, 35};
