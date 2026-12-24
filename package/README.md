@@ -69,11 +69,10 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_COLORS`: paleta de cores, `0` original do jogo, `1` moderna (padrão, menos amarelo), `2` fria ou `3` vibrante.
 - `NFSMW_LIGHTS`: luzes fortes, `0` originais, `1` suaves ou `2` mais suaves (padrão).
 - `NFSMW_TEMPERATURE`, `NFSMW_SATURATION`, `NFSMW_CONTRAST` e `NFSMW_BRIGHTNESS`: ajuste fino da imagem, de `-2` a `2` (`0` normal). O padrão da temperatura é `2`, bem quente.
-  Tudo isso está no menu do port, em "Cores e iluminação", e muda na hora. Para a imagem do jogo original, deixe paleta e luzes em `0`.
+  Tudo isso está no menu do port, em "Cores e iluminação", e muda na hora. Para as cores do jogo original, deixe paleta e luzes em `0`.
+  A luz a mais nas partes escuras da imagem e no lado do carro sem sol faz parte do port e não tem ajuste.
 - `NFSMW_CAR_SHADOW_TONE`: sombra embaixo do carro: `original` (como no jogo: escura, e a calçada esconde uma parte) ou inteira, no tom `0`
   escura, `1` mais clara, `2` clara (padrão) ou `3` bem clara. Fica na mesma página do menu.
-- `NFSMW_DARK_LIGHT`: luz nas áreas escuras (um HDR simulado), `0` como no jogo, `1` suave ou `2` forte (padrão). Clareia o lado
-  do carro sem sol e as partes escuras da imagem. Também está nessa página e muda na hora.
   Com `NFSMW_VISUAL_TREATMENT=0` a paleta e o ajuste fino não agem.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (mais leve) a `3`; padrão `2`.
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado: `1` ligado (padrão), `0` desligado, com a lataria recebendo uma luz fixa do ambiente, `2` desligado como no jogo original, com o carro bem escuro.

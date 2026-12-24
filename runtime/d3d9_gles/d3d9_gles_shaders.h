@@ -637,8 +637,6 @@ struct LinkedProgram {
     GLint psFloatLoc = -1, psIntLoc = -1, psBoolLoc = -1;
     GLint vpFlipLoc = -1, alphaTestLoc = -1, nearFadeLoc = -1, lookLoc = -1;
     float lastNearFade = -1.0f;   // the far distance
-    GLint carLightLoc = -1;
-    float lastCarLight = -1.0f;
     GLint wvpLoc = -1, rhwLoc = -1, tfactorLoc = -1;
     GLint fogColorLoc = -1, fogParamsLoc = -1, fogRadLoc = -1;
     GLint instanceRegistersLoc = -1;  // nfs_inst of an instanced vertex-shader variant
@@ -780,7 +778,6 @@ public:
         lp.alphaTestLoc = glGetUniformLocation(prog, "u_alphaTest");
         lp.nearFadeLoc = glGetUniformLocation(prog, "u_near");
         lp.lookLoc = glGetUniformLocation(prog, "u_look");
-        lp.carLightLoc = glGetUniformLocation(prog, "u_carLight");
         lp.fogColorLoc = glGetUniformLocation(prog, "u_fogColor");
         lp.fogParamsLoc = glGetUniformLocation(prog, "u_fogParams");
         lp.fogRadLoc = glGetUniformLocation(prog, "u_fogRad");

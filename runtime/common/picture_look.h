@@ -11,36 +11,29 @@
 
 namespace picture_look {
 
-constexpr int kVectors = 6;
+constexpr int kVectors = 5;
 // u_look, as the shader reads it.
 struct Values {
-    float tint[3], on;                             // factors of the light's colour (c5); on = 0: the game's picture
+    float tint[3], unused;                         // factors of the light's colour (c5)
     float bloom, desaturation, warm, red;          // factors of c2 and c6; how much yellow the scene loses, and of it red
     float gain[3], knee;                           // colour balance and brightness; where highlights start to bend (8 = never)
     float shadow[3], white;                        // added to the dark parts; how the bend ends: 1 / m^2, m = the brightness that comes
                                                    // out as 1, counted from the knee in units of what is left above it
     float saturation, contrast, split, even;       // split: the game's picture left of this x (NFSMW_LOOK_SPLIT)
                                                    // even: draws red to green where yellow left, or asphalt turns pink
-    float halo, lift, unused[2];                   // "Luz nas áreas escuras", see darkLight()
 };
 static_assert(sizeof(Values) == kVectors * 16, "u_look");
 
-// "Luz nas áreas escuras", a cheap stand-in for HDR; 0 the game's, 1 soft, 2 strong.
-// halo: that pass brightens or darkens each pixel by how bright its *surroundings* are (a blurred copy of the scene), so a dark
-//       car darkens the bright road around it. This much of the way, a pixel brighter than its surroundings goes by its own light.
-// lift: light added to the dark parts of the picture, in proportion to what is there: black stays black.
-// car:  share of the light that also reaches the side of a car turned away from it (car_light.h); the game gives it a tenth.
-struct DarkLight { float halo, lift, car; };
-inline DarkLight darkLight(int choice) {
-    constexpr DarkLight levels[] = {{0, 0, 0}, {0.8f, 0.8f, 0.15f}, {1.0f, 1.6f, 0.30f}};
-    return levels[std::clamp(choice, 0, 2)];
-}
+// Light in the dark parts, a cheap stand-in for HDR. Always there: the player approved it and wanted no switch.
+// That pass brightens or darkens each pixel by how bright its *surroundings* are (a blurred copy of the scene), so a dark car
+// darkened the bright road around it: a pixel brighter than its surroundings now goes by its own light.
+constexpr float kDarkLift = 1.6f;                  // light added to the dark parts, in proportion to what is there: black stays black
 constexpr float kDarkEnd = 0.35f;                  // brightness from which nothing is added
 
 enum Palette : int { kOriginal = 0, kModern = 1, kCold = 2, kVivid = 3 };
 
 // palette and lights: choices of the menu (lights: 0 the game's, 1 soft, 2 softer). The others: steps from -2 to 2.
-inline Values values(int palette, int lights, int temperature, int saturation, int contrast, int brightness, int dark = 0) {
+inline Values values(int palette, int lights, int temperature, int saturation, int contrast, int brightness) {
     struct Look { float light[3], desaturation, warm, red, shadow[3], saturation, contrast, even; };
     static const Look looks[] = {
         {{0.88f, 0.80f, 0.44f}, 1.0f, 0.0f, 0.0f, {0, 0, 0}, 1.0f, 0.0f, 0.0f},
@@ -54,7 +47,6 @@ inline Values values(int palette, int lights, int temperature, int saturation, i
     const float level = 1.0f + 0.1f * step(brightness), heat = 0.05f * step(temperature);
     Values v{};
     v.tint[0] = l.light[0] / 0.88f; v.tint[1] = l.light[1] / 0.80f; v.tint[2] = l.light[2] / 0.44f;
-    v.on = palette <= 0 && !lights && !temperature && !saturation && !contrast && !brightness && dark <= 0 ? 0.0f : 1.0f;
     v.bloom = lights == 0 ? 1.0f : lights == 1 ? 0.85f : 0.65f;
     v.desaturation = l.desaturation; v.warm = l.warm; v.red = l.red;
     v.gain[0] = level * (1.0f + heat); v.gain[1] = level; v.gain[2] = level * (1.0f - heat);
@@ -65,7 +57,6 @@ inline Values values(int palette, int lights, int temperature, int saturation, i
     v.saturation = l.saturation + 0.12f * step(saturation);
     v.contrast = l.contrast + 0.14f * step(contrast);
     v.even = l.even;
-    v.halo = darkLight(dark).halo; v.lift = darkLight(dark).lift;
     return v;
 }
 
@@ -84,8 +75,8 @@ inline bool add(std::string& glsl, bool split = false) {
         if (at == std::string::npos || glsl.find(s, at + 1) != std::string::npos) return false;
     }
     const auto swap = [&](const std::string& from, const std::string& to) { glsl.replace(glsl.find(from), from.size(), to); };
-    const std::string on = split ? "u_look[0].w > 0.0 && ps_t0.x >= u_look[4].z" : "u_look[0].w > 0.0";
-    // With the game's picture chosen every factor here is exactly 1.
+    const std::string on = split ? "if (look_on) " : "";
+    // With the game's colours chosen every factor here is exactly 1.
     swap(c2, "#define ps_c2 (ps_uniforms_vec4[2] * u_look[1].x)");
     swap(c5, "#define ps_c5 (ps_uniforms_vec4[5] * vec4(u_look[0].rgb, 1.0))");
     swap(c6, "#define ps_c6 vec4(ps_uniforms_vec4[6].x + ps_uniforms_vec4[6].y * (1.0 - u_look[1].y), ps_uniforms_vec4[6].y * u_look[1].y, 0.0, 0.0)");
@@ -95,11 +86,11 @@ inline bool add(std::string& glsl, bool split = false) {
         swap("ps_uniforms_vec4[6].y * (1.0 - u_look[1].y)", "ps_uniforms_vec4[6].y * (look_on ? 1.0 - u_look[1].y : 0.0)");
         swap("ps_uniforms_vec4[6].y * u_look[1].y", "ps_uniforms_vec4[6].y * (look_on ? u_look[1].y : 1.0)");
     }
-    swap(out, "\tif (look_on) ps_r0.xyz = look_finish(look_dark(ps_r0.xyz));\n" + out);
-    swap(around, "\tif (look_on) ps_r0.x = mix(ps_r0.x, max(ps_r0.x, dot(ps_r1.xyz, ps_c0.xyz)), u_look[5].x);\n" + around);
-    swap(scene, scene + "\tif (look_on) ps_r1.xyz = look_scene(ps_r1.xyz);\n");
+    swap(out, "\t" + on + "ps_r0.xyz = look_finish(look_dark(ps_r0.xyz));\n" + out);
+    swap(around, "\t" + on + "ps_r0.x = max(ps_r0.x, dot(ps_r1.xyz, ps_c0.xyz));\n" + around);
+    swap(scene, scene + "\t" + on + "ps_r1.xyz = look_scene(ps_r1.xyz);\n");
     swap(main,
-         "uniform vec4 u_look[6];\n"
+         "uniform vec4 u_look[5];\n"
          // Takes yellow out of greyish things (asphalt, concrete, sky); a yellow car is far from grey and keeps most of it.
          "vec3 look_scene(vec3 c) {\n"
          "\tfloat yellow = max(min(c.r, c.g) - c.b, 0.0);\n"
@@ -112,7 +103,7 @@ inline bool add(std::string& glsl, bool split = false) {
          "}\n"
          "vec3 look_dark(vec3 c) {\n"
          "\tfloat dark = max(1.0 - max(max(c.r, c.g), c.b) * " + std::to_string(1.0f / kDarkEnd) + ", 0.0);\n"
-         "\treturn c * (1.0 + u_look[5].y * dark * dark);\n"
+         "\treturn c * (1.0 + " + std::to_string(kDarkLift) + " * dark * dark);\n"
          "}\n"
          // Highlights bend towards white level instead of being cut, all three colours together so that they keep their hue.
          "vec3 look_finish(vec3 c) {\n"
@@ -123,7 +114,7 @@ inline bool add(std::string& glsl, bool split = false) {
          "\tfloat light = dot(c, vec3(0.2126, 0.7152, 0.0722)), dark = 1.0 - min(light, 1.0);\n"
          "\tc = clamp(c * u_look[4].x + light * (1.0 - u_look[4].x) + u_look[3].rgb * (dark * dark), 0.0, 1.0);\n"
          "\treturn c + c * (c * (3.0 - 2.0 * c) - 1.0) * u_look[4].y;\n"
-         "}\n" + main + "\tbool look_on = " + on + ";\n");
+         "}\n" + main + (split ? "\tbool look_on = ps_t0.x >= u_look[4].z;\n" : ""));
     return true;
 }
 

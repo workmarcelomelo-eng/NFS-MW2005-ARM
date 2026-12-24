@@ -3803,10 +3803,6 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
         const float far = settings_menu::state().on(settings_menu::kLightSmoke) ? kParticleFadeFar : 0.0f;
         if (lp->lastNearFade != far) { glUniform2f(lp->nearFadeLoc, far > 0.0f ? kParticleFadeNear : 0.0f, far); lp->lastNearFade = far; }
     }
-    if (lp->carLightLoc != -1) {
-        const float share = picture_look::darkLight(settings_menu::darkLightChoice()).car;
-        if (lp->lastCarLight != share) { glUniform1f(lp->carLightLoc, share); lp->lastCarLight = share; }
-    }
     if (lp->lookLoc != -1) {   // one draw per frame
         static const float split = [] { const char* e = std::getenv("NFSMW_LOOK_SPLIT"); return e ? static_cast<float>(std::atof(e)) : 0.0f; }();
         picture_look::Values look = settings_menu::pictureLook();

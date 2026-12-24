@@ -433,7 +433,9 @@ MINI_TEST(FxResource, PictureLookEntersOnlyTheVisualTreatment) {
             std::string glsl = t.glsl;
             if (lightCarShade(glsl)) {
                 ++cars;
-                EXPECT_TRUE(glsl.find("uniform highp float u_carLight;") < glsl.find("void main()"));
+                int faces = 0;
+                for (size_t p = glsl.find(" + 0.300000;"); p != std::string::npos; p = glsl.find(" + 0.300000;", p + 1)) ++faces;
+                EXPECT_EQ(faces, 3);                          // one for each light
                 EXPECT_FALSE(lightCarShade(glsl));
             } else {
                 EXPECT_TRUE(glsl == t.glsl);
@@ -446,7 +448,7 @@ MINI_TEST(FxResource, PictureLookEntersOnlyTheVisualTreatment) {
             if (picture_look::add(glsl)) {
                 ++changed;
                 EXPECT_EQ(t.version, 0xffff0200u);
-                EXPECT_TRUE(glsl.find("uniform vec4 u_look[6];") != std::string::npos);
+                EXPECT_TRUE(glsl.find("uniform vec4 u_look[5];") != std::string::npos);
                 EXPECT_FALSE(picture_look::add(glsl));   // once is enough
             } else {
                 EXPECT_TRUE(glsl == t.glsl);
