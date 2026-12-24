@@ -74,7 +74,7 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_CAR_SHADOW_TONE`: sombra embaixo do carro: `original` (como no jogo: escura, e a calçada esconde uma parte) ou inteira, no tom `0`
   escura, `1` mais clara, `2` clara (padrão) ou `3` bem clara. Fica na mesma página do menu.
   Com `NFSMW_VISUAL_TREATMENT=0` a paleta e o ajuste fino não agem.
-- `NFSMW_ANTIALIAS`: suavização de serrilhado (as escadinhas nos contornos), `0` desligada, `2` ou `4` amostras por ponto. Vem em `4`
+- `NFSMW_ANTIALIAS`: suavização de serrilhado (as escadinhas nos contornos), `0` desligada, `2` ou `4` amostras por ponto. Vem em `2`
   nos consoles fortes e desligada nos fracos. Está no menu do port e muda na hora.
 - `NFSMW_SHARP_VINYLS`: vinis e pintura dos carros redesenhados com mais definição, `1` (padrão) ou `0` como no jogo original.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (mais leve) a `3`; padrão `2`.

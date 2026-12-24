@@ -808,7 +808,9 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
   37,7 com 4x. O console frio faz mais quadros (a cena sem nada deu 42,3 e 39,7), então a diferença exata é incerta: de 1 a 3 FPS.
   Com o limite de 30: 29,4 FPS sem nada e 29,0 com 4x e os vinis novos.
 - **Trocar com o jogo rodando:** mais de 160 trocas seguidas no console, sem erro.
-- **Padrão:** 4x no perfil completo, desligada no leve (2x custou 0,5 FPS com o perfil leve, mas medido no RG52 Mini, não em um R36S).
+- **Partida do usuário (24/12, 10 minutos):** passou para 2x aos 3 minutos. Em 2x, com perseguição e chuva: média 29,7 FPS, quedas a 25-28
+  com a GPU em 93-99%. O 4x só rodou em cenas leves (30,2), então não há comparação direta em perseguição.
+- **Padrão:** 2x no perfil completo (escolha do usuário; 4x fica no menu), desligada no leve (2x custou 0,5 FPS com o perfil leve, mas medido no RG52 Mini, não em um R36S).
 
 ### 37.2 Vinis (`NFSMW_SHARP_VINYLS`, só no arquivo)
 

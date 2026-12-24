@@ -130,7 +130,7 @@ if [ -n "$CHIP" ]; then
     rk3562|rk3566|rk3568|rk3576|rk3588|rk3399)
       PROFILE=completo
       BEST=$(fit_render "${PANEL:-1280x720}" 1280 720)
-      SETTINGS="NFSMW_GRAPHICS=2 NFSMW_REFLECTION=1 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=0 NFSMW_COLORS=1 NFSMW_LIGHTS=2 NFSMW_TEMPERATURE=2 NFSMW_ANTIALIAS=4" ;;
+      SETTINGS="NFSMW_GRAPHICS=2 NFSMW_REFLECTION=1 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=0 NFSMW_COLORS=1 NFSMW_LIGHTS=2 NFSMW_TEMPERATURE=2 NFSMW_ANTIALIAS=2" ;;
     *)
       PROFILE=leve
       BEST=$(fit_render "${PANEL:-640x480}" 854 480)
@@ -164,7 +164,7 @@ if [ -n "$CHIP" ]; then
     say "console novo: $DEVICE, perfil $PROFILE${SETTINGS:+ aplicado}" 2>&1 | tee -a "$LOG" >&2
   fi
   if [ -z "${NFSMW_ANTIALIAS:-}" ]; then   # a settings file from before the option: what the profile has
-    if [ "$PROFILE" = completo ]; then export NFSMW_ANTIALIAS=4; else export NFSMW_ANTIALIAS=0; fi
+    if [ "$PROFILE" = completo ]; then export NFSMW_ANTIALIAS=2; else export NFSMW_ANTIALIAS=0; fi
   fi
   echo "[NFSMW] console $CHIP, screen ${PANEL:-unknown}, profile $PROFILE, best size $BEST, playing at $NFSMW_RENDER level $NFSMW_GRAPHICS" >> "$LOG"
 fi

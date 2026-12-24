@@ -125,7 +125,7 @@ has() {
   done
   if [ -z "$bad" ]; then pass "$what"; else failtest "$what:$bad"; fi
 }
-FULL="GRAPHICS=2 REFLECTION=1 DISTANT=2 SMOKE_LIGHT=0 COLORS=1 LIGHTS=2 TEMPERATURE=2 ANTIALIAS=4 FPS=30"
+FULL="GRAPHICS=2 REFLECTION=1 DISTANT=2 SMOKE_LIGHT=0 COLORS=1 LIGHTS=2 TEMPERATURE=2 ANTIALIAS=2 FPS=30"
 LIGHT="GRAPHICS=1 REFLECTION=0 DISTANT=2 SMOKE_LIGHT=1 COLORS=0 LIGHTS=0 TEMPERATURE=0 ANTIALIAS=0 FPS=30"
 console rg52 "aislpc,rg52-mini rockchip,rk3562" HDMI-A-1:disconnected: DSI-1:connected:720x1280
 console rg52tv "aislpc,rg52-mini rockchip,rk3562" HDMI-A-1:connected:1920x1080 DSI-1:connected:720x1280
@@ -144,7 +144,7 @@ has "RG52 Mini, first run: the settings chosen for it" DEVICE=rk3562-1280x720 RE
 sed -i 's/^NFSMW_GRAPHICS=.*/NFSMW_GRAPHICS=3/; s/^NFSMW_RENDER=.*/NFSMW_RENDER=960x540/' "$DV/nfsmw.cfg"; cp "$DV/nfsmw.cfg" "$TMP/mine.cfg"; play rg52 "$DV"
 if cmp -s "$TMP/mine.cfg" "$DV/nfsmw.cfg"; then pass "second run: the player's choices stay"; else failtest "second run changed the settings file"; fi
 sed -i '/^NFSMW_ANTIALIAS=/d' "$DV/nfsmw.cfg"; play rg52 "$DV"
-if grep -qx "env NFSMW_ANTIALIAS=4" "$TMP/play.stub"; then pass "a settings file from before the anti-aliasing: on in a strong console"; else failtest "anti-aliasing not chosen for an older settings file"; fi
+if grep -qx "env NFSMW_ANTIALIAS=2" "$TMP/play.stub"; then pass "a settings file from before the anti-aliasing: on in a strong console"; else failtest "anti-aliasing not chosen for an older settings file"; fi
 cp "$TMP/mine.cfg" "$DV/nfsmw.cfg"
 play rg52tv "$DV"
 if cmp -s "$TMP/mine.cfg" "$DV/nfsmw.cfg"; then pass "a TV plugged in is not another console"; else failtest "a TV changed the settings file"; fi
