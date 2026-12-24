@@ -72,6 +72,7 @@ namespace rt{void forgetBufferShadow(uint32_t address);void forgetTextureLocks(u
 extern thread_local bool g_glesDeferBufferGL;  // d3d9_gles: buffers created off the render thread
 extern thread_local bool g_glesDeferTextureGL; // d3d9_gles: 2D textures created off the render thread
 // d3d9_gles: upload a whole level already decoded from DXT (false = use LockRect/UnlockRect)
+void glesCarEffect(bool on);  // the pixel shaders made meanwhile paint cars (car_shadow.h)
 void glesSetButtonIcon(IDirect3DTexture9* texture,int key);  // the texture shows a keyboard key (button_icons.h)
 bool glesUploadDecodedLevel(IDirect3DTexture9* texture,uint32_t level,const uint8_t* rgba,const uint8_t* rgb565);
 // d3d9_gles: one instanced DrawIndexedPrimitive (false = not drawn: draw the instances one by one)
@@ -508,7 +509,7 @@ uint32_t d3dGuestCopyString(const char* text){
 void d3dGuestFree(uint32_t address){if(address)freeGuest(address);}
 
 // D3DX9 effect creation for the guest shims (shims_mw.c). Returns the HRESULT; *outHandle is the guest ID3DXEffect.
-extern "C" uint32_t nfsD3dxCreateEffect(uint32_t deviceHandle,const uint8_t* data,uint32_t size,uint32_t poolHandle,uint32_t* outHandle){
+extern "C" uint32_t nfsD3dxCreateEffect(uint32_t deviceHandle,const uint8_t* data,uint32_t size,uint32_t poolHandle,uint32_t* outHandle,const char* name){
     if(outHandle)*outHandle=0;
     IUnknown* device=d3dGuestNative(deviceHandle);
     if(!device)return 0x8876086Cu;  // D3DERR_INVALIDCALL: not a device handle
@@ -519,7 +520,9 @@ extern "C" uint32_t nfsD3dxCreateEffect(uint32_t deviceHandle,const uint8_t* dat
         if(found!=objects.end()&&found->second.kind==Kind::EffectPool)pool=found->second.native;
     }
     void* effect=nullptr;
+    glesCarEffect(!std::strcmp(name,"IDI_CAR_FX"));
     long status=d3dxCreateEffectNative(device,data,size,pool,&effect);
+    glesCarEffect(false);
     if(status==0&&outHandle)*outHandle=wrap(static_cast<IUnknown*>(effect),Kind::Effect);
     return static_cast<uint32_t>(status);
 }

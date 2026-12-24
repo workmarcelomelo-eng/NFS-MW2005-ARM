@@ -449,6 +449,7 @@ public:
 
 class IDirect3DPixelShader9GLES : public D3D9ComObject<IDirect3DPixelShader9>, public ShaderBase {
 public:
+    bool paintsCar = false;   // from the game's car effect (glesCarEffect)
     STDMETHOD(GetDevice)(IDirect3DDevice9** ppDevice) override { return glesGetDevice(ppDevice); }
     STDMETHOD(GetFunction)(void* pData, UINT* pSizeOfData) override { return getFunction(pData, pSizeOfData); }
 };

@@ -95,7 +95,7 @@ inline void car_shadow_fill(float* h, int stride, const bool* found, const float
 // The shadow is drawn 2 cm over the road the game searches, with no margin in depth, and the road it draws is not always that
 // one: where it is higher it covers the shadow. Moving a point straight towards the camera leaves it where it is in the
 // picture and puts it in front. c: the rows that take a point to the screen (clip = dot(point, c[row])); the camera is where x, y and w are 0.
-constexpr float kShadowPull = 0.15f;    // metres of road over it that no longer cover it; and of tyre behind it that it darkens
+constexpr float kShadowPull = 0.15f;    // metres of road over it that no longer cover it
 constexpr int kShadowVertex = 6;        // x, y, z, colour, texture u and v
 // v: one of the shadow's three strips, 8 points. rise: measured from the road itself, which on a hill may be level with the camera.
 inline void car_shadow_pull(float* v, const float* c, float rise) {
@@ -121,6 +121,14 @@ inline void car_shadow_pull(float* v, const float* c, float rise) {
         const float t = height > 2 * rise ? rise / height : 0.5f;      // half of the way at most
         for (int k = 0; k < 3; ++k) q[k] += to[k] * t;
     }
+}
+// That margin also puts the shadow in front of the lower 15 cm of the car itself, seen from low down (the garage). So the car
+// marks its pixels in the stencil as it is painted, and the shadow is kept out of them.
+enum class CarStencil { kNone, kMark, kAvoid };
+constexpr int kCarStencilBit = 0x80;
+inline CarStencil car_stencil(bool hasStencil, bool gameUsesIt, bool carPaint, bool writesDepth, bool shadow) {
+    if (!hasStencil || gameUsesIt) return CarStencil::kNone;
+    return shadow ? CarStencil::kAvoid : carPaint && writesDepth ? CarStencil::kMark : CarStencil::kNone;
 }
 // How the drawing side knows the shadow: a colour one step from the game's grey, the same with red and blue swapped.
 inline uint32_t car_shadow_mark(uint32_t color) { return (color & 0xFF000000u) | 0x818081u; }

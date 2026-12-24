@@ -2883,6 +2883,9 @@ STDMETHODIMP IDirect3DDevice9GLES::Clear(DWORD Count, const D3DRECT* pRects, DWO
     if ((Flags & D3DCLEAR_STENCIL) && m_currentDepthBuffer) {
         glClearStencil(static_cast<GLint>(Stencil));
         mask |= GL_STENCIL_BUFFER_BIT;
+    } else if ((mask & GL_DEPTH_BUFFER_BIT) && !m_rtFlip && m_currentDepthBuffer->hasStencil() && !m_rs[D3DRS_STENCILENABLE]) {
+        glClearStencil(0);       // the marks of the last picture's cars (car_shadow.h)
+        mask |= GL_STENCIL_BUFFER_BIT;
     }
     if (!mask) return D3D_OK;
     if (passLog().active) passLog().clears += (mask & GL_COLOR_BUFFER_BIT ? " clear:colour" : " clear:-") + std::string(mask & GL_DEPTH_BUFFER_BIT ? "+depth" : "");
@@ -3160,6 +3163,8 @@ STDMETHODIMP IDirect3DDevice9GLES::SetVertexShaderConstantB(UINT StartRegister, 
     return D3D_OK;
 }
 
+static std::atomic<bool> g_creatingCarEffect{false};
+
 STDMETHODIMP IDirect3DDevice9GLES::CreatePixelShader(const DWORD* pFunction, IDirect3DPixelShader9** ppShader) {
     if (!ppShader || !pFunction) return D3DERR_INVALIDCALL;
     auto* ps = new IDirect3DPixelShader9GLES();
@@ -3167,6 +3172,7 @@ STDMETHODIMP IDirect3DDevice9GLES::CreatePixelShader(const DWORD* pFunction, IDi
         ps->Release();
         return E_FAIL;
     }
+    ps->paintsCar = g_creatingCarEffect.load();
     *ppShader = ps;
     return D3D_OK;
 }
@@ -3568,7 +3574,15 @@ void IDirect3DDevice9GLES::applyRenderStates() {
             glStencilOpSeparate(GL_BACK, glStencilOpFor(m_rs[D3DRS_STENCILFAIL]), glStencilOpFor(m_rs[D3DRS_STENCILZFAIL]), glStencilOpFor(m_rs[D3DRS_STENCILPASS]));
         }
     } else {
-        glDisable(GL_STENCIL_TEST);
+        const bool stencil = !m_rtFlip && m_currentDepthBuffer && m_currentDepthBuffer->hasStencil();
+        const CarStencil role = car_stencil(stencil, false, m_boundPS && m_boundPS->paintsCar, depth && m_rs[D3DRS_ZWRITEENABLE], m_drawingCarShadow);
+        if (role == CarStencil::kNone) { glDisable(GL_STENCIL_TEST); return; }
+        glEnable(GL_STENCIL_TEST);
+        glStencilMask(role == CarStencil::kMark ? kCarStencilBit : 0);
+        for (const GLenum face : {GL_FRONT, GL_BACK}) {
+            glStencilFuncSeparate(face, role == CarStencil::kMark ? GL_ALWAYS : GL_NOTEQUAL, kCarStencilBit, kCarStencilBit);
+            glStencilOpSeparate(face, GL_KEEP, GL_KEEP, role == CarStencil::kMark ? GL_REPLACE : GL_KEEP);
+        }
     }
 }
 
@@ -4257,9 +4271,12 @@ STDMETHODIMP IDirect3DDevice9GLES::DrawPrimitiveUP(D3DPRIMITIVETYPE PrimitiveTyp
             std::memcpy(shadow, pVertexStreamZeroData, sizeof shadow);
             car_shadow_pull(shadow, c, kShadowPull);
             pVertexStreamZeroData = shadow;
+            m_drawingCarShadow = true;
         }
     }
-    if (!prepareDraw(pVertexStreamZeroData, VertexStreamZeroStride, 0)) return D3D_OK;
+    const bool ready = prepareDraw(pVertexStreamZeroData, VertexStreamZeroStride, 0);
+    m_drawingCarShadow = false;
+    if (!ready) return D3D_OK;
     { DrawTimer timer;
     glDrawArrays(convertPrimitiveType(PrimitiveType), 0, primitiveCountToVertexCount(PrimitiveType, PrimitiveCount)); }
     checkGLError("DrawPrimitiveUP", __LINE__);
@@ -4287,6 +4304,8 @@ STDMETHODIMP IDirect3DDevice9GLES::DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE Primi
 }  // namespace d3d9_gles
 
 // Bridge (d3d9_render_thread.inc): a DXT level decoded by a worker thread, uploaded without LockRect/UnlockRect.
+// Bridge (d3d9_bridge.cpp): the pixel shaders made while on belong to the car effect, IDI_CAR_FX.
+void glesCarEffect(bool on) { d3d9_gles::g_creatingCarEffect = on; }
 void glesSetButtonIcon(IDirect3DTexture9* texture, int key) {
     if (texture && texture->GetType() == D3DRTYPE_TEXTURE)
         static_cast<d3d9_gles::IDirect3DTexture9GLES*>(texture)->glObject()->buttonIcon.store(key, std::memory_order_relaxed);

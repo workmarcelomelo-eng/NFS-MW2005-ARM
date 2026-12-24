@@ -741,10 +741,18 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
   15 cm acima da rua (`car_shadow_pull`, `kShadowPull`), medido contra a inclinação da própria sombra. O desenho é reconhecido pela cor 0x818081.
 - **Prova:** com duas colunas da malha enterradas 12 cm de propósito, a parte escondida some do asfalto na maioria das imagens da cena; em
   algumas, com a câmera baixa ou de longe, ainda sobra um pedaço.
-- **Custo:** nenhum medido (29,5 FPS). A sombra pode escurecer até 15 cm da base de um pneu à frente dela.
+- **Custo:** nenhum medido (29,5 FPS). A sombra escurecia até 15 cm da base do carro à frente dela: corrigido em 34.2.
 - O `[SHADOW]` do log conta também os pontos abaixo da rua.
 - **Aprovado pelo usuário** em corrida, no ponto da falha (24/12/2026): 30,2 FPS, pior trecho 29,8, sem erros. Só 8 de 22.200 sombras tinham ponto a mais
   de 20 cm abaixo dos outros (até 25 cm), então quem resolveu foi, ao que tudo indica, a folga de profundidade.
+
+### 34.2 Sombra por cima do carro na garagem (print do usuário, 24/12/2026)
+
+- **O que se via:** corte reto e escuro na parte de baixo das rodas, da saia e do para-choque. Vinha da folga de 34.1, com a câmera baixa.
+- **Correção:** os sombreadores do efeito do carro (`IDI_CAR_FX`) marcam no estêncil (bit 0x80) os pixels que pintam com profundidade, e a sombra
+  não entra neles (`car_stencil`). A folga continua no asfalto. As marcas saem quando o jogo limpa a profundidade.
+- **Prova:** mesmo menu e ângulo do print, antes com o corte e depois limpo.
+- **Custo:** nenhum medido. Cena de benchmark sem limite, duas passagens de cada: 40,3 e 39,0 FPS antes; 39,3 e 39,8 agora.
 
 ## 35. Menu enxuto e ajustes por console (24/12/2026)
 

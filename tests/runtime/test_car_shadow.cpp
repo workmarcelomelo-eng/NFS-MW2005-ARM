@@ -212,4 +212,15 @@ MINI_TEST(CarShadow, TheToneOnlyChangesTheDarkness) {
     EXPECT_EQ(car_shadow_tone(0x00808080u, 2), 0x00808080u);   // none stays none
 }
 
+MINI_TEST(CarShadow, TheCarKeepsTheShadowOff) {   // in the garage it lay over the lower 15 cm of the wheels and the sills
+    // what the car paints with depth is marked, and the shadow stays out of the mark
+    EXPECT_TRUE(car_stencil(true, false, true, true, false) == CarStencil::kMark);
+    EXPECT_TRUE(car_stencil(true, false, false, false, true) == CarStencil::kAvoid);
+    EXPECT_TRUE(car_stencil(true, false, true, false, false) == CarStencil::kNone);    // glass over the car
+    EXPECT_TRUE(car_stencil(true, false, false, true, false) == CarStencil::kNone);    // the road
+    // a draw where the game itself uses the stencil, or a screen without one, is left as it was
+    EXPECT_TRUE(car_stencil(true, true, true, true, false) == CarStencil::kNone);
+    EXPECT_TRUE(car_stencil(false, false, true, true, false) == CarStencil::kNone);
+    EXPECT_TRUE(car_stencil(false, false, false, false, true) == CarStencil::kNone);
+}
 MINI_TEST_MAIN()

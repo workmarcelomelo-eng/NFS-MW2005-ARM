@@ -954,7 +954,7 @@ static void sh_D3DXMatrixInverse(void) {
 /* D3DX9 effects (runtime/guest/d3dx_effect.cpp, MojoShader effect parser): the effect bytes come from the guest
  * PE resource (RT_RCDATA, e.g. IDI_FE_FX), the ID3DXEffect and its pool are guest COM objects of the bridge. */
 extern uint32_t nfs_mw_resource_data(uint32_t module, uint32_t name, uint32_t type, uint32_t* size);
-extern uint32_t nfsD3dxCreateEffect(uint32_t device, const uint8_t* data, uint32_t size, uint32_t pool, uint32_t* outHandle);
+extern uint32_t nfsD3dxCreateEffect(uint32_t device, const uint8_t* data, uint32_t size, uint32_t pool, uint32_t* outHandle, const char* name);
 extern uint32_t nfsD3dxCreateEffectPool(uint32_t* outHandle);
 #define RT_RCDATA_ID 10u
 
@@ -968,7 +968,7 @@ static void sh_D3DXCreateEffectFromResourceA(void) {
     uint32_t data = nfs_mw_resource_data(ARG(1), ARG(2), RT_RCDATA_ID, &size);
     uint32_t hr = E_FAIL_HRESULT;
     if (data && size) {
-        hr = nfsD3dxCreateEffect(ARG(0), (const uint8_t*)gp(data), size, ARG(6), &handle);
+        hr = nfsD3dxCreateEffect(ARG(0), (const uint8_t*)gp(data), size, ARG(6), &handle, ARG(2) > 0xffff ? (const char*)gp(ARG(2)) : "");
     } else {
         ONCE("D3DXCreateEffectFromResourceA", "resource not found in speed.exe: E_FAIL");
     }

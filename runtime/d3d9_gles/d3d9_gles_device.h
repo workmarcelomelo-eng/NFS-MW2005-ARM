@@ -242,6 +242,7 @@ private:
     void traceInputs(UINT firstVertex, UINT vertexCount);
     void noteUnimplemented(const char* what);
     void resetStateDefaults();
+    bool m_drawingCarShadow = false;   // car_shadow.h
     void captureAll(StateBlockData& d, D3DSTATEBLOCKTYPE type);
     void applyBlock(const StateBlockData& d);
     StateBlockData* recording() { return m_recording; }
