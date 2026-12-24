@@ -72,7 +72,7 @@ Edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_SHOW_FPS`: contador de FPS na tela, `1` ligado ou `0` desligado (padrão).
 - `NFSMW_TEXTURE_FILTER`, `NFSMW_WORLD_DETAIL` e as demais opções avançadas de vídeo do jogo: faixas em `nfsmw.cfg`; vazio
   usa o que o nível gráfico define.
-- `NFSMW_MOTION_BLUR`: desfoque de movimento do próprio jogo, `1` ligado; vazio ou `0` desligado (padrão).
+- `NFSMW_MOTION_BLUR`: desfoque de movimento do próprio jogo, `0` desligado (padrão), `1` ligado, que custa uns 10% dos quadros.
 - `NFSMW_SOUND_PARALLEL`: `1` (padrão) roda o som em paralelo com o jogo; `0` faz os dois se revezarem (mais lento e com estalos).
 - `NFSMW_ROTATE`: `90` ou `270`, só se a tela aparecer de lado.
 
