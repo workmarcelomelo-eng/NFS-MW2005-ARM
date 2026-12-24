@@ -174,15 +174,17 @@ MINI_TEST(SettingsMenu, ColoursApplyAtOnceAndStartModern) {
         if (i > 1) EXPECT_TRUE(std::string(s.choices[choiceIndex(s, nullptr)].value) == "0");   // in the middle
     }
     const auto same = [](const picture_look::Values& a, const picture_look::Values& b) { return !std::memcmp(&a, &b, sizeof a); };
-    EXPECT_TRUE(same(pictureLook(), picture_look::values(picture_look::kModern, 1, 0, 0, 0, 0)));
+    EXPECT_TRUE(same(pictureLook(), picture_look::values(picture_look::kModern, 1, 0, 0, 0, 0, 2)));
     state().value[kColors] = 0; state().value[kLights] = 0;
+    EXPECT_TRUE(pictureLook().on == 1.0f);                 // the light in the dark parts works with the game's own colours too
+    state().value[kDarkLight] = 0;
     EXPECT_TRUE(pictureLook().on == 0.0f);                 // the game's own picture, not a copy of it
     state().value[kTemperature] = 4;
     EXPECT_TRUE(pictureLook().on == 1.0f);
     EXPECT_TRUE(pictureLook().gain[0] > 1.0f && pictureLook().gain[2] < 1.0f);   // hotter: more red, less blue
     state().value[kTemperature] = -1;                      // set by hand to something else
     EXPECT_TRUE(pictureLook().on == 0.0f);
-    state().value[kColors] = 1; state().value[kLights] = 1; state().value[kTemperature] = 2;
+    state().value[kColors] = 1; state().value[kLights] = 1; state().value[kTemperature] = 2; state().value[kDarkLight] = 2;
 }
 // The shader's bend of the highlights, with every choice of the menu: it rises, ends near white, and no step of it leaves
 // what the GPU's 16-bit floats hold (65504).
@@ -203,12 +205,30 @@ MINI_TEST(SettingsMenu, HighlightsRiseSmoothlyWithEveryChoice) {
     }
 }
 MINI_TEST(SettingsMenu, OnlyWhatServesThePlayerIsOnTheMenu) {
-    EXPECT_EQ(settings().size(), 22u);
+    EXPECT_EQ(settings().size(), 23u);
     for (const char* fileOnly : {"NFSMW_PACE", "NFSMW_FSR", "NFSMW_GL_THREAD", "NFSMW_SOUND_PARALLEL", "NFSMW_MOTION_BLUR",
                                  "NFSMW_VISUAL_TREATMENT", "NFSMW_CAR_REFLECTION_DETAIL", "NFSMW_CAR_REFLECTION_RATE", "NFSMW_CAR_SHADOW"})
         for (const Setting& s : settings()) EXPECT_FALSE(std::string(s.key) == fileOnly);
     EXPECT_EQ(static_cast<int>(byKey("NFSMW_CAR_SHINE").page), static_cast<int>(kPicturePage));
     EXPECT_EQ(static_cast<int>(byKey("NFSMW_TEXTS").page), static_cast<int>(kMainPage));
+}
+// What look_dark does to a brightness: dark parts gain, none passes one that was brighter, black and bright ones stay.
+MINI_TEST(SettingsMenu, TheDarkPartsGainLightAndKeepTheirOrder) {
+    EXPECT_TRUE(&settings()[kDarkLight] == &byKey("NFSMW_DARK_LIGHT"));
+    EXPECT_TRUE(settings()[kDarkLight].live);
+    float before = 0;
+    for (int choice = 0; choice < 3; ++choice) {
+        const picture_look::DarkLight l = picture_look::darkLight(choice);
+        float last = -1;
+        for (float m = 0; m < 1.2f; m += 0.005f) {
+            const float dark = std::max(1 - m / picture_look::kDarkEnd, 0.0f), y = m * (1 + l.lift * dark * dark);
+            EXPECT_TRUE(y > last && y >= m);
+            if (!choice || m > picture_look::kDarkEnd) EXPECT_TRUE(y == m);
+            last = y;
+        }
+        EXPECT_TRUE(choice ? l.car > before && l.car < 0.5f : l.car == 0 && l.halo == 0);
+        before = l.car;
+    }
 }
 MINI_TEST(SettingsMenu, OneSettingForTheCarsShadow) {
     const Setting& s = byKey("NFSMW_CAR_SHADOW_TONE");

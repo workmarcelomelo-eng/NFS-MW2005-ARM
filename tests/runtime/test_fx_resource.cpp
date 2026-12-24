@@ -16,6 +16,7 @@
 #include "mojoshader.h"
 #include "d3dx_effect_desc.h"
 #include "picture_look.h"
+#include "../../runtime/d3d9_gles/car_light.h"
 
 namespace {
 
@@ -427,13 +428,25 @@ MINI_TEST(FxResource, PictureLookEntersOnlyTheVisualTreatment) {
         const MOJOSHADER_effect* effect = MOJOSHADER_compileEffect(fx.data(), static_cast<unsigned>(fx.size()), nullptr, 0, nullptr, 0, &ctx);
         ASSERT_TRUE(effect != nullptr);
         MOJOSHADER_deleteEffect(effect);
+        int cars = 0;
+        for (const TranslatedShader& t : g_translated) {      // the light on the dark side of a car: every version of it, nothing else
+            std::string glsl = t.glsl;
+            if (lightCarShade(glsl)) {
+                ++cars;
+                EXPECT_TRUE(glsl.find("uniform highp float u_carLight;") < glsl.find("void main()"));
+                EXPECT_FALSE(lightCarShade(glsl));
+            } else {
+                EXPECT_TRUE(glsl == t.glsl);
+            }
+        }
+        EXPECT_EQ(cars, std::strcmp(name, "IDI_CAR_FX") ? 0 : 6);
         int changed = 0;
         for (const TranslatedShader& t : g_translated) {
             std::string glsl = t.glsl;
             if (picture_look::add(glsl)) {
                 ++changed;
                 EXPECT_EQ(t.version, 0xffff0200u);
-                EXPECT_TRUE(glsl.find("uniform vec4 u_look[5];") != std::string::npos);
+                EXPECT_TRUE(glsl.find("uniform vec4 u_look[6];") != std::string::npos);
                 EXPECT_FALSE(picture_look::add(glsl));   // once is enough
             } else {
                 EXPECT_TRUE(glsl == t.glsl);

@@ -14,6 +14,7 @@
 //   D3D orientation.
 // * Fixed-function draws use generated shaders built from the texture-stage states.
 
+#include "car_light.h"
 #include "car_paint.h"
 #include "particle_fade.h"
 #include "picture_look.h"
@@ -369,6 +370,7 @@ private:
                 v.instanceRegisterCount = static_cast<int>(registers.size());
             }
             fadeParticlesNearCamera(src);
+            lightCarShade(src);
             // D3D9 vertex colour outputs that the shader never writes read as opaque white.
             if (src.find("io_10_0") != std::string::npos && src.find("vs_oD0 =") == std::string::npos) {
                 prologue += "\tio_10_0 = vec4(1.0);\n";
@@ -635,6 +637,8 @@ struct LinkedProgram {
     GLint psFloatLoc = -1, psIntLoc = -1, psBoolLoc = -1;
     GLint vpFlipLoc = -1, alphaTestLoc = -1, nearFadeLoc = -1, lookLoc = -1;
     float lastNearFade = -1.0f;   // the far distance
+    GLint carLightLoc = -1;
+    float lastCarLight = -1.0f;
     GLint wvpLoc = -1, rhwLoc = -1, tfactorLoc = -1;
     GLint fogColorLoc = -1, fogParamsLoc = -1, fogRadLoc = -1;
     GLint instanceRegistersLoc = -1;  // nfs_inst of an instanced vertex-shader variant
@@ -776,6 +780,7 @@ public:
         lp.alphaTestLoc = glGetUniformLocation(prog, "u_alphaTest");
         lp.nearFadeLoc = glGetUniformLocation(prog, "u_near");
         lp.lookLoc = glGetUniformLocation(prog, "u_look");
+        lp.carLightLoc = glGetUniformLocation(prog, "u_carLight");
         lp.fogColorLoc = glGetUniformLocation(prog, "u_fogColor");
         lp.fogParamsLoc = glGetUniformLocation(prog, "u_fogParams");
         lp.fogRadLoc = glGetUniformLocation(prog, "u_fogRad");

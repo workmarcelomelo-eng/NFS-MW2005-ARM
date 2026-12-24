@@ -780,3 +780,18 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
 - **Arquivo da 1.1, sem `NFSMW_DEVICE`:** fica como está, menos em console fraco ainda em 1280x720, que recebe o perfil leve; o antigo vai para
   `nfsmw-antes.cfg`.
 - **O perfil leve não foi medido em um R36S.** Os testes usam consoles de mentira (`tests/launcher_test.sh`).
+
+## 36. Luz nas áreas escuras, um HDR simulado (24/12/2026)
+
+- **O que se via (print do usuário):** com o tempo fechado, o carro quase preto e um escurecido borrado em volta dele.
+- **Causa do escurecido em volta (do jogo):** a última passada mede o brilho numa cópia **borrada** da cena (320x180) e multiplica a imagem
+  por um valor da curva: perto de 0,1 onde a vizinhança é escura, 1,0 mais o clarão onde é clara. O carro escuro puxava o chão junto.
+- **Causa do carro preto (do jogo):** cada uma das três luzes chega com 10% na face virada para longe dela, e não há outra luz (34.4).
+- **Correção:** `NFSMW_DARK_LIGHT` ("Luz nas áreas escuras" no menu, muda na hora), sem passada a mais:
+  `0` como no jogo, `1` suave, `2` forte (padrão; `0` no perfil de console mais fraco).
+  - em volta (`picture_look.h`): pixel mais claro que a vizinhança usa o próprio brilho na curva;
+  - partes escuras: ganham luz em proporção ao que têm até 35% de brilho, e o preto continua preto;
+  - carro (`car_light.h`): uma parte de cada luz (15% ou 30% a mais), na cor dela, chega a todas as faces. O lado iluminado não muda.
+- **Medido no console**, saída do esconderijo, original / suave / forte: para-choque azul 8,9,18 / 12,15,29 / 16,22,43.
+- **Custo:** cena de benchmark sem limite, duas passagens: original 41,1 e 39,2 FPS, forte 40,0 e 39,1. Dentro da variação.
+- **Limite:** com `NFSMW_VISUAL_TREATMENT=0` só a luz do carro age.

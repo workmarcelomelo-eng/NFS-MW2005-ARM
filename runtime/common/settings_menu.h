@@ -51,6 +51,7 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_CONTRAST", "Contraste", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_BRIGHTNESS", "Brilho da imagem", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_CAR_SHADOW_TONE", "Sombra do carro", true, 3, {{"original", "Original do jogo"}, {"0", "Escura"}, {"1", "Mais clara"}, {"2", "Clara"}, {"3", "Bem clara"}}, kPicturePage},   // car_shadow.h
+        {"NFSMW_DARK_LIGHT", "Luz nas áreas escuras", true, 2, {{"0", "Original"}, {"1", "Suave"}, {"2", "Forte"}}, kPicturePage},   // picture_look.h, car_light.h
         {"NFSMW_CAR_SHINE", "Brilho da lataria", false, 0, {{"0", "Suave"}, {"1", "Original"}}, kPicturePage},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, resolutions(std::getenv("NFSMW_PANEL_RENDER"))},
@@ -68,7 +69,7 @@ inline const std::vector<Setting>& settings() {
 }
 constexpr int kMaxSettings = 32;
 enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4,
-                 kColors = 5, kLights = 6, kTemperature = 7, kSaturation = 8, kContrast = 9, kBrightness = 10, kCarShadow = 11 };   // the live ones (main.cpp applies the cap and the distant objects)
+                 kColors = 5, kLights = 6, kTemperature = 7, kSaturation = 8, kContrast = 9, kBrightness = 10, kCarShadow = 11, kDarkLight = 12 };   // the live ones (main.cpp applies the cap and the distant objects)
 
 // A yes-or-no setting that only the file has: one value was right for everybody, so it is not on the menu.
 inline bool fileSetting(const char* key, bool byDefault) {
@@ -191,11 +192,16 @@ struct State {
 };
 inline State& state() { static State s; return s; }
 
+inline int darkLightChoice() {
+    const int v = state().value[kDarkLight].load(std::memory_order_relaxed);
+    return v < 0 ? settings()[kDarkLight].byDefault : v;
+}
+
 // What the "Cores e iluminação" page asks of the picture. A value the menu does not offer counts as the default.
 inline picture_look::Values pictureLook() {
     const auto choice = [](Row r) { const int v = state().value[r].load(std::memory_order_relaxed); return v < 0 ? settings()[r].byDefault : v; };
     return picture_look::values(choice(kColors), choice(kLights), choice(kTemperature) - 2, choice(kSaturation) - 2,
-                                choice(kContrast) - 2, choice(kBrightness) - 2);
+                                choice(kContrast) - 2, choice(kBrightness) - 2, darkLightChoice());
 }
 
 inline void moveRow(int d) {
