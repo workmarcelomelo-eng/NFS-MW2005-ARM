@@ -1205,14 +1205,19 @@ static void carShadowMesh() {
         for(int i=0;i<16;++i) { was[i]=point[4*i+2]; none16+=!found[i]; }
         car_shadow_fill(point+2,4,found,body,k->last,at[0],at[1]);
         // One line per 600 shadows, and only if some had points without ground.
-        static uint32_t shadows=0,some=0,all=0; static float most=0;
+        static uint32_t shadows=0,some=0,all=0,sunk=0; static float most=0,deepest=0;
         if(none16&&k->last.lost>=0) {
             ++(none16==16?all:some);
             for(int i=0;i<16;++i) if(!found[i]) most=std::max(most,std::fabs(point[4*i+2]-was[i]));
         }
+        if(k->last.lost>=0) {
+            float down=0;
+            for(int i=0;i<16;++i) if(found[i]) down=std::max(down,point[4*i+2]-was[i]);
+            if(down>0) { ++sunk; deepest=std::max(deepest,down); }
+        }
         if(++shadows==600) {
-            if(some||all) NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","[SHADOW] of %u car shadows %u had points without ground, %u had none; moved by up to %.2f m",shadows,some,all,most);
-            shadows=some=all=0; most=0;
+            if(some||all||sunk) NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","[SHADOW] of %u car shadows %u had points without ground, %u had none; moved by up to %.2f m; %u had points under the road, up to %.2f m",shadows,some,all,most,sunk,deepest);
+            shadows=some=all=sunk=0; most=deepest=0;
         }
     }
     car_shadow_over_steps(point+2,4);
@@ -1229,6 +1234,7 @@ extern "C" void recomp_hook(uint32_t va) {
     }
     if(va==0x0074449Fu) {
         g_eax=car_shadow_tone(g_eax,settings_menu::state().value[settings_menu::kCarShadowTone].load(std::memory_order_relaxed));
+        if(settings_menu::state().on(settings_menu::kCarShadow)) g_eax=car_shadow_mark(g_eax);
         return;
     }
     using namespace audiodiag;

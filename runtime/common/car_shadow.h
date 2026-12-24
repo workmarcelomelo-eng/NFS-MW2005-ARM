@@ -55,6 +55,7 @@ inline void car_shadow_over_steps(float* h, int stride) {
 // by how far they lie under the car, which follows the road. With no point found the last distance serves for a moment.
 // found: which heights are ground; body: height of the car's own plane at each point; x, y: where the car is.
 struct CarShadowLast { float gap = 0, x = 0, y = 0; int lost = -1; };   // lost: frames without ground, -1 never had any
+constexpr float kShadowSunk = 0.2f;     // so far under the others the search found something beneath the road
 constexpr int kShadowLostFrames = 20;
 constexpr float kShadowLostMove = 6;    // metres in one frame: more is no driving
 inline void car_shadow_fill(float* h, int stride, const bool* found, const float* body, CarShadowLast& last, float x, float y) {
@@ -85,8 +86,45 @@ inline void car_shadow_fill(float* h, int stride, const bool* found, const float
     for (int k = 0; k < 16; ++k) if (found[k]) d[m++] = gap[k] - across * (k % 4) - along * (k / 4);
     const float base = middle(d, m);
     last.gap = base + 1.5f * (across + along); last.lost = 0;
-    for (int k = 0; k < 16; ++k) if (!found[k]) h[k * stride] = body[k] + base + across * (k % 4) + along * (k / 4);
+    for (int k = 0; k < 16; ++k) {
+        const float plane = base + across * (k % 4) + along * (k / 4);
+        if (!found[k] || gap[k] < plane - kShadowSunk) h[k * stride] = body[k] + plane;
+    }
 }
+
+// The shadow is drawn 2 cm over the road the game searches, with no margin in depth, and the road it draws is not always that
+// one: where it is higher it covers the shadow. Moving a point straight towards the camera leaves it where it is in the
+// picture and puts it in front. c: the rows that take a point to the screen (clip = dot(point, c[row])); the camera is where x, y and w are 0.
+constexpr float kShadowPull = 0.15f;    // metres of road over it that no longer cover it; and of tyre behind it that it darkens
+constexpr int kShadowVertex = 6;        // x, y, z, colour, texture u and v
+// v: one of the shadow's three strips, 8 points. rise: measured from the road itself, which on a hill may be level with the camera.
+inline void car_shadow_pull(float* v, const float* c, float rise) {
+    const auto cross = [](const float* a, const float* b, float* o) { o[0] = a[1] * b[2] - a[2] * b[1]; o[1] = a[2] * b[0] - a[0] * b[2]; o[2] = a[0] * b[1] - a[1] * b[0]; };
+    const auto dot = [](const float* a, const float* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+    const float *a = c, *b = c + 4, *d = c + 12;
+    float bd[3], da[3], ab[3], eye[3], side[3], length[3], up[3];
+    cross(b, d, bd); cross(d, a, da); cross(a, b, ab);
+    const float det = dot(a, bd);
+    if (!(std::fabs(det) > 1e-6f)) return;
+    for (int k = 0; k < 3; ++k) {
+        eye[k] = -(a[3] * bd[k] + b[3] * da[k] + d[3] * ab[k]) / det;
+        side[k] = v[kShadowVertex + k] - v[k];
+        length[k] = v[6 * kShadowVertex + k] - v[k];
+    }
+    cross(side, length, up);
+    const float size = std::sqrt(dot(up, up)) * (up[2] < 0 ? -1.0f : 1.0f);
+    if (!(std::fabs(size) > 1e-6f)) return;
+    for (int p = 0; p < 8; ++p) {
+        float* q = v + kShadowVertex * p;
+        const float to[3] = {eye[0] - q[0], eye[1] - q[1], eye[2] - q[2]};
+        const float height = dot(to, up) / size;                       // of the camera, over the road here
+        const float t = height > 2 * rise ? rise / height : 0.5f;      // half of the way at most
+        for (int k = 0; k < 3; ++k) q[k] += to[k] * t;
+    }
+}
+// How the drawing side knows the shadow: a colour one step from the game's grey, the same with red and blue swapped.
+inline uint32_t car_shadow_mark(uint32_t color) { return (color & 0xFF000000u) | 0x818081u; }
+inline bool car_shadow_marked(uint32_t color) { return (color & 0xFFFFFFu) == 0x818081u; }
 
 // The shadow's colour with less of its darkness, the top byte: 0 the game's own, 1 to 3 lighter and lighter.
 inline uint32_t car_shadow_tone(uint32_t color, int tone) {

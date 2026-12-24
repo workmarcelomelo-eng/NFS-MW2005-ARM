@@ -4,6 +4,7 @@
 // textures and states. It must not classify meshes, invent materials, read guest memory or
 // substitute textures.
 
+#include "car_shadow.h"
 #include "bench_scene.h"
 #include "d3d9_gles_device.h"
 #include "vkbd.h"
@@ -4243,6 +4244,19 @@ STDMETHODIMP IDirect3DDevice9GLES::DrawPrimitiveUP(D3DPRIMITIVETYPE PrimitiveTyp
     if (!PrimitiveCount) return D3D_OK;
     traceDraw("DPUP", PrimitiveCount);
     if (traceFrame() >= 0 && static_cast<int>(getD3D9PresentCount()) == traceFrame() && traceSkipCurrent("DPUP", PrimitiveCount)) return D3D_OK;
+    // The shadow under a car (a strip of 8 points: position, colour, texture): car_shadow.h.
+    float shadow[8 * kShadowVertex];
+    if (PrimitiveType == D3DPT_TRIANGLESTRIP && PrimitiveCount == 6 && VertexStreamZeroStride == 24 && m_boundVS) {
+        uint32_t color;
+        std::memcpy(&color, static_cast<const uint8_t*>(pVertexStreamZeroData) + 12, 4);
+        if (car_shadow_marked(color)) {
+            float c[16];
+            m_pipelineManager.getVSConstantF(0, c, 4);
+            std::memcpy(shadow, pVertexStreamZeroData, sizeof shadow);
+            car_shadow_pull(shadow, c, kShadowPull);
+            pVertexStreamZeroData = shadow;
+        }
+    }
     if (!prepareDraw(pVertexStreamZeroData, VertexStreamZeroStride, 0)) return D3D_OK;
     { DrawTimer timer;
     glDrawArrays(convertPrimitiveType(PrimitiveType), 0, primitiveCountToVertexCount(PrimitiveType, PrimitiveCount)); }

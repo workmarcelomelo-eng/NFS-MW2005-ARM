@@ -139,6 +139,65 @@ MINI_TEST(CarShadow, NoGroundAtAllFollowsTheCarForAMoment) {
     for (int n = 0; n < 60; ++n) { far = laid(w, 0, [](int, int) { return true; }); car_shadow_fill(far.h, 1, far.found, far.body, last, 11.5f, 20); }
     for (int k = 0; k < 16; ++k) EXPECT_TRUE(far.h[k] == was.h[k]);
 }
+// Ground found, but of something under the road: that part of the shadow was buried, with straight edges (photo of 24/12).
+MINI_TEST(CarShadow, PointsFarUnderTheOthersComeBackToTheRoad) {
+    bool (*lost[])(int, int) = {[](int i, int j) { return i == 3 && j == 3; }, [](int i, int) { return i == 3; }, [](int i, int j) { return i == 3 && j != 1; },
+                                [](int, int j) { return j == 0; }};
+    for (float gx : {0.0f, 0.15f, -0.25f}) for (float gy : {0.0f, 0.2f, -0.35f}) for (float down : {0.25f, 0.45f, 1.0f, 2.0f, 12.0f}) for (auto which : lost) {
+        const World w{gx, gy, 0, 9, 0};
+        Laid l = laid(w, 0.03f, which);
+        for (int j = 0; j < 4; ++j) for (int i = 0; i < 4; ++i) if (which(i, j)) { l.found[4 * j + i] = true; l.h[4 * j + i] = w.ground(px(i), py(j)) - down; }
+        CarShadowLast last;
+        float hidden, highest;
+        car_shadow_fill(l.h, 1, l.found, l.body, last, 0, 0);
+        look(w, l.h, hidden, highest);
+        EXPECT_TRUE(hidden < 0.001f); EXPECT_TRUE(highest < 0.03f);
+    }
+}
+// Nearer to the camera and at the same place of the picture: the road drawn a little above the one searched does not cover it.
+MINI_TEST(CarShadow, PullingMovesTowardsTheCameraOnly) {
+    // a camera at (10, -6, 3) looking along y and down: right, up, forward; projection with near 0.5, far 5000
+    const float eye[3] = {10, -6, 3}, f[3] = {0, 0.9539f, -0.3f}, u[3] = {0, 0.3f, 0.9539f}, r[3] = {1, 0, 0};
+    const float a = 5000 / (5000 - 0.5f), b = -0.5f * a;
+    float c[16];
+    const auto row = [&](int k, const float* v, float scale, float add) { for (int i = 0; i < 3; ++i) c[4 * k + i] = v[i] * scale; c[4 * k + 3] = -(v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2]) * scale + add; };
+    row(0, r, 1.3f, 0); row(1, u, 1.8f, 0); row(2, f, a, b); row(3, f, 1, 0);
+    const auto clip = [&](const float* p, int k) { return c[4 * k] * p[0] + c[4 * k + 1] * p[1] + c[4 * k + 2] * p[2] + c[4 * k + 3]; };
+    // Strips as the game draws them, 8 points of 6 numbers, on a flat road, on one that rises away from the camera until it is as
+    // high as the camera, and on one that leans.
+    for (float gx : {0.0f, 0.3f}) for (float gy : {0.0f, 0.12f, 0.3f}) for (float y : {0.0f, 8.0f, 30.0f}) for (bool turned : {false, true}) {
+        float v[48], was[48];
+        for (int k = 0; k < 8; ++k) {
+            const float x = 9 + (k & 1) * 0.6f, z = y + (k / 2) * 1.6f;
+            float* q = v + 6 * k;
+            q[0] = turned ? 18.6f - x : x; q[1] = z; q[2] = gx * (q[0] - 10) + gy * (z + 6); q[3] = 7; q[4] = 8; q[5] = 9;
+        }
+        std::copy(v, v + 48, was);
+        car_shadow_pull(v, c, 0.15f);
+        const float up = 1 / std::sqrt(1 + gx * gx + gy * gy);
+        for (int k = 0; k < 8; ++k) {
+            const float *q = v + 6 * k, *o = was + 6 * k;
+            const float over = (q[2] - gx * (q[0] - 10) - gy * (q[1] + 6)) * up;     // from the road, not in height
+            EXPECT_TRUE(std::fabs(over - 0.15f) < 0.005f);
+            for (int e : {0, 1}) EXPECT_TRUE(std::fabs(clip(q, e) / clip(q, 3) - clip(o, e) / clip(o, 3)) < 0.002f);
+            EXPECT_TRUE(clip(q, 2) / clip(q, 3) < clip(o, 2) / clip(o, 3));
+            EXPECT_TRUE(q[3] == 7 && q[4] == 8 && q[5] == 9);
+        }
+    }
+    float close[48], same[48];
+    for (int k = 0; k < 8; ++k) { close[6 * k] = 9.7f + (k & 1) * 0.6f; close[6 * k + 1] = -5.8f + (k / 2) * 0.1f; close[6 * k + 2] = 2.9f; }
+    std::copy(close, close + 48, same);
+    car_shadow_pull(close, c, 0.15f);                                  // never up to or past the camera
+    for (int k = 0; k < 8; ++k) EXPECT_TRUE(close[6 * k + 2] < 2.96f);
+    const float zero[16] = {}; car_shadow_pull(same, zero, 0.15f);     // no camera: left alone
+    for (int k = 0; k < 8; ++k) EXPECT_TRUE(same[6 * k + 2] == 2.9f);
+}
+MINI_TEST(CarShadow, OnlyTheMarkedColourIsTheShadow) {
+    const uint32_t c = car_shadow_mark(0xDC808080u);
+    EXPECT_EQ(c >> 24, 0xDCu);
+    EXPECT_TRUE(car_shadow_marked(c)); EXPECT_FALSE(car_shadow_marked(0xDC808080u)); EXPECT_FALSE(car_shadow_marked(0xFFFFFFFFu));
+    EXPECT_TRUE(car_shadow_marked((c & 0xFF00FF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu)));     // the game swaps red and blue on the way
+}
 MINI_TEST(CarShadow, TheToneOnlyChangesTheDarkness) {
     const uint32_t game = 0xDC808080u;
     EXPECT_EQ(car_shadow_tone(game, 0), game);

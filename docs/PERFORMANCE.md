@@ -731,3 +731,15 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
   distância entre carro e chão, por até 20 quadros. Pontos com chão não mudam.
 - **Descartado na cena:** a rua desenhada estar acima da calculada. A parte escondida da sombra, pintada de vermelho, só apareceu sobre objetos à frente dela.
 - **Limite:** a cena tem pouca ladeira e o carro não salta. O log diz quantas sombras foram corrigidas (`[SHADOW]`), para conferir em corrida.
+
+### 34.1 Faixa da sombra enterrada (foto do usuário, 24/12/2026)
+
+- A correção acima não resolveu a falha vista na corrida: com o carro inclinado sumia uma faixa da malha, com borda reta. Só 352 de 29.400 sombras
+  tinham ponto sem chão. Hipótese: ali a busca acha um chão mais baixo que o asfalto desenhado. Não foi medido no local da foto.
+- **Ponto mais de 20 cm abaixo do plano dos outros** volta para o plano (`kShadowSunk`).
+- **Folga de profundidade:** o jogo desenha a sombra sem nenhuma. Agora cada ponto anda em direção à câmera, sem sair do lugar na imagem, como se estivesse
+  15 cm acima da rua (`car_shadow_pull`, `kShadowPull`), medido contra a inclinação da própria sombra. O desenho é reconhecido pela cor 0x818081.
+- **Prova:** com duas colunas da malha enterradas 12 cm de propósito, a parte escondida some do asfalto na maioria das imagens da cena; em
+  algumas, com a câmera baixa ou de longe, ainda sobra um pedaço.
+- **Custo:** nenhum medido (29,5 FPS). A sombra pode escurecer até 15 cm da base de um pneu à frente dela.
+- O `[SHADOW]` do log conta também os pontos abaixo da rua.
