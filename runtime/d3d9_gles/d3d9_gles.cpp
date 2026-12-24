@@ -2886,6 +2886,7 @@ STDMETHODIMP IDirect3DDevice9GLES::Clear(DWORD Count, const D3DRECT* pRects, DWO
     } else if ((mask & GL_DEPTH_BUFFER_BIT) && !m_rtFlip && m_currentDepthBuffer->hasStencil() && !m_rs[D3DRS_STENCILENABLE]) {
         glClearStencil(0);       // the marks of the last picture's cars (car_shadow.h)
         mask |= GL_STENCIL_BUFFER_BIT;
+        m_carMarks = {};
     }
     if (!mask) return D3D_OK;
     if (passLog().active) passLog().clears += (mask & GL_COLOR_BUFFER_BIT ? " clear:colour" : " clear:-") + std::string(mask & GL_DEPTH_BUFFER_BIT ? "+depth" : "");
@@ -3576,6 +3577,12 @@ void IDirect3DDevice9GLES::applyRenderStates() {
     } else {
         const bool stencil = !m_rtFlip && m_currentDepthBuffer && m_currentDepthBuffer->hasStencil();
         const CarStencil role = car_stencil(stencil, false, m_boundPS && m_boundPS->paintsCar, depth && m_rs[D3DRS_ZWRITEENABLE], m_drawingCarShadow);
+        if (stencil && m_carMarks.stale(role, depth && m_rs[D3DRS_ZWRITEENABLE])) {
+            glDisable(GL_SCISSOR_TEST);
+            glStencilMask(0xFF);
+            glClearStencil(0);
+            glClear(GL_STENCIL_BUFFER_BIT);
+        }
         if (role == CarStencil::kNone) { glDisable(GL_STENCIL_TEST); return; }
         glEnable(GL_STENCIL_TEST);
         glStencilMask(role == CarStencil::kMark ? kCarStencilBit : 0);

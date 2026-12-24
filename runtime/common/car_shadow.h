@@ -130,6 +130,18 @@ inline CarStencil car_stencil(bool hasStencil, bool gameUsesIt, bool carPaint, b
     if (!hasStencil || gameUsesIt) return CarStencil::kNone;
     return shadow ? CarStencil::kAvoid : carPaint && writesDepth ? CarStencil::kMark : CarStencil::kNone;
 }
+// Marks from before the world was drawn are not the car's: the safe house first paints it mirrored under the floor. stale() is told
+// of every draw to the screen; true = clear the marks before this one. In the street the cars come after the world: never.
+struct CarMarks {
+    bool any = false, covered = false;
+    bool stale(CarStencil role, bool writesDepth) {
+        if (role == CarStencil::kNone) covered = covered || (any && writesDepth);
+        if (role != CarStencil::kMark) return false;
+        const bool old = covered;
+        any = true; covered = false;
+        return old;
+    }
+};
 // How the drawing side knows the shadow: a colour one step from the game's grey, the same with red and blue swapped.
 inline uint32_t car_shadow_mark(uint32_t color) { return (color & 0xFF000000u) | 0x818081u; }
 inline bool car_shadow_marked(uint32_t color) { return (color & 0xFFFFFFu) == 0x818081u; }

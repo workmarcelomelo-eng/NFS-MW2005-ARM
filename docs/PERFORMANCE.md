@@ -754,6 +754,21 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
 - **Prova:** mesmo menu e ângulo do print, antes com o corte e depois limpo.
 - **Custo:** nenhum medido. Cena de benchmark sem limite, duas passagens de cada: 40,3 e 39,0 FPS antes; 39,3 e 39,8 agora.
 
+### 34.3 Sombra cortada no chão do esconderijo (print do usuário, 24/12/2026)
+
+- **O que se via:** atrás do carro, no esconderijo da carreira, a sombra terminava num arco nítido. Defeito criado pela correção 34.2.
+- **Causa (desenhos de um quadro, `NFSMW_TRACE_FRAME`):** ali o jogo pinta o carro espelhado sob o piso, depois o cenário, depois o carro. As marcas
+  do espelhado ficavam no chão e a sombra não entrava nelas. Na rua a ordem é mundo, carros, sombras.
+- **Correção:** `CarMarks` (`car_shadow.h`): marcas feitas antes do cenário são apagadas quando o carro começa a ser pintado.
+- **Prova:** mesma tela no console, antes com o arco e depois com a sombra inteira; rodas e saia continuam limpas.
+- **Custo:** nada muda no quadro da rua que foi registrado (nenhuma marca antes do mundo); o FPS não foi medido de novo.
+
+### 34.4 Lataria escura embaixo com o reflexo ligado (print do usuário, 24/12/2026): é do jogo
+
+- Para-choque azul-escuro no esconderijo: média 7, 7, 12 (de 255) com as cores do port e 8, 8, 9 com as originais.
+- A pintura não tem luz ambiente: cada uma das três luzes chega com 10% na face virada para longe dela, multiplicada pelo sombreado de fábrica da peça.
+  O reflexo quase some na face virada para a câmera. Nada foi alterado.
+
 ## 35. Menu enxuto e ajustes por console (24/12/2026)
 
 - **Menu:** de 31 para 22 opções. Só no arquivo: ritmo, FSR, vídeo em núcleo separado, som em paralelo, desfoque, tratamento de cor e os dois

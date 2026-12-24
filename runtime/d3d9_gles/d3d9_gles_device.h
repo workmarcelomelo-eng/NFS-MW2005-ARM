@@ -2,6 +2,7 @@
 
 #include "d3d9_gles.h"
 #include "guest_resolution.h"
+#include "car_shadow.h"
 #include "d3d9_gles_state.h"
 #include "d3d9_gles_resources.h"
 #include "d3d9_gles_shaders.h"
@@ -243,6 +244,7 @@ private:
     void noteUnimplemented(const char* what);
     void resetStateDefaults();
     bool m_drawingCarShadow = false;   // car_shadow.h
+    CarMarks m_carMarks;
     void captureAll(StateBlockData& d, D3DSTATEBLOCKTYPE type);
     void applyBlock(const StateBlockData& d);
     StateBlockData* recording() { return m_recording; }

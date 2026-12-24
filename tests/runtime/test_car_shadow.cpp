@@ -223,4 +223,24 @@ MINI_TEST(CarShadow, TheCarKeepsTheShadowOff) {   // in the garage it lay over t
     EXPECT_TRUE(car_stencil(false, false, true, true, false) == CarStencil::kNone);
     EXPECT_TRUE(car_stencil(false, false, false, false, true) == CarStencil::kNone);
 }
+MINI_TEST(CarShadow, TheMirroredCarUnderAFloorKeepsNothingOff) {
+    // The safe house paints the car upside down under its shiny floor, then the room, then the car itself. The marks of
+    // the first cut the shadow on the floor off: they go before the car itself is marked.
+    CarMarks marks;
+    EXPECT_FALSE(marks.stale(CarStencil::kMark, true));    // the mirrored car
+    EXPECT_FALSE(marks.stale(CarStencil::kMark, true));
+    EXPECT_FALSE(marks.stale(CarStencil::kNone, true));    // the room
+    EXPECT_FALSE(marks.stale(CarStencil::kNone, false));   // its floor, see-through
+    EXPECT_TRUE(marks.stale(CarStencil::kMark, true));     // the car: once
+    EXPECT_FALSE(marks.stale(CarStencil::kMark, true));
+    EXPECT_FALSE(marks.stale(CarStencil::kAvoid, false));
+    // The street: the world, then all cars, their shadows and glass in between. Nothing is cleared.
+    marks = {};
+    EXPECT_FALSE(marks.stale(CarStencil::kNone, true));
+    for (int car = 0; car < 3; ++car) {
+        EXPECT_FALSE(marks.stale(CarStencil::kMark, true));
+        EXPECT_FALSE(marks.stale(CarStencil::kAvoid, false));
+        EXPECT_FALSE(marks.stale(CarStencil::kNone, false));
+    }
+}
 MINI_TEST_MAIN()
