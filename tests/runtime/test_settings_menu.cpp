@@ -4,7 +4,10 @@
 #include "graphics_level.h"
 #include "durable_file.h"
 #include <fcntl.h>
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <string>
 using namespace settings_menu;
 
@@ -188,6 +191,24 @@ MINI_TEST(SettingsMenu, ColoursApplyAtOnceAndStartModern) {
     state().value[kTemperature] = -1;                      // set by hand to something else
     EXPECT_TRUE(pictureLook().on == 0.0f);
     state().value[kColors] = 1; state().value[kLights] = 1; state().value[kTemperature] = 2;
+}
+// The shader's bend of the highlights, with every choice of the menu: it rises, ends near white, and no step of it leaves
+// what the GPU's 16-bit floats hold (65504).
+MINI_TEST(SettingsMenu, HighlightsRiseSmoothlyWithEveryChoice) {
+    for (int palette = 0; palette < 4; ++palette) for (int lights = 0; lights < 3; ++lights) {
+        const picture_look::Values v = picture_look::values(palette, lights, 0, 0, 0, 0);
+        float last = 0.0f;
+        for (float top = 0.004f; top < 5.0f; top += 0.01f) {
+            const float over = std::max(top - v.knee, 0.0f) * (1.0f / (1.001f - v.knee));
+            const float bent = std::min(top, v.knee) * (1.0f + over) + (1.001f - v.knee) * over * (1.0f + over * v.white);
+            EXPECT_TRUE(bent < 1000.0f);
+            const float y = bent / (1.0f + over);
+            EXPECT_TRUE(y >= last);
+            if (lights == 0 || top < v.knee) EXPECT_TRUE(std::fabs(y - top) < 0.001f);   // left alone
+            else if (top < 1.8f) EXPECT_TRUE(y < 1.0f);                                  // still shows a shape
+            last = y;
+        }
+    }
 }
 MINI_TEST(SettingsMenu, EmptyValueGoesBackToTheLevel) {
     EXPECT_TRUE(withSetting("NFSMW_RAIN=0\n", byKey("NFSMW_RAIN"), "") == "NFSMW_RAIN=\n");

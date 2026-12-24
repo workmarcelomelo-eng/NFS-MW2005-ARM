@@ -16,8 +16,9 @@ constexpr int kVectors = 5;
 struct Values {
     float tint[3], on;                             // factors of the light's colour (c5); on = 0: the game's picture
     float bloom, desaturation, warm, red;          // factors of c2 and c6; how much yellow the scene loses, and of it red
-    float gain[3], knee;                           // colour balance and brightness; where highlights start to bend (1 = never)
-    float shadow[3], white;                        // added to the dark parts; the brightness that comes out as 1
+    float gain[3], knee;                           // colour balance and brightness; where highlights start to bend (8 = never)
+    float shadow[3], white;                        // added to the dark parts; how the bend ends: 1 / m^2, m = the brightness that comes
+                                                   // out as 1, counted from the knee in units of what is left above it
     float saturation, contrast, split, even;       // split: the game's picture left of this x (NFSMW_LOOK_SPLIT)
                                                    // even: draws red to green where yellow left, or asphalt turns pink
 };
@@ -44,8 +45,9 @@ inline Values values(int palette, int lights, int temperature, int saturation, i
     v.bloom = lights == 0 ? 1.0f : lights == 1 ? 0.85f : 0.65f;
     v.desaturation = l.desaturation; v.warm = l.warm; v.red = l.red;
     v.gain[0] = level * (1.0f + heat); v.gain[1] = level; v.gain[2] = level * (1.0f - heat);
-    v.knee = lights == 0 ? 1.0f : lights == 1 ? 0.60f : 0.50f;
-    v.white = lights == 2 ? 2.2f : 1.9f;
+    v.knee = lights == 0 ? 8.0f : lights == 1 ? 0.60f : 0.50f;
+    const float most = lights == 0 ? 1.0f : ((lights == 2 ? 2.2f : 1.9f) - v.knee) / (1.0f - v.knee);
+    v.white = 1.0f / (most * most);
     for (int i = 0; i < 3; ++i) v.shadow[i] = l.shadow[i];
     v.saturation = l.saturation + 0.12f * step(saturation);
     v.contrast = l.contrast + 0.14f * step(contrast);
@@ -53,51 +55,55 @@ inline Values values(int palette, int lights, int temperature, int saturation, i
     return v;
 }
 
-// Rewrites the shader of that pass; any other one is left alone (false).
-inline bool add(std::string& glsl) {
-    const std::string c2 = "#define ps_c2 ps_uniforms_vec4[2]", c5 = "#define ps_c5 ps_uniforms_vec4[5]", c6 = "#define ps_c6 ps_uniforms_vec4[6]";
+// Rewrites the shader of that pass; any other one is left alone (false). It runs for every pixel of the screen, so what is
+// the same for all of them stays in expressions of uniforms alone, which the driver works out once per draw.
+// split: also compile the comparison of NFSMW_LOOK_SPLIT.
+inline bool add(std::string& glsl, bool split = false) {
+    const std::string c2 = "#define ps_c2 ps_uniforms_vec4[2]", c3 = "#define ps_c3 ps_uniforms_vec4[3]",
+                      c5 = "#define ps_c5 ps_uniforms_vec4[5]", c6 = "#define ps_c6 ps_uniforms_vec4[6]";
     const std::string scene = "\tps_r1 = texture2D(ps_s0, ps_t0.xy);\n", out = "\tps_oC0 = ps_r0;", main = "void main()\n{\n";
-    for (const std::string& s : {c2, c5, c6, scene, out, main, std::string("ps_r3.xyz = (ps_c6.xxx * ps_r1.xyz) + ps_r0.www;"),
-                                 std::string("ps_r0.w = ps_r2.y * ps_c2.x;"), std::string("ps_r4.xyz = ps_r0.www * ps_c5.xyz;")}) {
+    for (const std::string& s : {c2, c3, c5, c6, scene, out, main, std::string("ps_r3.xyz = (ps_c6.xxx * ps_r1.xyz) + ps_r0.www;"),
+                                 std::string("ps_r0.w = ps_r2.y * ps_c2.x;"), std::string("ps_r4.xyz = ps_r0.www * ps_c5.xyz;"),
+                                 std::string("ps_r1.xyz = ps_r1.xyz * ps_c3.xxx;")}) {
         const size_t at = glsl.find(s);
         if (at == std::string::npos || glsl.find(s, at + 1) != std::string::npos) return false;
     }
     const auto swap = [&](const std::string& from, const std::string& to) { glsl.replace(glsl.find(from), from.size(), to); };
-    swap(c2, "#define ps_c2 look_c2"); swap(c5, "#define ps_c5 look_c5"); swap(c6, "#define ps_c6 look_c6");
+    const std::string on = split ? "u_look[0].w > 0.0 && ps_t0.x >= u_look[4].z" : "u_look[0].w > 0.0";
+    // With the game's picture chosen every factor here is exactly 1.
+    swap(c2, "#define ps_c2 (ps_uniforms_vec4[2] * u_look[1].x)");
+    swap(c5, "#define ps_c5 (ps_uniforms_vec4[5] * vec4(u_look[0].rgb, 1.0))");
+    swap(c6, "#define ps_c6 vec4(ps_uniforms_vec4[6].x + ps_uniforms_vec4[6].y * (1.0 - u_look[1].y), ps_uniforms_vec4[6].y * u_look[1].y, 0.0, 0.0)");
+    if (split) {
+        glsl.replace(glsl.find("ps_c2 (ps_uniforms_vec4[2] * u_look[1].x)"), 41, "ps_c2 (ps_uniforms_vec4[2] * (look_on ? u_look[1].x : 1.0))");
+        swap("vec4(u_look[0].rgb, 1.0)", "(look_on ? vec4(u_look[0].rgb, 1.0) : vec4(1.0))");
+        swap("ps_uniforms_vec4[6].y * (1.0 - u_look[1].y)", "ps_uniforms_vec4[6].y * (look_on ? 1.0 - u_look[1].y : 0.0)");
+        swap("ps_uniforms_vec4[6].y * u_look[1].y", "ps_uniforms_vec4[6].y * (look_on ? u_look[1].y : 1.0)");
+    }
     swap(out, "\tif (look_on) ps_r0.xyz = look_finish(ps_r0.xyz);\n" + out);
     swap(scene, scene + "\tif (look_on) ps_r1.xyz = look_scene(ps_r1.xyz);\n");
     swap(main,
          "uniform vec4 u_look[5];\n"
-         "vec4 look_c2, look_c5, look_c6;\n"
-         "bool look_on;\n"
          // Takes yellow out of greyish things (asphalt, concrete, sky); a yellow car is far from grey and keeps most of it.
          "vec3 look_scene(vec3 c) {\n"
-         "\tfloat top = max(max(c.r, c.g), 0.004);\n"
          "\tfloat yellow = max(min(c.r, c.g) - c.b, 0.0);\n"
-         "\tyellow *= (1.0 - yellow / top) * u_look[1].z;\n"
-         "\tfloat red = max(c.r - c.g, 0.0) * min(yellow / top * u_look[4].w, 1.0);\n"
-         "\treturn vec3(c.r - yellow * u_look[1].w - red, c.g, c.b + yellow);\n"
+         "\tfloat share = yellow / max(max(c.r, c.g), 0.004);\n"
+         "\tshare = (share - share * share) * u_look[1].z;\n"
+         "\tyellow = share * max(c.r, c.g);\n"
+         "\tc.r -= yellow * u_look[1].w + max(c.r - c.g, 0.0) * min(share * u_look[4].w, 1.0);\n"
+         "\tc.b += yellow;\n"
+         "\treturn c;\n"
          "}\n"
          // Highlights bend towards white level instead of being cut, all three colours together so that they keep their hue.
          "vec3 look_finish(vec3 c) {\n"
-         "\tc = max(c, 0.0) * u_look[2].rgb;\n"
-         "\tfloat top = max(max(c.r, c.g), c.b), knee = u_look[2].w;\n"
-         "\tif (top > knee && knee < 0.99) {\n"
-         "\t\tfloat room = 1.0 - knee, over = (top - knee) / room, most = (u_look[3].w - knee) / room;\n"
-         "\t\tc *= (knee + room * over * (1.0 + over / (most * most)) / (1.0 + over)) / top;\n"
-         "\t}\n"
-         "\tfloat light = dot(c, vec3(0.2126, 0.7152, 0.0722)), dark = clamp(1.0 - light, 0.0, 1.0);\n"
-         "\tc = clamp(mix(vec3(light), c, u_look[4].x) + u_look[3].rgb * dark * dark, 0.0, 1.0);\n"
-         "\treturn c + (c * c * (3.0 - 2.0 * c) - c) * u_look[4].y;\n"
-         "}\n" + main +
-         "\tlook_c2 = ps_uniforms_vec4[2]; look_c5 = ps_uniforms_vec4[5]; look_c6 = ps_uniforms_vec4[6];\n"
-         "\tlook_on = u_look[0].w > 0.0 && ps_t0.x >= u_look[4].z;\n"
-         "\tif (look_on) {\n"
-         "\t\tlook_c2.x *= u_look[1].x;\n"
-         "\t\tlook_c5.rgb *= u_look[0].rgb;\n"
-         "\t\tlook_c6.x += look_c6.y * (1.0 - u_look[1].y);\n"
-         "\t\tlook_c6.y *= u_look[1].y;\n"
-         "\t}\n");
+         "\tc *= u_look[2].rgb;\n"
+         "\tfloat top = max(max(c.r, c.g), max(c.b, 0.004)), knee = u_look[2].w;\n"
+         "\tfloat over = max(top - knee, 0.0) * (1.0 / (1.001 - knee));\n"
+         "\tc *= (min(top, knee) * (1.0 + over) + (1.001 - knee) * over * (1.0 + over * u_look[3].w)) / (top + top * over);\n"
+         "\tfloat light = dot(c, vec3(0.2126, 0.7152, 0.0722)), dark = 1.0 - min(light, 1.0);\n"
+         "\tc = clamp(c * u_look[4].x + light * (1.0 - u_look[4].x) + u_look[3].rgb * (dark * dark), 0.0, 1.0);\n"
+         "\treturn c + c * (c * (3.0 - 2.0 * c) - 1.0) * u_look[4].y;\n"
+         "}\n" + main + "\tbool look_on = " + on + ";\n");
     return true;
 }
 

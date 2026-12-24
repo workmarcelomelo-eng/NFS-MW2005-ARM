@@ -666,5 +666,14 @@ os cálculos são os do jogo. `NFSMW_LOOK_SPLIT=0.5` mostra a imagem do jogo na 
 
 O shader ps_1_1 da mesma passada ("Tratamento de cor: Baixo", nas opções avançadas) não é alterado: com ele a paleta não age.
 
-Custo, mesma cena, ordem A B B A, sem limite: cores originais 50,2 / 49,6 FPS, modernas 49,8 / 49,2. Dentro da variação entre rodadas.
+Custo na mesma cena, original contra moderna:
+
+| | Original | Moderna |
+|---|---|---|
+| 960x540, nível 2, sem limite (2 rodadas cada) | 50,2 / 49,6 FPS | 49,8 / 49,2 FPS |
+| 1280x720, nível 1, sem limite (3 e 4 rodadas) | 43,7 / 43,2 / 43,3 | 43,7 / 41,1 / 41,4 / 40,5 |
+| Padrão do pacote: 1280x720, nível 1, limite de 30 (1 e 2 rodadas, média da cena inteira) | 28,5 | 28,1 / 27,8 |
+
+Em 1280x720 são uns 4% sem limite, porque a conta é feita por pixel. A linha de 960x540 é de antes de enxugar o shader.
+
 Pixels estourados (acima de 97% de brilho) em seis quadros: até 40% no original, 0% na moderna.

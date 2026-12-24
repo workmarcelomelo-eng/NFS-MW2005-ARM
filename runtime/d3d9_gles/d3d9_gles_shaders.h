@@ -413,7 +413,7 @@ private:
             // NFSMW_CAR_SHINE=1: the game's own reflection sum on the car paint (car_paint.h).
             static const bool gameShine = [] { const char* e = std::getenv("NFSMW_CAR_SHINE"); return e && *e == '1'; }();
             if (!gameShine) softenCarReflection(src);
-            picture_look::add(src);
+            picture_look::add(src, std::getenv("NFSMW_LOOK_SPLIT") != nullptr);
             const uint32_t fogMode = (key >> kFogShift) & 7u;
             const char* prec = "precision mediump float;";
             size_t precisionPos = src.find(prec);
