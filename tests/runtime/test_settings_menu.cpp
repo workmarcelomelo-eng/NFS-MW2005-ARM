@@ -183,6 +183,8 @@ MINI_TEST(SettingsMenu, ColoursApplyAtOnceAndStartModern) {
     }
     EXPECT_TRUE(std::string(settings()[kCarShadow].key) == "NFSMW_CAR_SHADOW");
     EXPECT_TRUE(settings()[kCarShadow].live && state().on(kCarShadow));
+    EXPECT_TRUE(std::string(settings()[kCarShadowTone].key) == "NFSMW_CAR_SHADOW_TONE");
+    EXPECT_TRUE(settings()[kCarShadowTone].live);
     const auto same = [](const picture_look::Values& a, const picture_look::Values& b) { return !std::memcmp(&a, &b, sizeof a); };
     EXPECT_TRUE(same(pictureLook(), picture_look::values(picture_look::kModern, 1, 0, 0, 0, 0)));
     state().value[kColors] = 0; state().value[kLights] = 0;

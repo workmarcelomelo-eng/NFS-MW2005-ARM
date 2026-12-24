@@ -1175,6 +1175,7 @@ recomp_func_t lookupImportLocked(uint32_t va) {
 // Host hook for the lifted code (config/hooks-<sha1>.txt -> RECOMP_HOOK).
 //   0x0074443C sub_00743EA0 (the shadow under a car): the 16 points at esp+0x130 (x, y, height, w) have their heights;
 //              car_shadow.h raises the ones beside a kerb (menu: "Sombra do carro").
+//   0x0074449F the same shadow: its colour is in eax, how dark it is in the top byte (menu: "Tom da sombra do carro").
 // The others only work with NFSMW_AUDIO_DIAG=1: they read guest registers and memory and print, and never write either:
 //   0x0081C0B5 sub_0081BED4, obj[0x118] != 0, about to call sub_00821A97(obj[4], obj+0x108)   esi=obj
 //   0x0081C977 sub_0081C930 (init), the caller's buffer is [ebp+0x14], its size [ebp+0x18]
@@ -1183,6 +1184,10 @@ recomp_func_t lookupImportLocked(uint32_t va) {
 extern "C" void recomp_hook(uint32_t va) {
     if(va==0x0074443Cu) {
         if(settings_menu::state().on(settings_menu::kCarShadow)) car_shadow_over_steps(reinterpret_cast<float*>(g_mem_base+g_esp+0x138u),4);
+        return;
+    }
+    if(va==0x0074449Fu) {
+        g_eax=car_shadow_tone(g_eax,settings_menu::state().value[settings_menu::kCarShadowTone].load(std::memory_order_relaxed));
         return;
     }
     using namespace audiodiag;

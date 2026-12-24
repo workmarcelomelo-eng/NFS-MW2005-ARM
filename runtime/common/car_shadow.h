@@ -8,6 +8,7 @@
 // game's own heights.
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 constexpr float kShadowStep = 0.4f;     // a kerb; what is higher is a wall and the shadow does not climb it
 constexpr float kShadowNear = 2.5f;     // further from the others than this is no ground (the game's "none here")
@@ -47,4 +48,11 @@ inline void car_shadow_over_steps(float* h, int stride) {
         }
         if (rise > 0) h[k * stride] = z[k] + rise;
     }
+}
+
+// The shadow's colour with less of its darkness, the top byte: 0 the game's own, 1 to 3 lighter and lighter.
+inline uint32_t car_shadow_tone(uint32_t color, int tone) {
+    constexpr uint32_t percent[] = {100, 75, 55, 35};
+    if (tone < 1 || tone > 3) return color;
+    return (color & 0xFFFFFFu) | ((color >> 24) * percent[tone] / 100) << 24;
 }

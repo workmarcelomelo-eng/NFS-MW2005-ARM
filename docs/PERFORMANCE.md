@@ -688,3 +688,4 @@ Pixels estourados (acima de 97% de brilho) em seis quadros: até 40% no original
 - **Limite:** perto do meio-fio a sombra flutua sobre o asfalto até a altura do degrau. Em rua plana ou ladeira ela é a do jogo; em rua abaulada sobe poucos cm (4 no exemplo da carreira).
 - **Opção:** `NFSMW_CAR_SHADOW` (1 padrão, 0 original), no menu em "Cores e iluminação", na hora.
 - **Teste:** `tests/runtime/test_car_shadow.cpp`: calçadas de 8 a 25 cm em várias posições, ângulos e ladeiras; nenhuma parte sob o chão.
+- **Tom:** `NFSMW_CAR_SHADOW_TONE` (0 original, 1 a 3 = 75%, 55% e 35% da força). Muda em `0x0074449F` a força (alfa) que o jogo já calculou; nenhum desenho a mais.

@@ -43,6 +43,7 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_CONTRAST", "Contraste", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_BRIGHTNESS", "Brilho da imagem", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_CAR_SHADOW", "Sombra do carro", true, 1, {{"0", "Original"}, {"1", "Inteira na calçada"}}, kPicturePage},   // car_shadow.h
+        {"NFSMW_CAR_SHADOW_TONE", "Tom da sombra do carro", true, 1, {{"0", "Original"}, {"1", "Mais clara"}, {"2", "Clara"}, {"3", "Bem clara"}}, kPicturePage},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
@@ -65,7 +66,7 @@ inline const std::vector<Setting>& settings() {
 }
 constexpr int kMaxSettings = 32;
 enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4, kPace = 5, kUpscale = 6,
-                 kColors = 7, kLights = 8, kTemperature = 9, kSaturation = 10, kContrast = 11, kBrightness = 12, kCarShadow = 13 };   // the live ones (main.cpp applies the cap and the distant objects)
+                 kColors = 7, kLights = 8, kTemperature = 9, kSaturation = 10, kContrast = 11, kBrightness = 12, kCarShadow = 13, kCarShadowTone = 14 };   // the live ones (main.cpp applies the cap and the distant objects)
 
 // What a page lists: indices of settings(), and last the ways to other pages (the main page to each, each to the main page).
 constexpr int linkTo(int page) { return -1 - page; }

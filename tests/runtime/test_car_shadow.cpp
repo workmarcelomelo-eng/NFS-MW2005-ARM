@@ -83,5 +83,18 @@ MINI_TEST(CarShadow, PointsMayLieApartInMemory) {     // the game keeps x, y, z,
     car_shadow_over_steps(h, 1); car_shadow_over_steps(xyzw + 1, 4);
     for (int i = 0; i < 16; ++i) { EXPECT_TRUE(xyzw[4 * i + 1] == h[i]); EXPECT_TRUE(xyzw[4 * i] == 7 && xyzw[4 * i + 2] == 8 && xyzw[4 * i + 3] == 9); }
 }
+MINI_TEST(CarShadow, TheToneOnlyChangesTheDarkness) {
+    const uint32_t game = 0xDC808080u;
+    EXPECT_EQ(car_shadow_tone(game, 0), game);
+    EXPECT_EQ(car_shadow_tone(game, -1), game);        // a value the menu does not offer
+    uint32_t before = game >> 24;
+    for (int tone = 1; tone < 4; ++tone) {
+        const uint32_t c = car_shadow_tone(game, tone);
+        EXPECT_EQ(c & 0xFFFFFFu, 0x808080u);
+        EXPECT_TRUE((c >> 24) < before && (c >> 24) > 0);
+        before = c >> 24;
+    }
+    EXPECT_EQ(car_shadow_tone(0x00808080u, 2), 0x00808080u);   // none stays none
+}
 
 MINI_TEST_MAIN()
