@@ -2074,38 +2074,41 @@ void drawVirtualKeyboard(int fbW, int fbH, GLuint fbo) {
 void drawSettingsMenu(int fbW, int fbH, GLuint fbo) {
     const settings_menu::State& st = settings_menu::state();
     const int page = st.page.load();
-    const bool advanced = page == settings_menu::kAdvancedPage;
+    const bool mainPage = page == settings_menu::kMainPage, picture = page == settings_menu::kPicturePage;
+    static const char* const titles[settings_menu::kPages] = {"AJUSTES DO PORT", "OPÇÕES AVANÇADAS DE VÍDEO", "CORES E ILUMINAÇÃO"};
+    static const char* const links[settings_menu::kPages] = {"Voltar", "Opções avançadas de vídeo...", "Cores e iluminação..."};
     const auto& rows = settings_menu::pageRows(page);
     const float virtW = 480.0f * static_cast<float>(fbW) / static_cast<float>(fbH);
-    const float width = 540.0f, left = (virtW - width) * 0.5f, right = left + width;
+    // The colours page stays on the left, so that the picture it changes can be seen beside it.
+    const float width = picture ? 400.0f : 540.0f, left = picture ? 12.0f : (virtW - width) * 0.5f, right = left + width;
     const float rowH = std::min(30.0f, (480.0f - 46.0f - 56.0f - 8.0f) / rows.size());   // every row of the page on the screen
     const float height = 46.0f + rowH * rows.size() + 56.0f, top = (480.0f - height) * 0.5f, first = top + 46.0f;
-    const float rowsEnd = first + rowH * rows.size(), bottom = top + height;
+    const float rowsEnd = first + rowH * rows.size(), bottom = top + height, textY = rowH < 26.0f ? 2.5f : 5.0f;
     std::vector<OverlayVertex> verts;
     verts.reserve(4096);
     overlayQuad(verts, left, top, right, bottom, 0x101820F0u);
     overlayQuad(verts, left, top, right, top + 3, 0xF0A020FFu);
-    overlayText(verts, left + 16, top + 14, advanced ? "OPÇÕES AVANÇADAS DE VÍDEO" : "AJUSTES DO PORT", 0xF0A020FFu, 1.1f);
+    overlayText(verts, left + 16, top + 14, titles[page], 0xF0A020FFu, 1.1f);
     for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
         const bool selected = i == st.row.load();
         const float y = first + i * rowH;
         if (selected) overlayQuad(verts, left + 8, y, right - 8, y + rowH - 4, 0xF0A020FFu);
         const uint32_t color = selected ? 0x101820FFu : 0xF0F0F0FFu;
-        if (rows[i] == settings_menu::kOtherPage) {
-            overlayText(verts, left + 18, y + 5, advanced ? "Voltar" : "Opções avançadas de vídeo...", color);
+        if (settings_menu::isLink(rows[i])) {
+            overlayText(verts, left + 18, y + textY, links[settings_menu::linkedPage(rows[i])], color);
             continue;
         }
         const settings_menu::Setting& s = settings_menu::settings()[rows[i]];
         const int value = st.value[rows[i]].load();
         const bool pending = !s.live && value != st.atStart[rows[i]];
-        overlayText(verts, left + 18, y + 5, s.label, color);
+        overlayText(verts, left + 18, y + textY, s.label, color);
         const std::string text = std::string("< ") + (value < 0 ? "do arquivo" : s.choices[value].label) + (pending ? " *" : "") + " >";
-        overlayText(verts, right - 18 - overlayTextWidth(text.c_str()), y + 5, text.c_str(), selected ? color : 0xF0C060FFu);
+        overlayText(verts, right - 18 - overlayTextWidth(text.c_str()), y + textY, text.c_str(), selected ? color : 0xF0C060FFu);
     }
     const char* note = st.saveFailed.load() ? "Não foi possível gravar o arquivo de ajustes"
                        : st.needsReopening() ? "* vale quando o jogo for aberto de novo" : "";
     overlayText(verts, left + 18, rowsEnd + 8, note, 0xF0C060FFu, 0.9f);
-    const std::string hint = std::string("Direcional: escolher e mudar    ") + button_icons::name(button_icons::kRight, iconStyle()) + (advanced ? ": voltar" : ": fechar");
+    const std::string hint = std::string("Direcional: escolher e mudar    ") + button_icons::name(button_icons::kRight, iconStyle()) + (mainPage ? ": fechar" : ": voltar");
     overlayText(verts, left + 18, rowsEnd + 32, hint.c_str(), 0xB0B8C0FFu, 0.9f);
     submitOverlay(verts, fbW, fbH, fbo, virtW);
 }
@@ -3768,6 +3771,12 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
     if (lp->nearFadeLoc != -1) {
         const float far = settings_menu::state().on(settings_menu::kLightSmoke) ? kParticleFadeFar : 0.0f;
         if (lp->lastNearFade != far) { glUniform2f(lp->nearFadeLoc, far > 0.0f ? kParticleFadeNear : 0.0f, far); lp->lastNearFade = far; }
+    }
+    if (lp->lookLoc != -1) {   // one draw per frame
+        static const float split = [] { const char* e = std::getenv("NFSMW_LOOK_SPLIT"); return e ? static_cast<float>(std::atof(e)) : 0.0f; }();
+        picture_look::Values look = settings_menu::pictureLook();
+        look.split = split;
+        glUniform4fv(lp->lookLoc, picture_look::kVectors, look.tint);
     }
     if (!programmableVS) {
         if (hasPositionT) {

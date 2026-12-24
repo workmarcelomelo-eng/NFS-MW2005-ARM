@@ -16,6 +16,7 @@
 
 #include "car_paint.h"
 #include "particle_fade.h"
+#include "picture_look.h"
 #include "d3d9_gles.h"
 #include "alpha_test_glsl.h"
 #include <mojoshader.h>  // include dir: third_party/mojoshader (see runtime/CMakeLists.txt)
@@ -412,6 +413,7 @@ private:
             // NFSMW_CAR_SHINE=1: the game's own reflection sum on the car paint (car_paint.h).
             static const bool gameShine = [] { const char* e = std::getenv("NFSMW_CAR_SHINE"); return e && *e == '1'; }();
             if (!gameShine) softenCarReflection(src);
+            picture_look::add(src);
             const uint32_t fogMode = (key >> kFogShift) & 7u;
             const char* prec = "precision mediump float;";
             size_t precisionPos = src.find(prec);
@@ -630,7 +632,7 @@ struct LinkedProgram {
     const ShaderVariant* ps = nullptr;  // null => FFP pixel shader
     GLint vsFloatLoc = -1, vsIntLoc = -1, vsBoolLoc = -1;
     GLint psFloatLoc = -1, psIntLoc = -1, psBoolLoc = -1;
-    GLint vpFlipLoc = -1, alphaTestLoc = -1, nearFadeLoc = -1;
+    GLint vpFlipLoc = -1, alphaTestLoc = -1, nearFadeLoc = -1, lookLoc = -1;
     float lastNearFade = -1.0f;   // the far distance
     GLint wvpLoc = -1, rhwLoc = -1, tfactorLoc = -1;
     GLint fogColorLoc = -1, fogParamsLoc = -1, fogRadLoc = -1;
@@ -772,6 +774,7 @@ public:
         lp.vpFlipLoc = glGetUniformLocation(prog, "vpFlip");
         lp.alphaTestLoc = glGetUniformLocation(prog, "u_alphaTest");
         lp.nearFadeLoc = glGetUniformLocation(prog, "u_near");
+        lp.lookLoc = glGetUniformLocation(prog, "u_look");
         lp.fogColorLoc = glGetUniformLocation(prog, "u_fogColor");
         lp.fogParamsLoc = glGetUniformLocation(prog, "u_fogParams");
         lp.fogRadLoc = glGetUniformLocation(prog, "u_fogRad");

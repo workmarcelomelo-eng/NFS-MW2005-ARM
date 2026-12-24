@@ -54,6 +54,10 @@ Edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_CORES`: núcleos usados, `15` (padrão, os quatro) ou `14` (deixa o núcleo 0 livre).
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
 - `NFSMW_FSR`: ampliação da imagem quando `NFSMW_RENDER` é menor que a tela, `0` simples (padrão) ou `1` FSR 1 (contornos mais nítidos, mas no RG52 Mini tira uns 20% do FPS). O menu do port muda na hora.
+- `NFSMW_COLORS`: paleta de cores, `0` original do jogo, `1` moderna (padrão, menos amarelo), `2` fria ou `3` vibrante.
+- `NFSMW_LIGHTS`: luzes fortes, `0` originais, `1` suaves (padrão) ou `2` mais suaves.
+- `NFSMW_TEMPERATURE`, `NFSMW_SATURATION`, `NFSMW_CONTRAST` e `NFSMW_BRIGHTNESS`: ajuste fino da imagem, de `-2` a `2` (`0` normal).
+  Tudo isso está no menu do port, em "Cores e iluminação", e muda na hora. Para a imagem do jogo original, deixe paleta e luzes em `0`.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.
 - `NFSMW_CAR_SHINE`: reflexo na lataria, `0` suave (padrão) ou `1` como no jogo original.

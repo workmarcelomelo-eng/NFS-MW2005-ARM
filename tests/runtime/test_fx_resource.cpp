@@ -15,6 +15,7 @@
 
 #include "mojoshader.h"
 #include "d3dx_effect_desc.h"
+#include "picture_look.h"
 
 namespace {
 
@@ -400,6 +401,47 @@ MINI_TEST(FxResource, ScreenFilterShadersTranslateToGLSLES) {
         EXPECT_EQ(s.errors, 0);
         EXPECT_TRUE(s.glsl.find("int(ps_") == std::string::npos);
     }
+}
+
+// The menu's colours are put into one shader of the game, the ps_2_0 one of the last pass over the picture. A text that no
+// longer matches would switch them off without a word; one that matches elsewhere would change another effect.
+MINI_TEST(FxResource, PictureLookEntersOnlyTheVisualTreatment) {
+    const char* path = speedExePath();
+    if (!path) { std::printf("SKIP: NFSMW_SPEED_EXE not set\n"); return; }
+    std::vector<uint8_t> image = readFile(path);
+    MOJOSHADER_effectShaderContext ctx{};
+    ctx.compileShader = stubCompileShader;
+    ctx.shaderAddRef = stubShaderAddRef;
+    ctx.deleteShader = stubDeleteShader;
+    ctx.getParseData = stubGetParseData;
+    ctx.bindShaders = stubBindShaders;
+    ctx.getBoundShaders = stubGetBoundShaders;
+    ctx.mapUniformBufferMemory = stubMapUniform;
+    ctx.unmapUniformBufferMemory = stubUnmapUniform;
+    ctx.getError = stubGetError;
+    for (const char* name : {"IDI_VISUALTREATMENT_FX", "IDI_SCREENFILTER_FX", "IDI_FILTER_FX", "IDI_OVERBRIGHT_FX", "IDI_CAR_FX",
+                             "IDI_WORLD_FX", "IDI_WORLDREFLECT_FX", "IDI_FE_FX", "IDI_PARTICLES_FX", "IDI_SKYBOX_FX"}) {
+        std::vector<uint8_t> fx;
+        ASSERT_TRUE(findResource(image, 10, name, fx));
+        g_translated.clear();
+        const MOJOSHADER_effect* effect = MOJOSHADER_compileEffect(fx.data(), static_cast<unsigned>(fx.size()), nullptr, 0, nullptr, 0, &ctx);
+        ASSERT_TRUE(effect != nullptr);
+        MOJOSHADER_deleteEffect(effect);
+        int changed = 0;
+        for (const TranslatedShader& t : g_translated) {
+            std::string glsl = t.glsl;
+            if (picture_look::add(glsl)) {
+                ++changed;
+                EXPECT_EQ(t.version, 0xffff0200u);
+                EXPECT_TRUE(glsl.find("uniform vec4 u_look[5];") != std::string::npos);
+                EXPECT_FALSE(picture_look::add(glsl));   // once is enough
+            } else {
+                EXPECT_TRUE(glsl == t.glsl);
+            }
+        }
+        EXPECT_EQ(changed, std::strcmp(name, "IDI_VISUALTREATMENT_FX") ? 0 : 1);
+    }
+    g_translated.clear();
 }
 
 // The sampler-to-texture link the guest's CommitChanges binds (d3dx_effect_desc::textureParamForSampler), resolved from

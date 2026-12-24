@@ -183,7 +183,7 @@ static void settingsMenuStep(int dx, int dy) {
     if (dy) settings_menu::moveRow(dy);
     if (!dx) return;
     const int setting = settings_menu::currentSetting();
-    if (setting != settings_menu::kOtherPage) {
+    if (!settings_menu::isLink(setting)) {
         settings_menu::change(setting, dx, g_settingsFile);
         if (setting == settings_menu::kFrameCap)
             setGuestFrameLimit(settings_menu::framesPerSecond(settings_menu::settings()[setting], settings_menu::state().value[setting]));
@@ -191,7 +191,7 @@ static void settingsMenuStep(int dx, int dy) {
         if (setting == settings_menu::kDistantObjects)
             nfs_scenery_scale = settings_menu::sceneryScale(settings_menu::state().value[setting]);
     }
-    else settings_menu::openPage(settings_menu::state().page == settings_menu::kMainPage ? settings_menu::kAdvancedPage : settings_menu::kMainPage);
+    else settings_menu::openPage(settings_menu::linkedPage(setting));
 }
 // The game gets no button or stick while the menu is open.
 static bool settingsMenuHandleButton(uint8_t button, bool down) {
@@ -203,7 +203,7 @@ static bool settingsMenuHandleButton(uint8_t button, bool down) {
         case SDL_CONTROLLER_BUTTON_DPAD_LEFT: settingsMenuStep(-1, 0); break;
         case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: case SDL_CONTROLLER_BUTTON_A: settingsMenuStep(1, 0); break;
         case SDL_CONTROLLER_BUTTON_B:
-            if (settings_menu::state().page == settings_menu::kAdvancedPage) { settings_menu::openPage(settings_menu::kMainPage); break; }
+            if (settings_menu::state().page != settings_menu::kMainPage) { settings_menu::openPage(settings_menu::kMainPage); break; }
             settingsMenuSetVisible(false);
             break;
         case SDL_CONTROLLER_BUTTON_START: settingsMenuSetVisible(false); break;

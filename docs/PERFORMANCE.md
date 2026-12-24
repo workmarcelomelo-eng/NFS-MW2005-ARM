@@ -631,3 +631,40 @@ Clock, com limite de 30 e o console já quente (duas rodadas cada):
 O teto de 1608 MHz não perde nada e esquenta ~2 °C menos, mas também não melhora os trechos pesados: neles quem limita não é o clock
 da CPU. No mais lento em relação aos desenhos (40 a 45 s da cena, ~520 desenhos), a GPU chega a 97%. A GPU sob demanda piora.
 Consumo de bateria não medido. O padrão não mudou.
+
+## 29. Menos trabalho na tradução dos comandos (24/12/2026)
+
+Sem limite de FPS quem segura a cena é a thread que fala com o driver (83% do tempo dela é dentro da libmali) ou a GPU. Três cortes, sem
+mudar o que é desenhado:
+
+- **Buffer das partículas (`common/discard_ring.h`):** o jogo reescreve ~26 vezes por quadro o começo de um buffer de 98 KB, uns 500 a
+  800 bytes por vez, dizendo que o resto pode ser jogado fora. O driver copiava os 98 KB em cada uma (126 us). Agora cada versão vai
+  para bytes ainda não usados do mesmo buffer (2 us). `NFSMW_DISCARD_RING=0` volta ao modo antigo.
+- **Constantes dos shaders:** cada efeito enviava o conjunto inteiro (7,5 KB). Agora vão só as que o shader em uso lê
+  (`floatRegistersRead`). Era 13 de cada 16 GB copiados pela thread de desenho na cena.
+- **Contador de FPS e menu do port:** perguntavam ao driver, todo quadro, o endereço de uma variável, e a resposta só vinha depois da
+  fila toda. Agora perguntam uma vez.
+
+Mesma cena, ordem A B B A, 960x540, sem limite:
+
+| | FPS | 5% piores | 1% piores | CPU por quadro |
+|---|---|---|---|---|
+| Antes (2 rodadas) | 47,3 / 44,6 | 34 / 38 ms | 40 / 45 ms | 12,4 / 13,2 ms |
+| Depois (2 rodadas) | 50,8 / 50,8 | 30 / 30 ms | 35 / 36 ms | 10,5 / 10,8 ms |
+
+O que sobra nessa thread: desenhar em si (54%), trocar de alvo de desenho (12%) e enviar texturas (5%).
+
+## 30. Cores e iluminação (24/12/2026)
+
+O tom quente e as luzes estouradas vêm da última passada do jogo sobre a imagem 3D (`IDI_VISUALTREATMENT_FX`, shader ps_2_0): ela tira
+metade da cor (c6 = 0,5) e, onde há claridade, soma a cena de novo 1,75 vez (c2) num amarelo com metade do azul (c5 = 0,88 0,80 0,44).
+
+`common/picture_look.h` reescreve esse shader, e só ele (`FxResource.PictureLookEntersOnlyTheVisualTreatment`): muda essas três
+constantes por um fator, tira o amarelo do que é quase cinza (asfalto, concreto, céu), curva os claros em vez de cortar e aplica
+contraste, saturação, temperatura e brilho. Não há passada a mais, e velocímetro e menus são desenhados depois. Com tudo em "Original"
+os cálculos são os do jogo. `NFSMW_LOOK_SPLIT=0.5` mostra a imagem do jogo na metade esquerda, para comparar.
+
+O shader ps_1_1 da mesma passada ("Tratamento de cor: Baixo", nas opções avançadas) não é alterado: com ele a paleta não age.
+
+Custo, mesma cena, ordem A B B A, sem limite: cores originais 50,2 / 49,6 FPS, modernas 49,8 / 49,2. Dentro da variação entre rodadas.
+Pixels estourados (acima de 97% de brilho) em seis quadros: até 40% no original, 0% na moderna.

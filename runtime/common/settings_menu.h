@@ -2,6 +2,7 @@
 // The in-game settings menu (Select + the top button): what it offers, and how a change reaches the settings file that
 // the launcher reads (graficos.cfg on the console, nfsmw.cfg in the package). Input is in main.cpp, drawing in
 // d3d9_gles.cpp (drawSettingsMenu).
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cstdio>
@@ -10,11 +11,12 @@
 #include <string>
 #include <vector>
 #include <unistd.h>
+#include "picture_look.h"
 
 namespace settings_menu {
 
 struct Choice { const char* value; const char* label; };
-enum Page : int { kMainPage = 0, kAdvancedPage = 1 };
+enum Page : int { kMainPage = 0, kAdvancedPage = 1, kPicturePage = 2, kPages = 3 };
 struct Setting {
     const char* key;        // the variable the game reads
     const char* label;
@@ -33,6 +35,13 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_BUTTON_ICONS", "Ícones dos botões", true, 0, {{"0", "Console"}, {"1", "Xbox"}, {"2", "PlayStation"}, {"3", "Teclado (original)"}}},
         {"NFSMW_PACE", "Ritmo dos quadros", true, 1, {{"0", "Livre"}, {"1", "Junto com a tela"}}},
         {"NFSMW_FSR", "Ampliação da imagem", true, 0, {{"0", "Simples"}, {"1", "FSR 1"}}},
+        // The picture's colours and light (picture_look.h).
+        {"NFSMW_COLORS", "Paleta de cores", true, 1, {{"0", "Original"}, {"1", "Moderna"}, {"2", "Fria"}, {"3", "Vibrante"}}, kPicturePage},
+        {"NFSMW_LIGHTS", "Luzes fortes", true, 1, {{"0", "Original"}, {"1", "Suaves"}, {"2", "Mais suaves"}}, kPicturePage},
+        {"NFSMW_TEMPERATURE", "Temperatura", true, 2, {{"-2", "Bem fria"}, {"-1", "Fria"}, {"0", "Normal"}, {"1", "Quente"}, {"2", "Bem quente"}}, kPicturePage},
+        {"NFSMW_SATURATION", "Intensidade das cores", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
+        {"NFSMW_CONTRAST", "Contraste", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
+        {"NFSMW_BRIGHTNESS", "Brilho da imagem", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
@@ -53,16 +62,21 @@ inline const std::vector<Setting>& settings() {
     };
     return all;
 }
-constexpr int kMaxSettings = 24;
-enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4, kPace = 5, kUpscale = 6 };   // the live ones (main.cpp applies the cap and the distant objects)
+constexpr int kMaxSettings = 32;
+enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4, kPace = 5, kUpscale = 6,
+                 kColors = 7, kLights = 8, kTemperature = 9, kSaturation = 10, kContrast = 11, kBrightness = 12 };   // the live ones (main.cpp applies the cap and the distant objects)
 
-// What a page lists: indices of settings(), and last the way to the other page.
-constexpr int kOtherPage = -1;
+// What a page lists: indices of settings(), and last the ways to other pages (the main page to each, each to the main page).
+constexpr int linkTo(int page) { return -1 - page; }
+constexpr bool isLink(int row) { return row < 0; }
+constexpr int linkedPage(int row) { return -1 - row; }
 inline const std::vector<int>& pageRows(int page) {
-    static const std::array<std::vector<int>, 2> pages = [] {
-        std::array<std::vector<int>, 2> p;
+    static const std::array<std::vector<int>, kPages> pages = [] {
+        std::array<std::vector<int>, kPages> p;
         for (size_t i = 0; i < settings().size(); ++i) p[settings()[i].page].push_back(static_cast<int>(i));
-        for (auto& rows : p) rows.push_back(kOtherPage);
+        p[kMainPage].push_back(linkTo(kPicturePage));
+        p[kMainPage].push_back(linkTo(kAdvancedPage));
+        for (int i = 1; i < kPages; ++i) p[i].push_back(linkTo(kMainPage));
         return p;
     }();
     return pages[page];
@@ -164,18 +178,26 @@ struct State {
 };
 inline State& state() { static State s; return s; }
 
+// What the "Cores e iluminação" page asks of the picture. A value the menu does not offer counts as the default.
+inline picture_look::Values pictureLook() {
+    const auto choice = [](Row r) { const int v = state().value[r].load(std::memory_order_relaxed); return v < 0 ? settings()[r].byDefault : v; };
+    return picture_look::values(choice(kColors), choice(kLights), choice(kTemperature) - 2, choice(kSaturation) - 2,
+                                choice(kContrast) - 2, choice(kBrightness) - 2);
+}
+
 inline void moveRow(int d) {
     const int n = static_cast<int>(pageRows(state().page).size());
     state().row = (state().row + d + n) % n;
 }
-// The setting under the cursor, or kOtherPage.
+// The setting under the cursor, or a link to a page.
 inline int currentSetting() { return pageRows(state().page)[state().row]; }
 // The page opens at its top; back on the main page the cursor returns to the entry that led away.
 inline void openPage(int page) {
-    const bool back = page == kMainPage && state().page == kAdvancedPage && state().visible;
+    const int from = page == kMainPage && state().visible ? state().page.load() : kMainPage;
     state().row = 0;
     state().page = page;
-    if (back) state().row = static_cast<int>(pageRows(page).size()) - 1;
+    const auto& rows = pageRows(page);
+    if (from != kMainPage) state().row = static_cast<int>(std::find(rows.begin(), rows.end(), linkTo(from)) - rows.begin());
 }
 inline void change(int index, int direction, const std::string& file) {
     const Setting& s = settings()[index];

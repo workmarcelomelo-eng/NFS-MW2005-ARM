@@ -105,7 +105,7 @@ if(NOT CMAKE_CROSSCOMPILING)
         "${MOJO_DIR}/mojoshader_effects.c"
         "${MOJO_DIR}/profiles/mojoshader_profile_common.c"
         "${MOJO_DIR}/profiles/mojoshader_profile_glsl.c")
-    target_include_directories(test_fx_resource PRIVATE "${PORT_ROOT}/tests/runtime" "${PORT_ROOT}/runtime/guest" "${MOJO_DIR}")
+    target_include_directories(test_fx_resource PRIVATE "${PORT_ROOT}/tests/runtime" "${PORT_ROOT}/runtime/guest" "${COMMON_DIR}" "${MOJO_DIR}")
     target_compile_definitions(test_fx_resource PRIVATE ${MOJO_HOST_DEFS})
     add_test(NAME test_fx_resource COMMAND test_fx_resource)
 endif()

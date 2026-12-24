@@ -127,7 +127,7 @@ MINI_TEST(SettingsMenu, AccentsSplitIntoLetterAndMark) {
 MINI_TEST(SettingsMenu, AdvancedPageOffersWhatTheGameTakes) {
     int found = 0;
     for (int i : pageRows(kAdvancedPage)) {
-        if (i == kOtherPage) continue;
+        if (isLink(i)) continue;
         const Setting& s = settings()[i];
         EXPECT_FALSE(s.live);
         EXPECT_TRUE(std::string(s.choices[0].value).empty());   // first choice: what the level says
@@ -140,9 +140,15 @@ MINI_TEST(SettingsMenu, AdvancedPageOffersWhatTheGameTakes) {
     EXPECT_EQ(found, static_cast<int>(sizeof kAdvancedOptions / sizeof *kAdvancedOptions));
 }
 MINI_TEST(SettingsMenu, EverySettingIsOnOnePageAndThePagesLeadToEachOther) {
-    EXPECT_EQ(pageRows(kMainPage).size() + pageRows(kAdvancedPage).size(), settings().size() + 2);
-    EXPECT_EQ(pageRows(kMainPage).back(), kOtherPage);
-    EXPECT_EQ(pageRows(kAdvancedPage).back(), kOtherPage);
+    size_t rows = 0, links = 0;
+    for (int page = 0; page < kPages; ++page) for (int r : pageRows(page)) { ++rows; if (isLink(r)) ++links; }
+    EXPECT_EQ(rows, settings().size() + links);
+    EXPECT_EQ(links, 4u);
+    for (int page = 1; page < kPages; ++page) {
+        const auto& main = pageRows(kMainPage);
+        EXPECT_TRUE(std::count(main.begin(), main.end(), linkTo(page)) == 1);
+        EXPECT_EQ(linkedPage(pageRows(page).back()), static_cast<int>(kMainPage));
+    }
     EXPECT_TRUE(settings().size() <= static_cast<size_t>(kMaxSettings));
     EXPECT_EQ(pageRows(kMainPage)[0], static_cast<int>(kFpsCounter));
     EXPECT_EQ(pageRows(kMainPage)[1], static_cast<int>(kLightSmoke));
@@ -150,11 +156,38 @@ MINI_TEST(SettingsMenu, EverySettingIsOnOnePageAndThePagesLeadToEachOther) {
 MINI_TEST(SettingsMenu, RowsWrapWithinThePage) {
     openPage(kAdvancedPage);
     moveRow(-1);
-    EXPECT_EQ(currentSetting(), kOtherPage);
+    EXPECT_EQ(currentSetting(), linkTo(kMainPage));
     moveRow(1);
     EXPECT_EQ(currentSetting(), pageRows(kAdvancedPage)[0]);
     openPage(kMainPage);
     EXPECT_EQ(currentSetting(), static_cast<int>(kFpsCounter));
+}
+MINI_TEST(SettingsMenu, ComingBackLandsOnTheEntryThatLedAway) {
+    state().visible = true;
+    for (int page = 1; page < kPages; ++page) {
+        openPage(page); openPage(kMainPage);
+        EXPECT_EQ(currentSetting(), linkTo(page));
+    }
+    state().visible = false; openPage(kMainPage);
+}
+MINI_TEST(SettingsMenu, ColoursApplyAtOnceAndStartModern) {
+    const char* keys[] = {"NFSMW_COLORS", "NFSMW_LIGHTS", "NFSMW_TEMPERATURE", "NFSMW_SATURATION", "NFSMW_CONTRAST", "NFSMW_BRIGHTNESS"};
+    for (int i = 0; i < 6; ++i) {
+        const Setting& s = settings()[kColors + i];
+        EXPECT_TRUE(std::string(s.key) == keys[i]);
+        EXPECT_TRUE(s.live);
+        if (i > 1) EXPECT_TRUE(std::string(s.choices[choiceIndex(s, nullptr)].value) == "0");   // in the middle
+    }
+    const auto same = [](const picture_look::Values& a, const picture_look::Values& b) { return !std::memcmp(&a, &b, sizeof a); };
+    EXPECT_TRUE(same(pictureLook(), picture_look::values(picture_look::kModern, 1, 0, 0, 0, 0)));
+    state().value[kColors] = 0; state().value[kLights] = 0;
+    EXPECT_TRUE(pictureLook().on == 0.0f);                 // the game's own picture, not a copy of it
+    state().value[kTemperature] = 4;
+    EXPECT_TRUE(pictureLook().on == 1.0f);
+    EXPECT_TRUE(pictureLook().gain[0] > 1.0f && pictureLook().gain[2] < 1.0f);   // hotter: more red, less blue
+    state().value[kTemperature] = -1;                      // set by hand to something else
+    EXPECT_TRUE(pictureLook().on == 0.0f);
+    state().value[kColors] = 1; state().value[kLights] = 1; state().value[kTemperature] = 2;
 }
 MINI_TEST(SettingsMenu, EmptyValueGoesBackToTheLevel) {
     EXPECT_TRUE(withSetting("NFSMW_RAIN=0\n", byKey("NFSMW_RAIN"), "") == "NFSMW_RAIN=\n");
