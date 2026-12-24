@@ -68,6 +68,20 @@ Tudo isto fica no menu do port, já escolhido para cada console:
 
 O port também dá mais luz às partes escuras da imagem e ao lado do carro sem sol, sem ajuste.
 
+Prints tirados no RG52 Mini, em 1280x720:
+
+| Área industrial | Ladeira para a cidade |
+|---|---|
+| ![Área industrial](docs/img/rua-industrias.jpg) | ![Ladeira para a cidade](docs/img/ladeira-cidade.jpg) |
+
+| Perseguição a 154 km/h | Chuva a 114 km/h |
+|---|---|
+| ![Perseguição da polícia](docs/img/perseguicao.jpg) | ![Chuva](docs/img/chuva.jpg) |
+
+| Tempo fechado a 135 km/h | Metas da carreira |
+|---|---|
+| ![Tempo fechado](docs/img/tempo-fechado.jpg) | ![Metas da carreira](docs/img/metas.jpg) |
+
 | Vinil do jogo | Vinil redesenhado |
 |---|---|
 | ![Vinil do jogo](docs/img/vinil-antes.jpg) | ![Vinil redesenhado](docs/img/vinil-depois.jpg) |
