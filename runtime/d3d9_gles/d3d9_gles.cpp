@@ -1080,8 +1080,9 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
     const bool rot = g_nfsScreenRotation == 90 || g_nfsScreenRotation == 270;
     const uint32_t lw = static_cast<uint32_t>(rot ? screenH : screenW), lh = static_cast<uint32_t>(rot ? screenW : screenH);
     const FitRect fit = fitAspectRect(static_cast<uint32_t>(bw), static_cast<uint32_t>(bh), lw, lh);
+    static const bool fsr = settings_menu::fileSetting("NFSMW_FSR", false);
     // FSR only enlarges: at the same size it would blur the picture a little for nothing.
-    int which = !scaler.noFsr && fit.w > static_cast<uint32_t>(bw) && settings_menu::state().on(settings_menu::kUpscale);
+    int which = !scaler.noFsr && fit.w > static_cast<uint32_t>(bw) && fsr;
     if (which && !scaler.prog[1]) {
         GLuint v = 0, f = 0;
         GLint linked = 0;
@@ -1289,6 +1290,7 @@ static void threadMain() {
     present_pacer::Pacer pacer;
     present_pacer::RefreshMeter meter;
     present_pacer::SwapStyle swapStyle;
+    static const bool pace = settings_menu::fileSetting("NFSMW_PACE", true);
     bool havePanel = false;
     int distrust = 0;
     uint32_t stayed[5] = {};   // frames that stayed on screen for 1, 2, 3, 4 and more refreshes ([0] unused: counted with 1)
@@ -1321,7 +1323,7 @@ static void threadMain() {
             uint32_t refresh; uint64_t at;
             if (panel.read(refresh, at)) {
                 meter.sample(refresh, at);
-                const bool wanted = distrust < 5 && settings_menu::state().on(settings_menu::kPace);
+                const bool wanted = distrust < 5 && pace;
                 const unsigned hold = wanted ? present_pacer::holdFor(meter.periodNs(), g_frameCap.load(std::memory_order_relaxed)) : 0;
                 pacer.setHold(hold);
                 g_refreshNs.store(meter.periodNs(), std::memory_order_relaxed);

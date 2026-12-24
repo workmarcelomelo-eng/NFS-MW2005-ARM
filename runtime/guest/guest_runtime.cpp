@@ -1222,9 +1222,10 @@ static void carShadowMesh() {
     }
     car_shadow_over_steps(point+2,4);
 }
+static int carShadowTone() { return settings_menu::carShadowTone(settings_menu::state().value[settings_menu::kCarShadow].load(std::memory_order_relaxed)); }
 extern "C" void recomp_hook(uint32_t va) {
     if(va==0x0074443Cu) {
-        if(settings_menu::state().on(settings_menu::kCarShadow)) carShadowMesh();
+        if(carShadowTone()>=0) carShadowMesh();
         return;
     }
     if(va==0x006BD446u) {
@@ -1233,8 +1234,7 @@ extern "C" void recomp_hook(uint32_t va) {
         return;
     }
     if(va==0x0074449Fu) {
-        g_eax=car_shadow_tone(g_eax,settings_menu::state().value[settings_menu::kCarShadowTone].load(std::memory_order_relaxed));
-        if(settings_menu::state().on(settings_menu::kCarShadow)) g_eax=car_shadow_mark(g_eax);
+        if(const int tone=carShadowTone();tone>=0) g_eax=car_shadow_mark(car_shadow_tone(g_eax,tone));
         return;
     }
     using namespace audiodiag;

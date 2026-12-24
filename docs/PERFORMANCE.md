@@ -745,3 +745,14 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
 - O `[SHADOW]` do log conta também os pontos abaixo da rua.
 - **Aprovado pelo usuário** em corrida, no ponto da falha (24/12/2026): 30,2 FPS, pior trecho 29,8, sem erros. Só 8 de 22.200 sombras tinham ponto a mais
   de 20 cm abaixo dos outros (até 25 cm), então quem resolveu foi, ao que tudo indica, a folga de profundidade.
+
+## 35. Menu enxuto e ajustes por console (24/12/2026)
+
+- **Menu:** de 31 para 22 opções. Só no arquivo: ritmo, FSR, vídeo em núcleo separado, som em paralelo, desfoque, tratamento de cor e os dois
+  ajustes finos do reflexo no carro. As duas opções da sombra viraram uma (`NFSMW_CAR_SHADOW_TONE`, com `original`).
+- **Padrões:** os ajustes que o usuário usa no RG52 Mini (nível 2 com reflexo, objetos distantes no mínimo, luzes mais suaves, temperatura 2).
+- **Console reconhecido pelo lançador** (`NFSMW.sh`): processador em `/proc/device-tree/compatible`, tela em `/sys/class/drm` (a embutida antes
+  da TV) ou `fb0/modes`. O nome fica em `NFSMW_DEVICE`. Perfil completo para o RK3562 e os mais fortes; leve para o RK3326 e os desconhecidos.
+- **Arquivo da 1.1, sem `NFSMW_DEVICE`:** fica como está, menos em console fraco ainda em 1280x720, que recebe o perfil leve; o antigo vai para
+  `nfsmw-antes.cfg`.
+- **O perfil leve não foi medido em um R36S.** Os testes usam consoles de mentira (`tests/launcher_test.sh`).

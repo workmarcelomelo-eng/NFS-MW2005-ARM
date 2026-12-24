@@ -55,18 +55,6 @@ MINI_TEST(SettingsMenu, ButtonIconsApplyAtOnceAndDefaultToTheConsole) {
     EXPECT_EQ(choiceIndex(icons, "2"), 2);
     EXPECT_TRUE(withSetting("NFSMW_FPS=30\n", icons, "1") == "NFSMW_FPS=30\nNFSMW_BUTTON_ICONS=1\n");
 }
-MINI_TEST(SettingsMenu, PaceFollowsTheScreenAndAppliesAtOnce) {
-    const Setting& p = byKey("NFSMW_PACE");
-    EXPECT_TRUE(p.live);
-    EXPECT_TRUE(&settings()[kPace] == &p);
-    EXPECT_EQ(choiceIndex(p, nullptr), 1);
-    EXPECT_EQ(choiceIndex(p, "0"), 0);
-}
-MINI_TEST(SettingsMenu, UpscalingIsOffAndAppliesAtOnce) {
-    EXPECT_TRUE(std::string(settings()[kUpscale].key) == "NFSMW_FSR");
-    EXPECT_TRUE(settings()[kUpscale].live);
-    EXPECT_EQ(settings()[kUpscale].byDefault, 0);
-}
 MINI_TEST(SettingsMenu, TextsArePortugueseUnlessChosenOtherwise) {
     const Setting& t = byKey("NFSMW_TEXTS");
     EXPECT_FALSE(t.live);                                  // the game reads its texts when it opens
@@ -140,7 +128,7 @@ MINI_TEST(SettingsMenu, AdvancedPageOffersWhatTheGameTakes) {
             EXPECT_TRUE(std::to_string(a.most) == s.choices.back().value);
         }
     }
-    EXPECT_EQ(found, static_cast<int>(sizeof kAdvancedOptions / sizeof *kAdvancedOptions));
+    EXPECT_EQ(found, static_cast<int>(pageRows(kAdvancedPage).size()) - 1);
 }
 MINI_TEST(SettingsMenu, EverySettingIsOnOnePageAndThePagesLeadToEachOther) {
     size_t rows = 0, links = 0;
@@ -181,10 +169,6 @@ MINI_TEST(SettingsMenu, ColoursApplyAtOnceAndStartModern) {
         EXPECT_TRUE(s.live);
         if (i > 1) EXPECT_TRUE(std::string(s.choices[choiceIndex(s, nullptr)].value) == "0");   // in the middle
     }
-    EXPECT_TRUE(std::string(settings()[kCarShadow].key) == "NFSMW_CAR_SHADOW");
-    EXPECT_TRUE(settings()[kCarShadow].live && state().on(kCarShadow));
-    EXPECT_TRUE(std::string(settings()[kCarShadowTone].key) == "NFSMW_CAR_SHADOW_TONE");
-    EXPECT_TRUE(settings()[kCarShadowTone].live);
     const auto same = [](const picture_look::Values& a, const picture_look::Values& b) { return !std::memcmp(&a, &b, sizeof a); };
     EXPECT_TRUE(same(pictureLook(), picture_look::values(picture_look::kModern, 1, 0, 0, 0, 0)));
     state().value[kColors] = 0; state().value[kLights] = 0;
@@ -213,6 +197,38 @@ MINI_TEST(SettingsMenu, HighlightsRiseSmoothlyWithEveryChoice) {
             last = y;
         }
     }
+}
+MINI_TEST(SettingsMenu, OnlyWhatServesThePlayerIsOnTheMenu) {
+    EXPECT_EQ(settings().size(), 22u);
+    for (const char* fileOnly : {"NFSMW_PACE", "NFSMW_FSR", "NFSMW_GL_THREAD", "NFSMW_SOUND_PARALLEL", "NFSMW_MOTION_BLUR",
+                                 "NFSMW_VISUAL_TREATMENT", "NFSMW_CAR_REFLECTION_DETAIL", "NFSMW_CAR_REFLECTION_RATE", "NFSMW_CAR_SHADOW"})
+        for (const Setting& s : settings()) EXPECT_FALSE(std::string(s.key) == fileOnly);
+    EXPECT_EQ(static_cast<int>(byKey("NFSMW_CAR_SHINE").page), static_cast<int>(kPicturePage));
+    EXPECT_EQ(static_cast<int>(byKey("NFSMW_TEXTS").page), static_cast<int>(kMainPage));
+}
+MINI_TEST(SettingsMenu, OneSettingForTheCarsShadow) {
+    const Setting& s = byKey("NFSMW_CAR_SHADOW_TONE");
+    EXPECT_TRUE(s.live);
+    EXPECT_TRUE(&settings()[kCarShadow] == &s);
+    EXPECT_EQ(carShadowTone(choiceIndex(s, nullptr)), 2);
+    EXPECT_EQ(carShadowTone(choiceIndex(s, "original")), -1);     // the game's own, pavement over it and all
+    for (int tone = 0; tone < 4; ++tone) EXPECT_EQ(carShadowTone(choiceIndex(s, std::to_string(tone).c_str())), tone);
+    EXPECT_EQ(carShadowTone(choiceIndex(s, "9")), 2);             // set by hand to something else
+}
+MINI_TEST(SettingsMenu, TheConsolesOwnSizeIsOffered) {
+    EXPECT_EQ(resolutions(nullptr).size(), 4u);
+    EXPECT_EQ(resolutions("").size(), 4u);
+    EXPECT_EQ(resolutions("640x480").size(), 4u);                 // there already
+    EXPECT_EQ(resolutions("banana").size(), 4u);
+    const std::vector<Choice> r = resolutions("960x720");
+    EXPECT_EQ(r.size(), 5u);
+    EXPECT_TRUE(std::string(r[0].value) == "960x720");
+}
+MINI_TEST(SettingsMenu, SettingsOfTheFileOnly) {
+    unsetenv("NFSMW_TEST_X"); EXPECT_TRUE(fileSetting("NFSMW_TEST_X", true)); EXPECT_FALSE(fileSetting("NFSMW_TEST_X", false));
+    setenv("NFSMW_TEST_X", "", 1); EXPECT_TRUE(fileSetting("NFSMW_TEST_X", true));
+    setenv("NFSMW_TEST_X", "0", 1); EXPECT_FALSE(fileSetting("NFSMW_TEST_X", true));
+    setenv("NFSMW_TEST_X", "1", 1); EXPECT_TRUE(fileSetting("NFSMW_TEST_X", false));
 }
 MINI_TEST(SettingsMenu, EmptyValueGoesBackToTheLevel) {
     EXPECT_TRUE(withSetting("NFSMW_RAIN=0\n", byKey("NFSMW_RAIN"), "") == "NFSMW_RAIN=\n");

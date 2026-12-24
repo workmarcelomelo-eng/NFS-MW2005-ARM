@@ -92,7 +92,7 @@ O **COMPILE SEU NFS MW** gera o port a partir do seu jogo, sem instalar nada:
 pasta do jogo e onde salvar (o cartão SD do console ou uma pasta do PC) e clique em COMPILAR. Passo a passo:
 [montador/LEIA-ME.txt](montador/LEIA-ME.txt). Como o zip é feito e o que vai dentro: [montador/README.md](montador/README.md).
 
-Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, mas sem garantia. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem.
+Testado no RG52 Mini (RK3562) com dArkOS e com ROCKNIX. Pode funcionar em outros consoles com chip Rockchip, mas sem garantia: na primeira vez que abre, o port reconhece o processador e a tela e escolhe os ajustes. Aparelhos com 1 GB de memória, como o R36S, provavelmente não rodam bem.
 
 ## Como compilar no Linux
 

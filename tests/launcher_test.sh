@@ -21,7 +21,7 @@ EOF
 # Stub sudo: "sudo -n cmd" runs cmd as it is, so a test run never changes the machine it runs on.
 printf '#!/bin/bash\n[ "$1" = -n ] && shift\nexec "$@"\n' > "$TMP/bin/sudo"
 chmod 755 "$TMP/bin/systemctl" "$TMP/bin/sudo"
-export PATH="$TMP/bin:$PATH" NFSMW_NO_TTY=1
+export PATH="$TMP/bin:$PATH" NFSMW_NO_TTY=1 NFSMW_SYSROOT="$TMP/no-console"
 pass() { echo "PASS: $1"; }
 failtest() { echo "FAIL: $1"; fail=1; }
 
@@ -37,7 +37,7 @@ make_port() {
 # stub: records its arguments and the render setting, then exits 0
 echo "game" >> "$NFSMW_STUB_OUT.sys"
 { echo "args=$*"; echo "render=${NFSMW_RENDER:-unset}"; echo "video=${SDL_VIDEODRIVER:-unset}"
-  echo "settings=${NFSMW_SETTINGS_FILE:-unset}"; echo "fps_counter=${NFSMW_SHOW_FPS:-unset} smoke=${NFSMW_SMOKE_LIGHT:-unset} gl=${NFSMW_GL_THREAD:-unset} world=${NFSMW_WORLD_DETAIL:-unset}"; echo "texts=${NFSMW_TEXTS:-unset}"; } > "$NFSMW_STUB_OUT"
+  echo "settings=${NFSMW_SETTINGS_FILE:-unset}"; echo "fps_counter=${NFSMW_SHOW_FPS:-unset} smoke=${NFSMW_SMOKE_LIGHT:-unset} gl=${NFSMW_GL_THREAD:-unset} world=${NFSMW_WORLD_DETAIL:-unset}"; echo "texts=${NFSMW_TEXTS:-unset}"; env | grep "^NFSMW_" | sort | sed "s/^/env /"; } > "$NFSMW_STUB_OUT"
 exit 0
 EOF
   chmod 755 "$dir/nfsmw.aarch64" "$dir/NFSMW.sh" "$dir/check_gamedata.sh" 2>/dev/null
@@ -103,6 +103,85 @@ if grep -q 'fps_counter=1 smoke=1 gl=0 world=2' "$TMP/menu.stub" 2>/dev/null; th
 else
   failtest "menu settings not passed on: $(cat "$TMP/menu.stub" 2>/dev/null)"
 fi
+
+# 3c. The console is recognised the first time it runs the port: processor and screen choose the settings.
+# console <name> <compatible, entries separated by spaces> [<connector>:<status>:<mode> ...]
+console() {
+  local sys="$TMP/consoles/$1"; mkdir -p "$sys/proc/device-tree" "$sys/sys/class/drm" "$sys/sys/class/graphics/fb0"
+  printf '%s' "$2" | tr ' ' '\0' > "$sys/proc/device-tree/compatible"; printf '\0' >> "$sys/proc/device-tree/compatible"
+  local c; for c in "${@:3}"; do
+    local d="$sys/sys/class/drm/card0-${c%%:*}"; mkdir -p "$d"; c="${c#*:}"
+    echo "${c%%:*}" > "$d/status"; printf '%s' "${c#*:}" > "$d/modes"; [ -n "${c#*:}" ] && echo >> "$d/modes"
+  done
+}
+# play <console> <folder>: runs the launcher there; what the game got is in $TMP/play.stub
+play() { rm -f "$TMP/play.stub"; NFSMW_SYSROOT="$TMP/consoles/$1" NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/play.stub" bash "$2/NFSMW.sh" > "$TMP/play.out" 2>&1; }
+# has <what> <KEY=value ...>: the game got these settings and the file has them too
+has() {
+  local what="$1" kv bad=""; shift
+  for kv in "$@"; do
+    grep -qx "env NFSMW_$kv" "$TMP/play.stub" || bad="$bad game:$kv"
+    grep -qx "NFSMW_$kv" "$DV/nfsmw.cfg" || bad="$bad file:$kv"
+  done
+  if [ -z "$bad" ]; then pass "$what"; else failtest "$what:$bad"; fi
+}
+FULL="GRAPHICS=2 REFLECTION=1 DISTANT=2 SMOKE_LIGHT=0 COLORS=1 LIGHTS=2 TEMPERATURE=2 FPS=30"
+LIGHT="GRAPHICS=1 REFLECTION=0 DISTANT=2 SMOKE_LIGHT=1 COLORS=0 LIGHTS=0 TEMPERATURE=0 FPS=30"
+console rg52 "aislpc,rg52-mini rockchip,rk3562" HDMI-A-1:disconnected: DSI-1:connected:720x1280
+console rg52tv "aislpc,rg52-mini rockchip,rk3562" HDMI-A-1:connected:1920x1080 DSI-1:connected:720x1280
+console r36s "gameconsole,r36s rockchip,rk3326" DSI-1:connected:640x480
+console r36s-old "rockchip,rk3326-odroidgo3-linux rockchip,rk3326"
+printf 'U:640x480p-60\n' > "$TMP/consoles/r36s-old/sys/class/graphics/fb0/modes"
+console square "x,rgb30 rockchip,rk3566" DSI-1:connected:720x720
+console big "x,big rockchip,rk3588s rockchip,rk3588" DSI-1:connected:1080x1920
+console weakbig "x,weak rockchip,rk3326" DSI-1:connected:720x1280
+console other "x,rg35xx-h allwinner,sun50i-h700" DPI-1:connected:640x480
+console blind "x,y rockchip,rk3326"
+fresh() { DV="$TMP/dv-$1/ports/nfsmw"; make_port "$DV"; }
+
+fresh rg52; play rg52 "$DV"
+has "RG52 Mini, first run: the settings chosen for it" DEVICE=rk3562-1280x720 RENDER=1280x720 $FULL
+sed -i 's/^NFSMW_GRAPHICS=.*/NFSMW_GRAPHICS=3/; s/^NFSMW_RENDER=.*/NFSMW_RENDER=960x540/' "$DV/nfsmw.cfg"; cp "$DV/nfsmw.cfg" "$TMP/mine.cfg"; play rg52 "$DV"
+if cmp -s "$TMP/mine.cfg" "$DV/nfsmw.cfg"; then pass "second run: the player's choices stay"; else failtest "second run changed the settings file"; fi
+play rg52tv "$DV"
+if cmp -s "$TMP/mine.cfg" "$DV/nfsmw.cfg"; then pass "a TV plugged in is not another console"; else failtest "a TV changed the settings file"; fi
+play r36s "$DV"
+has "the card moved to an R36S: its own settings" DEVICE=rk3326-640x480 RENDER=640x480 $LIGHT
+play rg52 "$DV"
+has "the card back in the RG52 Mini: the player's settings come back" DEVICE=rk3562-1280x720 RENDER=960x540 GRAPHICS=3
+
+sed -i 's/^NFSMW_DEVICE=.*/NFSMW_DEVICE=/' "$DV/nfsmw.cfg"; play rg52 "$DV"
+has "name erased by hand: chosen again from the start" DEVICE=rk3562-1280x720 RENDER=1280x720 $FULL
+
+fresh r36s; play r36s "$DV"; has "R36S: its screen and the light settings" DEVICE=rk3326-640x480 RENDER=640x480 $LIGHT
+if [ "$(sed 's/^\(NFSMW_[A-Z_]*\)=.*/\1/' "$DV/nfsmw.cfg")" = "$(sed 's/^\(NFSMW_[A-Z_]*\)=.*/\1/' "$ROOT/package/nfsmw.cfg")" ]; then pass "the file keeps its comments and order"; else failtest "the settings file lost something: $(diff "$DV/nfsmw.cfg" "$ROOT/package/nfsmw.cfg")"; fi
+if grep -q 'rk3326.*640x480' "$DV/log.txt"; then pass "the log says which console it is"; else failtest "the log does not name the console"; fi
+fresh old; play r36s-old "$DV"; has "screen size from the framebuffer on older systems" DEVICE=rk3326-640x480 RENDER=640x480 $LIGHT
+fresh square; play square "$DV"; has "square screen: a 4:3 picture, full settings" RENDER=720x540 $FULL
+if grep -qx 'env NFSMW_PANEL_RENDER=720x540' "$TMP/play.stub"; then pass "the menu is told the size of this screen"; else failtest "NFSMW_PANEL_RENDER not passed"; fi
+fresh big; play big "$DV"; has "larger screen: no more than 1280x720" RENDER=1280x720 $FULL
+fresh weakbig; play weakbig "$DV"; has "weak processor on a larger screen: same shape, fewer lines" RENDER=854x480 $LIGHT
+fresh other; play other "$DV"; has "a processor not on the list gets the light settings" RENDER=640x480 $LIGHT
+fresh blind; play blind "$DV"; has "weak processor, screen not found: 640x480" RENDER=640x480 $LIGHT
+
+# a file from version 1.1, which knows no console
+OLD11='NFSMW_FPS=30\nNFSMW_GRAPHICS=3\nNFSMW_SHOW_FPS=0\n'
+fresh up1; printf "$OLD11"'NFSMW_RENDER=1280x720' > "$DV/nfsmw.cfg"; play rg52 "$DV"
+has "update on the RG52 Mini: the player's settings stay" DEVICE=rk3562-1280x720 GRAPHICS=3 SHOW_FPS=0 RENDER=1280x720
+fresh up2; printf "$OLD11"'NFSMW_RENDER=1280x720\n' > "$DV/nfsmw.cfg"; play r36s "$DV"
+has "update on an R36S still set for the RG52 Mini: light settings" DEVICE=rk3326-640x480 RENDER=640x480 $LIGHT
+if grep -qx 'NFSMW_GRAPHICS=3' "$DV/nfsmw-antes.cfg" 2>/dev/null; then pass "and the old file is kept beside it"; else failtest "the old settings file was lost"; fi
+fresh up3; printf "$OLD11"'NFSMW_RENDER=640x480\n' > "$DV/nfsmw.cfg"; play r36s "$DV"
+has "update on an R36S the player had set up: nothing changes" DEVICE=rk3326-640x480 GRAPHICS=3 RENDER=640x480
+fresh none; rm "$DV/nfsmw.cfg"; play r36s "$DV"; has "no settings file: made for this console" DEVICE=rk3326-640x480 RENDER=640x480 ${LIGHT% FPS=30}
+fresh ro; chmod 555 "$DV"; chmod 444 "$DV/nfsmw.cfg"; play r36s "$DV"
+if grep -qx 'env NFSMW_RENDER=640x480' "$TMP/play.stub" && grep -qx 'env NFSMW_GRAPHICS=1' "$TMP/play.stub"; then pass "full or read-only card: this console's settings all the same"; else failtest "read-only card: $(cat "$TMP/play.out")"; fi
+chmod 755 "$DV"
+fresh pc; NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/play.stub" bash "$DV/NFSMW.sh" >/dev/null 2>&1
+if cmp -s "$DV/nfsmw.cfg" "$ROOT/package/nfsmw.cfg"; then pass "console not recognised: the file is left alone"; else failtest "the file changed without a known console"; fi
+for kv in $FULL SHOW_FPS=1 RENDER=1280x720 CAR_SHADOW_TONE=2 MOTION_BLUR=0 PACE=1; do
+  grep -qx "NFSMW_$kv" "$ROOT/package/nfsmw.cfg" && grep -qx "env NFSMW_$kv" "$TMP/play.stub" || failtest "default $kv is not in the package"
+done
 
 # 4. Missing gamedata: exit 1 with a message
 MG="$TMP/mg/ports/nfsmw"

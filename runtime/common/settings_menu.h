@@ -12,6 +12,7 @@
 #include <vector>
 #include <unistd.h>
 #include "picture_look.h"
+#include "render_size.h"
 
 namespace settings_menu {
 
@@ -26,6 +27,15 @@ struct Setting {
     Page page = kMainPage;
 };
 
+// The sizes offered, first the one that fits this console's screen (the launcher finds it) when it is not one of them.
+inline std::vector<Choice> resolutions(const char* panel) {
+    std::vector<Choice> all = {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}};
+    uint32_t w = 0, h = 0;
+    if (parseRenderSize(panel, w, h) && std::none_of(all.begin(), all.end(), [&](const Choice& c) { return !std::strcmp(c.value, panel); }))
+        all.insert(all.begin(), {panel, panel});
+    return all;
+}
+
 inline const std::vector<Setting>& settings() {
     static const std::vector<Setting> all = {
         {"NFSMW_SHOW_FPS", "Contador de FPS", true, 0, {{"0", "Desligado"}, {"1", "Ligado"}}},
@@ -33,8 +43,6 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_FPS", "Limite de FPS", true, 1, {{"0", "Sem limite"}, {"30", "30 FPS"}}},
         {"NFSMW_DISTANT", "Objetos distantes", true, 0, {{"0", "Original"}, {"1", "Menos"}, {"2", "Mínimo"}}},
         {"NFSMW_BUTTON_ICONS", "Ícones dos botões", true, 0, {{"0", "Console"}, {"1", "Xbox"}, {"2", "PlayStation"}, {"3", "Teclado (original)"}}},
-        {"NFSMW_PACE", "Ritmo dos quadros", true, 1, {{"0", "Livre"}, {"1", "Junto com a tela"}}},
-        {"NFSMW_FSR", "Ampliação da imagem", true, 0, {{"0", "Simples"}, {"1", "FSR 1"}}},
         // The picture's colours and light (picture_look.h).
         {"NFSMW_COLORS", "Paleta de cores", true, 1, {{"0", "Original"}, {"1", "Moderna"}, {"2", "Fria"}, {"3", "Vibrante"}}, kPicturePage},
         {"NFSMW_LIGHTS", "Luzes fortes", true, 1, {{"0", "Original"}, {"1", "Suaves"}, {"2", "Mais suaves"}}, kPicturePage},
@@ -42,31 +50,31 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_SATURATION", "Intensidade das cores", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_CONTRAST", "Contraste", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_BRIGHTNESS", "Brilho da imagem", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
-        {"NFSMW_CAR_SHADOW", "Sombra do carro", true, 1, {{"0", "Original"}, {"1", "Inteira na calçada"}}, kPicturePage},   // car_shadow.h
-        {"NFSMW_CAR_SHADOW_TONE", "Tom da sombra do carro", true, 2, {{"0", "Original"}, {"1", "Mais clara"}, {"2", "Clara"}, {"3", "Bem clara"}}, kPicturePage},
+        {"NFSMW_CAR_SHADOW_TONE", "Sombra do carro", true, 3, {{"original", "Original do jogo"}, {"0", "Escura"}, {"1", "Mais clara"}, {"2", "Clara"}, {"3", "Bem clara"}}, kPicturePage},   // car_shadow.h
+        {"NFSMW_CAR_SHINE", "Brilho da lataria", false, 0, {{"0", "Suave"}, {"1", "Original"}}, kPicturePage},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
-        {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},
+        {"NFSMW_RENDER", "Resolução", false, 0, resolutions(std::getenv("NFSMW_PANEL_RENDER"))},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
         {"NFSMW_REFLECTION", "Reflexo no carro e no chão", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}, {"2", "Desligado (original)"}}},
-        {"NFSMW_CAR_SHINE", "Brilho da lataria", false, 0, {{"0", "Suave"}, {"1", "Original"}}},
-        {"NFSMW_GL_THREAD", "Vídeo em núcleo separado", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},
-        {"NFSMW_SOUND_PARALLEL", "Som em paralelo", false, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},
-        // The game's advanced video screen (graphics_level.h, kAdvancedOptions).
+        // The game's advanced video screen (graphics_level.h, kAdvancedOptions), less what only the file has: fine tuning of
+        // the reflection, motion blur (costs 10% of the frames), and the visual treatment, whose low end undoes the colours page.
         {"NFSMW_TEXTURE_FILTER", "Filtro de texturas", false, 0, {{"", "Do nível"}, {"0", "Baixo"}, {"1", "Médio"}, {"2", "Alto"}}, kAdvancedPage},
         {"NFSMW_WORLD_DETAIL", "Detalhe do cenário", false, 0, {{"", "Do nível"}, {"0", "Mínimo"}, {"1", "Baixo"}, {"2", "Médio"}, {"3", "Alto"}}, kAdvancedPage},
         {"NFSMW_ROAD_REFLECTION", "Reflexo no asfalto", false, 0, {{"", "Do nível"}, {"0", "Desligado"}, {"1", "Baixo"}, {"2", "Médio"}, {"3", "Alto"}}, kAdvancedPage},
         {"NFSMW_CAR_DETAIL", "Detalhe dos carros", false, 0, {{"", "Do nível"}, {"0", "Baixo"}, {"1", "Alto"}}, kAdvancedPage},
-        {"NFSMW_CAR_REFLECTION_DETAIL", "Detalhe do reflexo no carro", false, 0, {{"", "Do nível"}, {"0", "Baixo"}, {"1", "Alto"}}, kAdvancedPage},
-        {"NFSMW_CAR_REFLECTION_RATE", "Atualização do reflexo", false, 0, {{"", "Do nível"}, {"0", "Desligado"}, {"1", "Baixa"}, {"2", "Média"}, {"3", "Alta"}}, kAdvancedPage},
         {"NFSMW_RAIN", "Chuva", false, 0, {{"", "Do nível"}, {"0", "Desligada"}, {"1", "Ligada"}}, kAdvancedPage},
-        {"NFSMW_MOTION_BLUR", "Desfoque de movimento", false, 0, {{"", "Do nível"}, {"0", "Desligado"}, {"1", "Ligado"}}, kAdvancedPage},
-        {"NFSMW_VISUAL_TREATMENT", "Tratamento de cor", false, 0, {{"", "Do nível"}, {"0", "Baixo"}, {"1", "Alto"}}, kAdvancedPage},
     };
     return all;
 }
 constexpr int kMaxSettings = 32;
-enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4, kPace = 5, kUpscale = 6,
-                 kColors = 7, kLights = 8, kTemperature = 9, kSaturation = 10, kContrast = 11, kBrightness = 12, kCarShadow = 13, kCarShadowTone = 14 };   // the live ones (main.cpp applies the cap and the distant objects)
+enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4,
+                 kColors = 5, kLights = 6, kTemperature = 7, kSaturation = 8, kContrast = 9, kBrightness = 10, kCarShadow = 11 };   // the live ones (main.cpp applies the cap and the distant objects)
+
+// A yes-or-no setting that only the file has: one value was right for everybody, so it is not on the menu.
+inline bool fileSetting(const char* key, bool byDefault) {
+    const char* e = std::getenv(key);
+    return e && *e ? *e == '1' : byDefault;
+}
 
 // What a page lists: indices of settings(), and last the ways to other pages (the main page to each, each to the main page).
 constexpr int linkTo(int page) { return -1 - page; }
@@ -91,6 +99,9 @@ inline unsigned framesPerSecond(const Setting& s, int index) {
 
 // "Objetos distantes": the game's minimum size on screen for a scenery object, in sixteenths (x1, x1.5, x2).
 inline unsigned sceneryScale(int index) { return index == 1 ? 24u : index == 2 ? 32u : 16u; }
+
+// "Sombra do carro": the tone for car_shadow_tone; -1 = the shadow as the game draws it, without car_shadow.h.
+inline int carShadowTone(int index) { return (index < 0 ? settings()[kCarShadow].byDefault : index) - 1; }
 
 // The choice a value stands for; -1 when the menu does not offer it (set by hand in the file).
 inline int choiceIndex(const Setting& s, const char* value) {

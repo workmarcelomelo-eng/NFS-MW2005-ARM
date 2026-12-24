@@ -39,23 +39,24 @@ NFSMW_FPS=30
 NFSMW_PACE=1
 NFSMW_FSR=0
 NFSMW_COLORS=1
-NFSMW_LIGHTS=1
-NFSMW_TEMPERATURE=0
+NFSMW_LIGHTS=2
+NFSMW_TEMPERATURE=2
 NFSMW_SATURATION=0
 NFSMW_CONTRAST=0
 NFSMW_BRIGHTNESS=0
-NFSMW_CAR_SHADOW=1
 NFSMW_CAR_SHADOW_TONE=2
 NFSMW_TEXTS=pt
 NFSMW_RENDER=1280x720
-NFSMW_GRAPHICS=1
+NFSMW_GRAPHICS=2
 NFSMW_REFLECTION=1
 NFSMW_CAR_SHINE=0
 NFSMW_SMOKE_LIGHT=0
-NFSMW_SHOW_FPS=0
-NFSMW_DISTANT=0
+NFSMW_MOTION_BLUR=0
+NFSMW_SHOW_FPS=1
+NFSMW_DISTANT=2
 NFSMW_GL_THREAD=1
 NFSMW_SOUND_PARALLEL=1
+unset NFSMW_DEVICE
 CFG="$GAMEDIR/nfsmw.cfg"
 # shellcheck disable=SC1090
 [ -r "$CFG" ] && . "$CFG"
@@ -74,6 +75,95 @@ if ! writable_file "$LOG"; then
   warn "nao foi possivel gravar $GAMEDIR/log.txt (pasta somente leitura ou cartao cheio?). O jogo roda mesmo assim; o log vai para $LOG."
 fi
 echo "[NFSMW] start $(date)" > "$LOG"
+
+# ---------------------------------------------------------------------------
+# Which console this is. The first time one runs the port, its processor and screen choose the settings, and nfsmw.cfg
+# keeps its name (NFSMW_DEVICE). After that the file is the player's. A card that moves to another console gets that
+# one's settings; those of the console it left wait in nfsmw-<console>.cfg.
+# ---------------------------------------------------------------------------
+SYSROOT="${NFSMW_SYSROOT:-}"        # tests put a made-up console here
+console_chip() {                    # rk3562, rk3326, ...; for other makers the last name on the list, the processor's
+  local names chip
+  [ -r "$SYSROOT/proc/device-tree/compatible" ] || return
+  names=$(tr '\0' '\n' < "$SYSROOT/proc/device-tree/compatible")
+  chip=$(printf '%s\n' "$names" | grep -oE 'rk[0-9]{4}|px30' | tail -n 1)
+  [ -n "$chip" ] || chip=$(printf '%s\n' "$names" | tail -n 1 | sed 's/.*,//' | tr -cd 'A-Za-z0-9_-')
+  echo "$chip"
+}
+console_panel() {                   # WxH of the built-in screen, else of a TV, else of the framebuffer
+  local kind dir mode
+  for kind in 'DSI|eDP|LVDS|DPI' '.'; do
+    for dir in "$SYSROOT"/sys/class/drm/card*-*; do
+      [ -r "$dir/modes" ] && [ "$(cat "$dir/status" 2>/dev/null)" != disconnected ] || continue
+      echo "${dir##*/}" | grep -qE -- "-($kind)" || continue
+      mode=$(head -n 1 "$dir/modes" | grep -oE '^[0-9]+x[0-9]+') && { echo "$mode"; return; }
+    done
+  done
+  [ -r "$SYSROOT/sys/class/graphics/fb0/modes" ] && head -n 1 "$SYSROOT/sys/class/graphics/fb0/modes" | grep -oE '[0-9]+x[0-9]+'
+}
+fit_render() {                      # WxH of the screen, most width and height -> the game's size, in the screen's shape
+  local w=${1%x*} h=${1#*x}
+  [ $((w * 3)) -ge $((h * 4)) ] || h=$((w * 3 / 4))           # squarer than 4:3: bars above and below
+  if [ "$w" -gt "$2" ] || [ "$h" -gt "$3" ]; then
+    if [ $((w * $3)) -gt $(($2 * h)) ]; then h=$(((h * $2 + w / 2) / w)); w=$2; else w=$(((w * $3 + h / 2) / h)); h=$3; fi
+  fi
+  echo "$(((w + 1) / 2 * 2))x$(((h + 1) / 2 * 2))"
+}
+save_settings() {                   # KEY=value ...: changes those lines of nfsmw.cfg and leaves the rest as it is
+  local kv fresh="$CFG.novo"
+  { if [ -e "$CFG" ]; then cat "$CFG"; fi > "$fresh"; } 2>/dev/null || return 1
+  [ -z "$(tail -c 1 "$fresh")" ] || echo >> "$fresh"
+  for kv in "$@"; do
+    if grep -q "^${kv%%=*}=" "$fresh"; then sed -i "s|^${kv%%=*}=.*|$kv|" "$fresh"; else echo "$kv" >> "$fresh"; fi || return 1
+  done
+  sync "$fresh" 2>/dev/null
+  mv -f "$fresh" "$CFG"
+}
+CHIP=$(console_chip)
+PANEL=$(console_panel)
+[ -z "$PANEL" ] || [ "${PANEL%x*}" -ge "${PANEL#*x}" ] || PANEL="${PANEL#*x}x${PANEL%x*}"   # one name, however the system mounts it
+if [ -n "$CHIP" ]; then
+  # As strong as the RG52 Mini's RK3562 or stronger: the settings chosen on it. The others (RK3326 of the R36S, and
+  # processors nobody tried) get the lightest ones, on at most 480 lines.
+  case "$CHIP" in
+    rk3562|rk3566|rk3568|rk3576|rk3588|rk3399)
+      PROFILE=completo
+      BEST=$(fit_render "${PANEL:-1280x720}" 1280 720)
+      SETTINGS="NFSMW_GRAPHICS=2 NFSMW_REFLECTION=1 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=0 NFSMW_COLORS=1 NFSMW_LIGHTS=2 NFSMW_TEMPERATURE=2" ;;
+    *)
+      PROFILE=leve
+      BEST=$(fit_render "${PANEL:-640x480}" 854 480)
+      SETTINGS="NFSMW_GRAPHICS=1 NFSMW_REFLECTION=0 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=1 NFSMW_COLORS=0 NFSMW_LIGHTS=0 NFSMW_TEMPERATURE=0" ;;
+  esac
+  export NFSMW_PANEL_RENDER="$BEST"   # the in-game menu offers this size too
+  DEVICE="$CHIP-${PANEL:-tela}"
+  WAS="${NFSMW_DEVICE-antes}"         # "antes": a file from before the port knew consoles
+  if [ "$WAS" != "$DEVICE" ]; then
+    if [ "$WAS" = antes ] && [ -e "$CFG" ] && ! { [ "$PROFILE" = leve ] && [ "$NFSMW_RENDER" = 1280x720 ] && [ "$BEST" != 1280x720 ]; }; then
+      SETTINGS=""                     # set up by the player already: only the name is new
+    elif [ -n "$WAS" ] && [ -e "$CFG" ]; then
+      cp -f "$CFG" "$GAMEDIR/nfsmw-$WAS.cfg" 2>/dev/null
+    fi
+    MINE="$GAMEDIR/nfsmw-$DEVICE.cfg"
+    if [ -n "$SETTINGS" ] && [ -n "$WAS" ] && [ -r "$MINE" ]; then
+      set -a
+      # shellcheck disable=SC1090
+      . "$MINE"
+      set +a
+      cp -f "$MINE" "$CFG" 2>/dev/null
+      SETTINGS=""
+    elif [ -n "$SETTINGS" ]; then
+      SETTINGS="NFSMW_RENDER=$BEST $SETTINGS"
+    fi
+    export NFSMW_DEVICE="$DEVICE"
+    # shellcheck disable=SC2086
+    for kv in $SETTINGS; do export "${kv?}"; done
+    # shellcheck disable=SC2086
+    save_settings "NFSMW_DEVICE=$DEVICE" $SETTINGS || warn "nao foi possivel gravar $CFG: os ajustes deste console valem so agora."
+    say "console novo: $DEVICE, perfil $PROFILE${SETTINGS:+ aplicado}" 2>&1 | tee -a "$LOG" >&2
+  fi
+  echo "[NFSMW] console $CHIP, screen ${PANEL:-unknown}, profile $PROFILE, best size $BEST, playing at $NFSMW_RENDER level $NFSMW_GRAPHICS" >> "$LOG"
+fi
 
 # ---------------------------------------------------------------------------
 # Game data and binary checks: say what is missing and leave, with the console menu still running.
