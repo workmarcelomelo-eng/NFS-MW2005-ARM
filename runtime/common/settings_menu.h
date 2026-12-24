@@ -31,6 +31,8 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_FPS", "Limite de FPS", true, 1, {{"0", "Sem limite"}, {"30", "30 FPS"}}},
         {"NFSMW_DISTANT", "Objetos distantes", true, 0, {{"0", "Original"}, {"1", "Menos"}, {"2", "Mínimo"}}},
         {"NFSMW_BUTTON_ICONS", "Ícones dos botões", true, 0, {{"0", "Console"}, {"1", "Xbox"}, {"2", "PlayStation"}, {"3", "Teclado (original)"}}},
+        {"NFSMW_PACE", "Ritmo dos quadros", true, 1, {{"0", "Livre"}, {"1", "Junto com a tela"}}},
+        {"NFSMW_FSR", "Ampliação da imagem", true, 0, {{"0", "Simples"}, {"1", "FSR 1"}}},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, {{"1280x720", "1280x720"}, {"960x540", "960x540"}, {"854x480", "854x480"}, {"640x480", "640x480"}}},
         {"NFSMW_GRAPHICS", "Nível gráfico", false, 0, {{"1", "1 (mais leve)"}, {"2", "2"}, {"3", "3"}}},
@@ -46,12 +48,13 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_CAR_REFLECTION_DETAIL", "Detalhe do reflexo no carro", false, 0, {{"", "Do nível"}, {"0", "Baixo"}, {"1", "Alto"}}, kAdvancedPage},
         {"NFSMW_CAR_REFLECTION_RATE", "Atualização do reflexo", false, 0, {{"", "Do nível"}, {"0", "Desligado"}, {"1", "Baixa"}, {"2", "Média"}, {"3", "Alta"}}, kAdvancedPage},
         {"NFSMW_RAIN", "Chuva", false, 0, {{"", "Do nível"}, {"0", "Desligada"}, {"1", "Ligada"}}, kAdvancedPage},
+        {"NFSMW_MOTION_BLUR", "Desfoque de movimento", false, 0, {{"", "Do nível"}, {"0", "Desligado"}, {"1", "Ligado"}}, kAdvancedPage},
         {"NFSMW_VISUAL_TREATMENT", "Tratamento de cor", false, 0, {{"", "Do nível"}, {"0", "Baixo"}, {"1", "Alto"}}, kAdvancedPage},
     };
     return all;
 }
 constexpr int kMaxSettings = 24;
-enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4 };   // the live ones (main.cpp applies the cap and the distant objects)
+enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4, kPace = 5, kUpscale = 6 };   // the live ones (main.cpp applies the cap and the distant objects)
 
 // What a page lists: indices of settings(), and last the way to the other page.
 constexpr int kOtherPage = -1;

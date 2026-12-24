@@ -34,7 +34,7 @@ target_include_directories(nfsmw_common PUBLIC "${COMMON_DIR}")
 
 if(NOT CMAKE_CROSSCOMPILING)
     enable_testing()
-    foreach(t test_case_resolve test_resolution test_render_size test_stretch_rect test_relock_policy test_quick_play test_graphics_level test_settings_menu test_alpha_test_glsl)
+    foreach(t test_case_resolve test_resolution test_render_size test_stretch_rect test_relock_policy test_quick_play test_graphics_level test_settings_menu test_alpha_test_glsl test_present_pacer test_path_index)
         add_executable(${t} "${PORT_ROOT}/tests/runtime/${t}.cpp")
         target_include_directories(${t} PRIVATE "${PORT_ROOT}/tests/runtime")
         target_link_libraries(${t} PRIVATE nfsmw_common)
@@ -50,6 +50,11 @@ if(NOT CMAKE_CROSSCOMPILING)
     add_executable(test_button_icons "${PORT_ROOT}/tests/runtime/test_button_icons.cpp")
     target_include_directories(test_button_icons PRIVATE "${PORT_ROOT}/tests/runtime" "${COMMON_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}" "${SDK_DIR}/SDL2")
     add_test(NAME test_button_icons COMMAND test_button_icons)
+
+    # The free list of the game's heap against the plain search it replaces.
+    add_executable(test_free_ranges "${PORT_ROOT}/tests/runtime/test_free_ranges.cpp")
+    target_include_directories(test_free_ranges PRIVATE "${PORT_ROOT}/tests/runtime" "${CMAKE_CURRENT_SOURCE_DIR}/guest")
+    add_test(NAME test_free_ranges COMMAND test_free_ranges)
 
     # How far the game's sound writes stay ahead of playback (runtime/guest/audio_mixer.h).
     add_executable(test_audio_lead "${PORT_ROOT}/tests/runtime/test_audio_lead.cpp")

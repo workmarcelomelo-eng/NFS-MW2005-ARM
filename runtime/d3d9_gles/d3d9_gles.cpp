@@ -4,6 +4,7 @@
 // textures and states. It must not classify meshes, invent materials, read guest memory or
 // substitute textures.
 
+#include "bench_scene.h"
 #include "d3d9_gles_device.h"
 #include "vkbd.h"
 #include "settings_menu.h"
@@ -12,6 +13,9 @@
 #include "guest_resolution.h"
 #include "render_size.h"
 #include "stretch_rect.h"
+#include "present_pacer.h"
+#include "display_clock.h"
+#include "fsr1_glsl.h"
 
 bool guestDrivingControls();  // guest_runtime.cpp: the game is reading driving controls
 bool guestPauseOpen();
@@ -243,6 +247,93 @@ void profileWrite(int first, int last) {
     }
     std::printf("[NFSMW PROFILE] %d samples over frames %d-%d written to prof_samples.txt\n", n, first, last);
 }
+// NFSMW_PROFILE=hitch: what the game, render, GL and presenter threads were doing during each slow frame. They are
+// sampled all the time (every 3 ms of wall time, into a ring); a frame reported as a hitch, and every 600th normal one
+// for comparison, has its samples appended to prof_hitch.txt: "frame <n> <ms> <hitch|normal>", then "<ms before the
+// end> <thread> <pc> <callers...>".
+struct SlowFrames {
+    static constexpr uint32_t kRing = 1 << 13;
+    static constexpr int kDepth = 20;
+    struct Sample { std::atomic<uint64_t> ns; uint32_t tid; int n; void* pc[kDepth]; };
+    static uint64_t now() { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return uint64_t(t.tv_sec) * 1000000000ull + t.tv_nsec; }
+    static Sample* ring;
+    static std::atomic<uint32_t> next;
+    static void handler(int, siginfo_t*, void*) {
+#if !defined(__ANDROID__)
+        const int saved = errno;
+        Sample& s = ring[next.fetch_add(1, std::memory_order_relaxed) % kRing];
+        s.ns.store(0, std::memory_order_relaxed);
+        s.tid = static_cast<uint32_t>(syscall(SYS_gettid));
+        s.n = backtrace(s.pc, kDepth);
+        s.ns.store(now(), std::memory_order_release);
+        errno = saved;
+#endif
+    }
+    static bool on() { static const bool v = [] { const char* e = std::getenv("NFSMW_PROFILE"); return e && !std::strcmp(e, "hitch"); }(); return v; }
+    static void start() {
+#if !defined(__ANDROID__)
+        ring = new Sample[kRing]();
+        void* warm[4]; backtrace(warm, 4);
+        struct sigaction a{};
+        a.sa_flags = SA_SIGINFO | SA_RESTART;
+        a.sa_sigaction = handler;
+        sigaction(SIGRTMIN + 4, &a, nullptr);
+        FILE* out = std::fopen("prof_hitch.txt", "w");
+        if (DIR* d = opendir("/proc/self/task")) {
+            while (dirent* e = readdir(d)) {
+                const int tid = std::atoi(e->d_name);
+                char path[64], name[32] = {};
+                std::snprintf(path, sizeof path, "/proc/self/task/%d/comm", tid);
+                if (FILE* f = std::fopen(path, "r")) { if (std::fscanf(f, "%31s", name) != 1) name[0] = 0; std::fclose(f); }
+                if (std::strcmp(name, "game") && std::strcmp(name, "render") && std::strcmp(name, "gl") && std::strcmp(name, "present")) continue;
+                sigevent ev{};
+                ev.sigev_notify = 4;  // SIGEV_THREAD_ID
+                ev.sigev_signo = SIGRTMIN + 4;
+                ev._sigev_un._tid = tid;
+                timer_t timer;
+                if (timer_create(CLOCK_MONOTONIC, &ev, &timer) != 0) continue;
+                itimerspec its{};
+                its.it_interval.tv_nsec = its.it_value.tv_nsec = 3000000;
+                timer_settime(timer, 0, &its, nullptr);
+                if (out) std::fprintf(out, "thread %d %s\n", tid, name);
+            }
+            closedir(d);
+        }
+        if (FILE* in = std::fopen("/proc/self/maps", "r")) {
+            char line[512];
+            while (out && std::fgets(line, sizeof line, in)) if (std::strstr(line, "r-xp")) std::fprintf(out, "map %s", line);
+            std::fclose(in);
+        }
+        if (out) std::fclose(out);
+        std::printf("[NFSMW PROFILE] slow frames are written to prof_hitch.txt\n");
+#endif
+    }
+    // At the end of a frame: copies the samples since shortly before it began and writes them on another thread.
+    static void frame(uint32_t index, double ms, bool hitch) {
+        if (!on()) return;
+        if (!ring) { if (index > 200) start(); return; }
+        if (!hitch && index % 600 != 300) return;
+        const uint64_t end = now(), begin = end - static_cast<uint64_t>((ms + 40.0) * 1e6);
+        std::string text = "frame " + std::to_string(index) + " " + std::to_string(ms) + (hitch ? " hitch\n" : " normal\n");
+        for (uint32_t i = 0, n = next.load(); i < kRing; ++i) {
+            const Sample& s = ring[(n + i) % kRing];
+            const uint64_t at = s.ns.load(std::memory_order_acquire);
+            if (at < begin || at > end) continue;
+            char b[64];
+            std::snprintf(b, sizeof b, "%.1f %u", (end - at) / 1e6, s.tid);
+            text += b;
+            for (int k = 2; k < s.n; ++k) { std::snprintf(b, sizeof b, " %lx", (unsigned long)(uintptr_t)s.pc[k]); text += b; }   // without the handler
+            text += '\n';
+        }
+        std::thread([text = std::move(text)] {
+            static std::mutex one;
+            std::lock_guard<std::mutex> l(one);
+            if (FILE* f = std::fopen("prof_hitch.txt", "a")) { std::fwrite(text.data(), 1, text.size(), f); std::fclose(f); }
+        }).detach();
+    }
+};
+SlowFrames::Sample* SlowFrames::ring = nullptr;
+std::atomic<uint32_t> SlowFrames::next{0};
 // NFSMW_PROFILE=<first>-<last> (present indices), or NFSMW_PROFILE=race[:<frames>]: start once the game
 // has been reading driving controls for 90 frames and sample <frames> frames (default 200). For on-device runs, where the race start frame is not known in advance.
 void profileFrame(uint32_t frame, uint32_t draws) {
@@ -255,7 +346,7 @@ void profileFrame(uint32_t frame, uint32_t draws) {
                 autoLen = e[4] == ':' ? std::atoi(e + 5) : 200;
                 if (autoLen <= 0) autoLen = 200;
                 first = 0x7fffffff;
-            } else {
+            } else if (!SlowFrames::on()) {
                 std::sscanf(e, "%d-%d", &first, &last);
             }
         }
@@ -371,6 +462,18 @@ extern "C" bool nfsIsGameThread() { static thread_local long tid = syscall(SYS_g
 // render-thread work and synchronous calls are not inflated by the pacing sleep.
 std::atomic<double> g_r36sFrameMs{0};
 bool g_paceOnGameThread = false;
+// The presenter's rhythm (present_pacer.h): refreshes per frame in use (0 = none) and the panel's period.
+std::atomic<unsigned> g_paceHold{0};
+std::atomic<double> g_refreshNs{0};
+std::atomic<unsigned> g_frameCap{0};
+extern "C" void nfsSetFrameCap(unsigned fps) { g_frameCap = fps; }
+// How long a frame lasts under the cap: a whole number of the panel's refreshes when the presenter holds frames, so that
+// the game makes frames exactly as fast as the screen takes them.
+extern "C" uint64_t nfsFramePeriodNs(unsigned cap) {
+    const unsigned hold = g_paceHold.load(std::memory_order_relaxed);
+    const double refresh = g_refreshNs.load(std::memory_order_relaxed);
+    return hold && refresh > 0 && cap == g_frameCap.load(std::memory_order_relaxed) ? static_cast<uint64_t>(hold * refresh) : 1000000000ull / cap;
+}
 extern "C" void nfsSetPaceOnGameThread(bool on) { g_paceOnGameThread = on; }
 extern "C" void nfsEmulatePace() {
     static const bool emulate = [] { const char* e = std::getenv("NFSMW_R36S_EMULATE"); return e && e[0] == '1'; }();
@@ -590,12 +693,8 @@ void perfThreadsReport(uint32_t frames, double wallMsPerFrame, double drawMsPerF
         }
         std::fclose(f);
     }
-    long hugeKb = 0;
-    if (FILE* f = std::fopen("/proc/self/smaps_rollup", "r")) {
-        char line[256];
-        while (std::fgets(line, sizeof(line), f)) std::sscanf(line, "AnonHugePages: %ld", &hugeKb);
-        std::fclose(f);
-    }
+    // No /proc/self/smaps_rollup here: the kernel walks every page of the game for it, 15-50 ms with the render thread
+    // stopped, a visible stutter every four seconds.
     // CPU clock and SoC temperature: a throttling device shows up here (R36S thermal limits).
     long curKhz = 0, tempMilli = 0;
     if (FILE* f = std::fopen("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", "r")) { if (std::fscanf(f, "%ld", &curKhz) != 1) curKhz = 0; std::fclose(f); }
@@ -626,10 +725,10 @@ void perfThreadsReport(uint32_t frames, double wallMsPerFrame, double drawMsPerF
             lr = r; li = i;
         }
         std::printf("[NFSMW PERF] process CPU %.1f ms/frame; threads (ms/frame): %s; major faults %.2f/frame, minor %.0f/frame;"
-                    " RSS %ld MB (huge pages %ld MB), swap %ld MB, MemAvailable %ld MB; textures GL %lld MB, CPU copies %lld MB, relocks %lld"
+                    " RSS %ld MB, swap %ld MB, MemAvailable %ld MB; textures GL %lld MB, CPU copies %lld MB, relocks %lld"
                     " (readback failed %lld); cpu0 %ld MHz, %.1f C\n",
                     (proc - lastProc) / frames, top.c_str(), double(ru.ru_majflt - lastMaj) / frames,
-                    double(ru.ru_minflt - lastMin) / frames, rssKb / 1024, hugeKb / 1024, swapKb / 1024, memAvailKb / 1024,
+                    double(ru.ru_minflt - lastMin) / frames, rssKb / 1024, swapKb / 1024, memAvailKb / 1024,
                     static_cast<long long>(d3d9_gles::g_texGLBytes.load() >> 20), static_cast<long long>(d3d9_gles::g_texShadowBytes.load() >> 20),
                     static_cast<long long>(d3d9_gles::g_texRelocks.load()), static_cast<long long>(d3d9_gles::g_texReadbackFails.load()),
                     curKhz / 1000, tempMilli / 1000.0);
@@ -799,6 +898,12 @@ STDMETHODIMP IDirect3D9GLES::GetDeviceCaps(UINT Adapter, D3DDEVTYPE DeviceType, 
     pCaps->ZCmpCaps = 0xFF;
     pCaps->SrcBlendCaps = 0x1FFF;
     pCaps->DestBlendCaps = 0x1FFF;
+    // The game drops its motion blur without a word when the card does not offer the blend factor. The renderer has it,
+    // but it is offered only with the option on: the same answer decides other effects, and those stay as they are.
+    if (const char* blur = std::getenv("NFSMW_MOTION_BLUR"); blur && std::atoi(blur) == 1) {
+        pCaps->SrcBlendCaps |= D3DPBLENDCAPS_BLENDFACTOR;
+        pCaps->DestBlendCaps |= D3DPBLENDCAPS_BLENDFACTOR;
+    }
     pCaps->AlphaCmpCaps = 0xFF;
     pCaps->ShadeCaps = D3DPSHADECAPS_COLORGOURAUDRGB | D3DPSHADECAPS_SPECULARGOURAUDRGB |
                        D3DPSHADECAPS_ALPHAGOURAUDBLEND | D3DPSHADECAPS_FOGGOURAUD;
@@ -959,8 +1064,47 @@ static bool diagFrameWanted(uint32_t frame) {
            (frame > 1800 && frame <= 2450 && (frame % 50 == 0 || frame == 2401));
 }
 
-static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, GLuint& prog, GLint& texLoc, uint32_t frame) {
-    if (!prog) {
+// The programs of one GL context: [0] the plain filter, [1] FSR 1 (NFSMW_FSR), made when first used.
+struct Scaler {
+    GLuint prog[2] = {};
+    GLint tex[2] = {-1, -1}, size[2] = {-1, -1};
+    bool noFsr = false;
+};
+
+static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, Scaler& scaler, uint32_t frame) {
+    // Fit the image into the screen as the player sees it (a rotated panel swaps width and height),
+    // keeping its aspect: black bars on the sides or top and bottom.
+    // The guest back buffer (640x480) keeps its 4:3 shape in the 1280x720 output: fitAspectRect gives the
+    // rectangle in pixels; the quad's half-extents in NDC are that rectangle's size over the screen size.
+    const bool rot = g_nfsScreenRotation == 90 || g_nfsScreenRotation == 270;
+    const uint32_t lw = static_cast<uint32_t>(rot ? screenH : screenW), lh = static_cast<uint32_t>(rot ? screenW : screenH);
+    const FitRect fit = fitAspectRect(static_cast<uint32_t>(bw), static_cast<uint32_t>(bh), lw, lh);
+    // FSR only enlarges: at the same size it would blur the picture a little for nothing.
+    int which = !scaler.noFsr && fit.w > static_cast<uint32_t>(bw) && settings_menu::state().on(settings_menu::kUpscale);
+    if (which && !scaler.prog[1]) {
+        GLuint v = 0, f = 0;
+        GLint linked = 0;
+        if (d3d9_gles::compileGLShader(GL_VERTEX_SHADER, fsr1VertexSource(), v, "FSR VS") &&
+            d3d9_gles::compileGLShader(GL_FRAGMENT_SHADER, fsr1FragmentSource(), f, "FSR PS")) {
+            const GLuint p = glCreateProgram();
+            glAttachShader(p, v);
+            glAttachShader(p, f);
+            glBindAttribLocation(p, 0, "a_pos");
+            glBindAttribLocation(p, 1, "a_uv");
+            glLinkProgram(p);
+            glGetProgramiv(p, GL_LINK_STATUS, &linked);
+            if (linked) {
+                scaler.prog[1] = p;
+                scaler.tex[1] = glGetUniformLocation(p, "u_tex");
+                scaler.size[1] = glGetUniformLocation(p, "u_size");
+            }
+        }
+        scaler.noFsr = !linked;
+        std::printf("[D3D9 GLES] FSR 1 %s: %.0fx%.0f to %ux%u\n", linked ? "in use" : "not available, plain filter kept", bw, bh, fit.w, fit.h);
+        which = linked ? 1 : 0;
+    }
+    if (!scaler.prog[0]) {
+        GLuint& prog = scaler.prog[0];
         const char* vs =
             "attribute vec2 a_pos; attribute vec2 a_uv; varying highp vec2 v_uv;\n"
             "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); v_uv = a_uv; }\n";
@@ -976,15 +1120,8 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
         glBindAttribLocation(prog, 0, "a_pos");
         glBindAttribLocation(prog, 1, "a_uv");
         glLinkProgram(prog);
-        texLoc = glGetUniformLocation(prog, "u_tex");
+        scaler.tex[0] = glGetUniformLocation(prog, "u_tex");
     }
-    // Fit the image into the screen as the player sees it (a rotated panel swaps width and height),
-    // keeping its aspect: black bars on the sides or top and bottom.
-    // The guest back buffer (640x480) keeps its 4:3 shape in the 1280x720 output: fitAspectRect gives the
-    // rectangle in pixels; the quad's half-extents in NDC are that rectangle's size over the screen size.
-    const bool rot = g_nfsScreenRotation == 90 || g_nfsScreenRotation == 270;
-    const uint32_t lw = static_cast<uint32_t>(rot ? screenH : screenW), lh = static_cast<uint32_t>(rot ? screenW : screenH);
-    const FitRect fit = fitAspectRect(static_cast<uint32_t>(bw), static_cast<uint32_t>(bh), lw, lh);
     const float ex = static_cast<float>(fit.w) / static_cast<float>(lw);
     const float ey = static_cast<float>(fit.h) / static_cast<float>(lh);
     struct V { float x, y, u, v; };
@@ -1007,10 +1144,11 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
         glClearColor(0, 0, 0, 1);
         glClear(GL_COLOR_BUFFER_BIT);
     }
-    glUseProgram(prog);
+    glUseProgram(scaler.prog[which]);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex);
-    glUniform1i(texLoc, 0);
+    glUniform1i(scaler.tex[which], 0);
+    if (which) glUniform2f(scaler.size[1], bw, bh);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
@@ -1139,14 +1277,21 @@ static void threadMain() {
         return;
     }
     SDL_GL_SetSwapInterval(1);
-    GLuint prog = 0;
-    GLint texLoc = -1;
+    Scaler scaler;
     {
         std::lock_guard<std::mutex> l(S.m);
         S.ready = true;
         S.cvFree.notify_all();
     }
     uint64_t lastFrames = 0;
+    display_clock::Clock panel;
+    present_pacer::Pacer pacer;
+    present_pacer::RefreshMeter meter;
+    present_pacer::SwapStyle swapStyle;
+    bool havePanel = false;
+    int distrust = 0;
+    uint32_t stayed[5] = {};   // frames that stayed on screen for 1, 2, 3, 4 and more refreshes ([0] unused: counted with 1)
+    uint64_t heldNs = 0;
     for (;;) {
         Item it;
         {
@@ -1163,24 +1308,63 @@ static void threadMain() {
             S.deleteSync(it.fence);
         }
         const auto t1 = clk::now();
-        scaleBlit(it.tex, it.bw, it.bh, it.sw, it.sh, prog, texLoc, it.frame);
+        int64_t heldThis = 0;
+        scaleBlit(it.tex, it.bw, it.bh, it.sw, it.sh, scaler, it.frame);
+        if (S.frames.load(std::memory_order_relaxed) == 60) {   // the picture is on the screen by now
+            havePanel = panel.open();
+            if (!havePanel) std::printf("[NFSMW PACE] the screen's refresh counter is not available: frames are paced by the clock only\n");
+        }
+        if (havePanel) {
+            uint32_t refresh; uint64_t at;
+            if (panel.read(refresh, at)) {
+                meter.sample(refresh, at);
+                const bool wanted = distrust < 5 && settings_menu::state().on(settings_menu::kPace);
+                const unsigned hold = wanted ? present_pacer::holdFor(meter.periodNs(), g_frameCap.load(std::memory_order_relaxed)) : 0;
+                pacer.setHold(hold);
+                g_refreshNs.store(meter.periodNs(), std::memory_order_relaxed);
+                g_paceHold.store(hold, std::memory_order_relaxed);
+                const uint32_t target = pacer.ready(refresh);
+                if (target != refresh) {
+                    (glFlush)();   // the blit runs on the GPU meanwhile
+                    const auto h0 = clk::now();
+                    if (panel.waitFor(target, meter.periodNs(), refresh)) distrust = 0;
+                    else if (++distrust == 5)   // in a row
+                        std::printf("[NFSMW PACE] the screen's refresh counter is not reliable: frames are paced by the clock only\n");
+                    heldThis = std::chrono::duration_cast<std::chrono::nanoseconds>(clk::now() - h0).count();
+                    heldNs += heldThis;
+                }
+            }
+        }
+        uint32_t before = 0, after = 0; uint64_t at = 0;
+        const bool counted = havePanel && panel.read(before, at);
         SDL_GL_SwapWindow(S.window);
         const auto t2 = clk::now();
+        if (counted && panel.read(after, at)) {
+            ++stayed[std::min(pacer.queued(swapStyle.queuedAt(heldThis > 0, before, after)), 4u)];
+        }
         {
             std::lock_guard<std::mutex> l(S.m);
             S.slots[it.slot].busy = false;
         }
         S.cvFree.notify_all();
         S.gpuWaitNs += std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
-        S.blitSwapNs += std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+        S.blitSwapNs += std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count() - heldThis;
         const uint64_t n = ++S.frames;
         if (n - lastFrames >= 300) {
             const uint64_t d = n - lastFrames;
             std::printf("[NFSMW PRESENT] %llu frames, ms/frame: render thread waited for a free buffer %.1f, presenter waited for the GPU %.1f, blit + swap %.1f\n",
                         static_cast<unsigned long long>(d), ms(S.waitSlotNs.exchange(0), d), ms(S.gpuWaitNs.exchange(0), d), ms(S.blitSwapNs.exchange(0), d));
+            if (havePanel) {
+                std::printf("[NFSMW PACE] %llu frames stayed on screen for 1/2/3/4+ refreshes: %u/%u/%u/%u; panel %.2f Hz, %u refreshes per frame, held %.1f ms/frame\n",
+                            static_cast<unsigned long long>(d), stayed[0] + stayed[1], stayed[2], stayed[3], stayed[4],
+                            meter.periodNs() > 0 ? 1e9 / meter.periodNs() : 0.0, g_paceHold.load(), ms(heldNs, d));
+                std::memset(stayed, 0, sizeof stayed);
+                heldNs = 0;
+            }
             lastFrames = n;
         }
     }
+    g_paceHold = 0;
     SDL_GL_MakeCurrent(S.window, nullptr);
 }
 
@@ -2046,7 +2230,9 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         for (int i = 0; i < 16; ++i) w[i] = g_waitFrameNs[i].exchange(0) / 1e6;
         if (last.time_since_epoch().count()) {
             const double ms = std::chrono::duration<double, std::milli>(now - last).count();
-            if (frame > 120 && ms > 50.0 && ms > 1.6 * ema && printed < 600) {
+            const bool slow = frame > 120 && ms > 50.0 && ms > 1.6 * ema && printed < 600;
+            SlowFrames::frame(frame, ms, slow);
+            if (slow) {
                 ++printed;
                 std::printf("[NFSMW HITCH] frame=%u %.0f ms (avg %.0f), %u draws; render: compile %u/%.1f ms, link %u/%.1f ms, tex upload %u/%.1f ms, tex create %u/%.1f ms, swap %.1f;"
                             " game: sync %.1f (%.0f calls), machine %.1f, cs %.1f, sleep %.1f, events %.1f, file %.1f (%.0f KB); loader threads read %.1f ms (%.0f KB)\n",
@@ -2067,6 +2253,7 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
     static const int slowRaceMs = [] { const char* e = std::getenv("NFSMW_SLOW_RACE_MS"); return e ? std::atoi(e) : 0; }();
     if (slowRaceMs > 0 && guestDrivingControls()) std::this_thread::sleep_for(std::chrono::milliseconds(slowRaceMs));
     if (!g_paceOnGameThread) nfsEmulatePace();
+    bench::frame(frameDraws);
     {
         // CPU time of the presenting (game) thread vs wall time, averaged over 120 frames. This is the
         // number that matters for the R36S: the VM's GPU is software (llvmpipe), the device's is a Mali.
@@ -2519,10 +2706,9 @@ void IDirect3DDevice9GLES::createBackBufferTarget(UINT width, UINT height) {
 }
 
 void IDirect3DDevice9GLES::presentBackBuffer() {
-    static GLuint prog = 0;
-    static GLint texLoc = -1;
+    static Scaler scaler;
     scaleBlit(m_bbTex, static_cast<float>(m_defaultBackBuffer->getWidth()), static_cast<float>(m_defaultBackBuffer->getHeight()),
-              m_screenW, m_screenH, prog, texLoc, g_d3d9PresentCount);
+              m_screenW, m_screenH, scaler, g_d3d9PresentCount);
     glsc::invalidate();   // the scaler talks to the driver directly
     // The scaler used its own program, attributes and bindings: force the next draw to re-apply them.
     m_currentProgram = nullptr;

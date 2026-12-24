@@ -6,9 +6,11 @@ uint32_t fileError(){switch(errno){case ENOENT:return 2;case EACCES:case EPERM:r
 // stream archive (STREAML4RA.BUN) many times a second while driving; each resolution listed every directory on the
 // way and canonicalised the result (~2% of the game thread in the VM, more on an SD card). Only paths whose every
 // component exists are kept, so creating files cannot make an entry wrong; deleting, removing or moving clears it.
-std::mutex resolvedGamePathsMutex;
-std::unordered_map<std::string,std::filesystem::path> resolvedGamePaths;
-void forgetResolvedGamePaths(){std::lock_guard<std::mutex> lock(resolvedGamePathsMutex);resolvedGamePaths.clear();}
+PathIndex gameFiles;   // filled at the start by indexGameFiles, then by gamePath
+void indexGameFiles(){std::thread([root=hostGameRoot]{
+    const auto start=std::chrono::steady_clock::now();gameFiles.fill(root,"documents");
+    std::printf("[NFSMW] %zu game files and folders indexed in %.0f ms\n",gameFiles.size(),std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
+}).detach();}
 std::filesystem::path gamePath(std::string guest){
     std::replace(guest.begin(),guest.end(),'\\','/');auto normalized=lower(guest);
     if(normalized=="c:/nfsmw")guest.clear();
@@ -22,7 +24,7 @@ std::filesystem::path gamePath(std::string guest){
     else {if(!guest.empty()&&guest.front()=='/')guest.erase(0,1);else{auto current=guestWorkingDirectory.substr(8);std::replace(current.begin(),current.end(),'\\','/');if(!current.empty())guest=current+"/"+guest;}}
     auto relative=std::filesystem::path(guest).lexically_normal();for(const auto& part:relative)if(part=="..")throw GuestStop("Guest path leaves nfsmw: "+guest);
     const std::string cacheKey=lower(relative.generic_string());
-    {std::lock_guard<std::mutex> lock(resolvedGamePathsMutex);auto cached=resolvedGamePaths.find(cacheKey);if(cached!=resolvedGamePaths.end())return cached->second;}
+    if(auto known=gameFiles.find(cacheKey))return *known;
     auto result=std::filesystem::path(hostGameRoot);bool everyPartExists=true;
     for(const auto& part:relative){if(part==".")continue;std::error_code error;bool found=false;
         for(auto& entry:std::filesystem::directory_iterator(result,error))if(lower(entry.path().filename().string())==lower(part.string())){result=entry.path();found=true;break;}
@@ -30,7 +32,7 @@ std::filesystem::path gamePath(std::string guest){
     }
     auto root=std::filesystem::weakly_canonical(hostGameRoot);auto resolved=std::filesystem::weakly_canonical(result);
     auto check=resolved.lexically_relative(root);for(const auto& part:check)if(part=="..")throw GuestStop("Guest symlink leaves data root");
-    if(everyPartExists){std::lock_guard<std::mutex> lock(resolvedGamePathsMutex);resolvedGamePaths.emplace(cacheKey,resolved);}
+    if(everyPartExists)gameFiles.add(cacheKey,resolved);
     return resolved;
 }
 std::map<uint32_t,int> fileHandles;uint32_t nextFileHandle=0xf0060000;
@@ -63,6 +65,9 @@ void createFile(){
     bool existed=std::filesystem::exists(path);
     int descriptor=disposition==3&&!(access&0x40000000u)&&discCheckSwitch(path) ? ::open("/dev/null",O_RDONLY|O_CLOEXEC) : ::open(path.c_str(),options|O_CLOEXEC,0600);
     NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","Guest file %s access=%x disposition=%u",path.filename().string().c_str(),access,disposition);
+    bench::file(path.filename().string());
+    if(bench::on()&&path.filename()=="HUDTEXRACE.BIN")  // whether the game took the motion blur option (it drops what the card cannot do)
+        NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","[NFSMW BENCH] motion blur: option %u, allowed up to %u",read32(0x9017dcu),read32(0x901864u));
     if(descriptor<0){lastError=fileError();ret(UINT32_MAX,7);return;}uint32_t handle=nextFileHandle++;fileHandles.emplace(handle,descriptor);lastError=(disposition==2||disposition==4)&&existed?183:0;ret(handle,7);
 }
 void readFile(){
@@ -175,18 +180,18 @@ void fullPathName(){
 void deleteFile(){
     auto path=gamePath(guestString(arg(0)));
     if(::unlink(path.c_str())){lastError=fileError();ret(0,1);return;}
-    forgetResolvedGamePaths();lastError=0;ret(1,1);
+    gameFiles.forget(path);lastError=0;ret(1,1);
 }
 void removeDirectory(){
     auto path=gamePath(guestString(arg(0)));
     if(::rmdir(path.c_str())){lastError=errno==ENOTEMPTY||errno==EEXIST?145:fileError();ret(0,1);return;}  // ERROR_DIR_NOT_EMPTY
-    forgetResolvedGamePaths();lastError=0;ret(1,1);
+    gameFiles.forget(path);lastError=0;ret(1,1);
 }
 void moveFile(){
     auto from=gamePath(guestString(arg(0))),to=gamePath(guestString(arg(1)));
     struct stat status{};if(!::stat(to.c_str(),&status)){lastError=183;ret(0,2);return;}  // ERROR_ALREADY_EXISTS
     if(::rename(from.c_str(),to.c_str())){lastError=fileError();ret(0,2);return;}
-    forgetResolvedGamePaths();lastError=0;ret(1,2);
+    gameFiles.forget(from);lastError=0;ret(1,2);
 }
 // GetFileTime(handle, creation, access, write): FILETIME is 100 ns ticks since 1601.
 void fileTime(){

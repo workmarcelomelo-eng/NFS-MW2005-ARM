@@ -9,6 +9,7 @@
 #   SMOKE_FRAMES     frame index to wait for; multiple of 10 (default 300)
 #   SMOKE_TIMEOUT    seconds before the run is killed (default 300)
 #   NFS_VIDEO_DRIVER SDL video driver (default x11: WSLg; no Xvfb on the build host)
+#   SMOKE_ARGS       more arguments for the game (--cap30: the 30 FPS limit)
 #   SMOKE_OUT        output folder (default logs/smoke_frame; the test uses a temp folder)
 # Output: run.log and the captured frames in the output folder (logs/smoke_frame is gitignored).
 # The script prints "smoke_frame exit code: N" as its last line.
@@ -36,7 +37,7 @@ export NFSMW_DIAG_FRAMES=1
 # The output is 1280x720 (the logical screen); without this the window takes the desktop mode (WSLg: 2560x1080).
 export NFSMW_SCREEN="${NFSMW_SCREEN:-1280x720}"
 
-qemu-aarch64-static -L /usr/aarch64-linux-gnu "$BIN" "$GAME" > run.log 2>&1 &
+qemu-aarch64-static -L /usr/aarch64-linux-gnu "$BIN" "$GAME" ${SMOKE_ARGS:-} > run.log 2>&1 &
 pid=$!
 waited=0
 while kill -0 "$pid" 2>/dev/null && [ ! -f "diag_frame_${FRAMES}.ppm" ] && [ "$waited" -lt "$LIMIT" ]; do

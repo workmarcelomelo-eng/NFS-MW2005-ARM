@@ -48,6 +48,13 @@ MINI_TEST(GraphicsLevel, ReflectionsAreSetApartFromTheLevel) {
     EXPECT_TRUE(reflectionsOn("1"));
     EXPECT_FALSE(reflectionsOn("0"));
 }
+MINI_TEST(GraphicsLevel, MotionBlurIsOffUnlessAskedFor) {
+    for (int l = 1; l <= 3; ++l) EXPECT_EQ(value(l, "g_MotionBlurEnable", true), 0);
+    auto on = [](const char* name) -> const char* { return std::string(name) == "NFSMW_MOTION_BLUR" ? "1" : nullptr; };
+    int blur = -1;
+    for (const auto& o : withAdvancedOptions(graphicsLevelOptions(1, true), on)) if (std::string(o.first) == "g_MotionBlurEnable") blur = o.second;
+    EXPECT_EQ(blur, 1);
+}
 MINI_TEST(GraphicsLevel, AdvancedOptionsWinOverTheLevel) {
     auto set = [](const char* name) -> const char* {
         const std::string n = name;

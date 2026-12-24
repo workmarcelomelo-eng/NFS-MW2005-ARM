@@ -572,3 +572,62 @@ Sessão real na carreira com perseguição (5,3 min, começou a 47 °C):
   (incerteza 0,5) e 1,1 a menos que na 25 (incerteza 0,5): cerca de 5 a 6%.
 - **Ressalva:** sessões curtas e diferentes; os trechos mais pesados são poucos (5), e neles o jogo ainda fica em 26 a 29 FPS.
 - A parada de 1,6 s é o envio das texturas ao carregar a pista; aparece igual nas três sessões (1,6, 1,4 e 1,6 s).
+
+## 27. Trancos com o contador em 30 FPS (24/12/2026)
+
+Relato: o contador marca 30, mas o jogo parece engasgar. Sessão de 23/12, cenas com mais de 700 desenhos (~7 min): 84% dos trechos
+de 4 s a 29,5 FPS ou mais, e 49 quadros de 53 a 135 ms, um a cada 9 s.
+
+- **Medição do próprio port (resolvido):** a linha de memória do log lia `/proc/self/smaps_rollup` a cada 120 quadros, na thread de
+  vídeo. O kernel percorre a memória inteira do jogo para responder: 12 a 49 ms (`perf` da perseguição, seção 23). 8 dos 49 quadros
+  lentos caem exatamente nesse quadro, e são os 8 sem outra explicação. A leitura saiu; só some do log o número de `huge pages`.
+- **Reserva de memória do jogo (resolvido):** `GuestHeaps::alloc` percorria todos os espaços livres até achar um que coubesse. Na mesma
+  gravação, tomou ~1,5 s seguidos em um carregamento e pausas curtas na corrida. `guest/free_ranges.h` acha o mesmo espaço sem
+  percorrer; `test_free_ranges` compara os endereços com os da busca antiga em 60 mil operações.
+- **Ritmo (`NFSMW_PACE`, ligado):** o limite seguia só o relógio, e um quadro podia ficar 1, 2 ou 3 atualizações na tela com a mesma
+  média de 30. Agora a thread que mostra o quadro espera a atualização certa, pelo contador da tela (DRM). O log conta quanto tempo os
+  quadros ficaram: `[NFSMW PACE]`, também com a opção desligada, para comparar.
+- **FSR 1 (`NFSMW_FSR`, desligado):** só a etapa de ampliação (EASU), sem a de nitidez. Onde os pixels vizinhos são quase iguais usa o
+  filtro simples, mais barato. `tests/fsr1_check.cpp`, recorte de uma corrida de 960x540 para 1280x720, erro contra a imagem nativa:
+  simples 2,52, FSR 1,87. Custo no console: seção 28, não compensa.
+- **Procura de arquivos (resolvido no código, ganho não medido à parte):** abrir um arquivo pela primeira vez listava cada pasta do
+  caminho no cartão. `common/path_index.h` lê as pastas uma vez, em outra thread, na abertura.
+- **Desfoque de movimento (`NFSMW_MOTION_BLUR`, desligado):** o do próprio jogo (`g_MotionBlurEnable`). O jogo o descartava em silêncio
+  porque a placa não declarava `D3DPBLENDCAPS_BLENDFACTOR`; agora declara, só com a opção ligada. Age acima de ~90 km/h da câmera.
+- **Em aberto:** os outros 41 quadros lentos, quase todos com criação de texturas. A decodificação e o envio somam poucos
+  milissegundos, então a causa é outra. `NFSMW_PROFILE=hitch` grava o que cada thread fazia só nos quadros lentos, e
+  `tests/hitch_report.py` compara com quadros normais.
+
+## 28. A cena de abertura da carreira como régua (24/12/2026)
+
+`NFSMW_BENCH=1` abre o jogo direto na cena do evento 16.1.0 (`SkipFE`, opção do estúdio que ficou no `speed.exe`) e grava cada quadro.
+Ninguém dirige: três rodadas iguais deram 44,0, 45,0 e 43,6 FPS. `tests/bench_scene.sh` roda no console, `tests/bench_compare.py` compara.
+960x540, nível 2, sem limite de FPS; a 1.1 foi compilada com o mesmo gancho.
+
+| | FPS | 1% piores |
+|---|---|---|
+| 1.1 (2 rodadas) | 43,9 / 42,9 | 44 / 48 ms |
+| Nova (5 rodadas) | 42,6 a 45,0 | 44 a 46 ms |
+| 854x480 | 46,3 | 41 ms |
+| 960x540 com FSR 1 | 34,6 | 48 ms |
+| 854x480 com FSR 1 | 36,9 | 46 ms |
+| Desfoque de movimento (2 rodadas) | cerca de 10% menos quadros | |
+
+- **Velocidade:** a nova é igual à 1.1.
+- **Tranco a cada 120 quadros:** na 1.1, ~18 ms além do normal em todos os ciclos das duas rodadas; na nova, nenhum em cinco.
+- **Ritmo, com limite de 30:** quadros com exatas 2 atualizações na tela: 80 a 85% sem `NFSMW_PACE`, 91 a 99% com ele (fora o
+  primeiro grupo, que pega o carregamento).
+- **FSR 1:** o filtro custa mais do que a resolução menor economiza.
+
+Clock, com limite de 30 e o console já quente (duas rodadas cada):
+
+| | FPS | quadros > 45 ms | na tela na hora certa | temperatura média |
+|---|---|---|---|---|
+| Tudo no máximo (atual) | 29,2 / 29,5 | 41 / 35 | 94 / 96% | 85,7 / 84,8 °C |
+| CPU sob demanda (`schedutil`) | 29,5 / 29,5 | 40 / 33 | 96 / 97% | 84,2 / 83,4 °C |
+| CPU até 1608 MHz | 29,5 / 29,4 | 26 / 33 | 96 / 96% | 83,6 / 83,3 °C |
+| GPU sob demanda | 28,6 / 28,8 | 89 / 74 | 90 / 92% | 85,0 / 85,1 °C |
+
+O teto de 1608 MHz não perde nada e esquenta ~2 °C menos, mas também não melhora os trechos pesados: neles quem limita não é o clock
+da CPU. No mais lento em relação aos desenhos (40 a 45 s da cena, ~520 desenhos), a GPU chega a 97%. A GPU sob demanda piora.
+Consumo de bateria não medido. O padrão não mudou.

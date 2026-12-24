@@ -49,9 +49,11 @@ Edite `nfsmw.cfg` na pasta do jogo:
 
 - `NFSMW_VIDEODRIVER`: `kmsdrm` (padrão, a tela fica só para o jogo) ou `wayland` (não testado).
 - `NFSMW_FPS`: `30` (padrão), `0` (sem limite) ou `60`. Com 30 o console esquenta menos e o jogo fica mais estável. O menu do port troca entre sem limite e 30 na hora.
+- `NFSMW_PACE`: ritmo dos quadros, `1` (padrão) mantém cada quadro o mesmo tempo na tela, `0` livre. O menu do port muda na hora.
 - `NFSMW_TEXTS`: `pt` (padrão, textos e legendas em português) ou `en` (como no jogo original, sem as legendas a mais).
 - `NFSMW_CORES`: núcleos usados, `15` (padrão, os quatro) ou `14` (deixa o núcleo 0 livre).
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
+- `NFSMW_FSR`: ampliação da imagem quando `NFSMW_RENDER` é menor que a tela, `0` simples (padrão) ou `1` FSR 1 (contornos mais nítidos, mas no RG52 Mini tira uns 20% do FPS). O menu do port muda na hora.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (padrão, mais leve) a `3`.
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado, `1` (padrão) ou `0`.
 - `NFSMW_CAR_SHINE`: reflexo na lataria, `0` suave (padrão) ou `1` como no jogo original.
@@ -63,6 +65,7 @@ Edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_SHOW_FPS`: contador de FPS na tela, `1` ligado ou `0` desligado (padrão).
 - `NFSMW_TEXTURE_FILTER`, `NFSMW_WORLD_DETAIL` e as demais opções avançadas de vídeo do jogo: faixas em `nfsmw.cfg`; vazio
   usa o que o nível gráfico define.
+- `NFSMW_MOTION_BLUR`: desfoque de movimento do próprio jogo, `1` ligado; vazio ou `0` desligado (padrão).
 - `NFSMW_SOUND_PARALLEL`: `1` (padrão) roda o som em paralelo com o jogo; `0` faz os dois se revezarem (mais lento e com estalos).
 - `NFSMW_ROTATE`: `90` ou `270`, só se a tela aparecer de lado.
 

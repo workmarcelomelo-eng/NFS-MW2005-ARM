@@ -54,6 +54,7 @@ constexpr AdvancedOption kAdvancedOptions[] = {
     {"NFSMW_CAR_REFLECTION_RATE", "g_CarEnvironmentMapEnable", 3},
     {"NFSMW_RAIN", "g_RainEnable", 1},
     {"NFSMW_VISUAL_TREATMENT", "g_VisualTreatment", 1},
+    {"NFSMW_MOTION_BLUR", "g_MotionBlurEnable", 1},      // off in every level
 };
 
 // get(name): the setting's text, or nullptr (std::getenv in the game).

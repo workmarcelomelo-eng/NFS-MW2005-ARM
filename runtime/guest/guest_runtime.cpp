@@ -10,6 +10,10 @@
 #include "icall_cache.h"
 #include "runtime_log.h"
 #include "frame_pacer.h"
+#include "bench_scene.h"
+#include "path_index.h"
+extern "C" uint64_t nfsFramePeriodNs(unsigned cap);
+extern "C" void nfsSetFrameCap(unsigned fps);
 #if defined(__ANDROID__) || defined(NFS_D3D9_BACKEND)
 #include "d3d9_bridge.h"
 #include "nfs_widescreen.h"
@@ -639,7 +643,7 @@ void d3dDispatch(){uint32_t args[32];std::memcpy(args,ptr(g_esp+4,48),48);uint32
         // Next deadline one period after the previous one, but never in the past: a frame that ran late
         // starts the next period now. (It used to reset only after falling 200 ms behind and then sleep a
         // whole period: at 5 fps that slept 33 ms every other frame.)
-        if(cap){nextFrame=std::max(nextFrame+std::chrono::nanoseconds(1000000000ull/cap),now);
+        if(cap){nextFrame=std::max(nextFrame+std::chrono::nanoseconds(nfsFramePeriodNs(cap)),now);
             if(nextFrame>now){std::this_thread::sleep_until(nextFrame);if(nfsIsGameThread())nfsWaitAdd(9,std::chrono::duration_cast<std::chrono::nanoseconds>(nextFrame-now).count());}}
 #else
         static FramePacer pacer;
@@ -1262,6 +1266,7 @@ std::string connectGuestRuntime(const char* executable) {
         recomp_yield_hook=checkGuestProgress;
         memory=std::make_unique<GuestMemory>();
         hostGameRoot=std::string(executable); hostGameRoot=hostGameRoot.substr(0,hostGameRoot.find_last_of('/'));
+        indexGameFiles();
         g_mem_base=reinterpret_cast<ptrdiff_t>(memory->base());
         testGuestHeaps(*memory);
         NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","Guest heaps passed ownership, realloc preservation, zero tail, in-place failure and reuse checks");
@@ -1270,6 +1275,7 @@ std::string connectGuestRuntime(const char* executable) {
         configureD3D9Bridge(memory->base(),allocate,freeD3DGuest);
 #endif
         loadImage(executable);
+        bench::openScene(write32,[](uint32_t va,const void* from,size_t n){std::memcpy(ptr(va,n),from,n);});
         if(guestWidescreen){
             nfs_widescreen_init(hostGameRoot.c_str());
             NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","Widescreen: %d HUD offsets loaded",nfs_widescreen_hud_entries());
@@ -1409,6 +1415,7 @@ void setGuestFrameLimit(unsigned framesPerSecond){
     frameLimit=(framesPerSecond>=30&&framesPerSecond<=240)?framesPerSecond:0;
     // The game paces itself to 1/60 s; let it run at the cap (uncapped: the 120 Hz display).
     nfs_widescreen_set_frame_rate(frameLimit.load()?frameLimit.load():120);
+    nfsSetFrameCap(frameLimit.load());
     NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSMW","Android frame limit %u FPS (0 means uncapped)",frameLimit.load());
 }
 void setGuestKey(unsigned scan,bool down){if(scan>=256)return;std::lock_guard<std::mutex> lock(inputMutex);if(bool(inputKeys[scan])==down)return;inputKeys[scan]=down?0x80:0;if(down)inputKeyTaps[scan]=0x80;recordInputKey(scan,down);enqueueGuestKey(scan,down);}

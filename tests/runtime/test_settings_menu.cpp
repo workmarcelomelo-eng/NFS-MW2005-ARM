@@ -52,6 +52,18 @@ MINI_TEST(SettingsMenu, ButtonIconsApplyAtOnceAndDefaultToTheConsole) {
     EXPECT_EQ(choiceIndex(icons, "2"), 2);
     EXPECT_TRUE(withSetting("NFSMW_FPS=30\n", icons, "1") == "NFSMW_FPS=30\nNFSMW_BUTTON_ICONS=1\n");
 }
+MINI_TEST(SettingsMenu, PaceFollowsTheScreenAndAppliesAtOnce) {
+    const Setting& p = byKey("NFSMW_PACE");
+    EXPECT_TRUE(p.live);
+    EXPECT_TRUE(&settings()[kPace] == &p);
+    EXPECT_EQ(choiceIndex(p, nullptr), 1);
+    EXPECT_EQ(choiceIndex(p, "0"), 0);
+}
+MINI_TEST(SettingsMenu, UpscalingIsOffAndAppliesAtOnce) {
+    EXPECT_TRUE(std::string(settings()[kUpscale].key) == "NFSMW_FSR");
+    EXPECT_TRUE(settings()[kUpscale].live);
+    EXPECT_EQ(settings()[kUpscale].byDefault, 0);
+}
 MINI_TEST(SettingsMenu, TextsArePortugueseUnlessChosenOtherwise) {
     const Setting& t = byKey("NFSMW_TEXTS");
     EXPECT_FALSE(t.live);                                  // the game reads its texts when it opens
