@@ -143,9 +143,10 @@ fresh rg52; play rg52 "$DV"
 has "RG52 Mini, first run: the settings chosen for it" DEVICE=rk3562-1280x720 RENDER=1280x720 $FULL
 sed -i 's/^NFSMW_GRAPHICS=.*/NFSMW_GRAPHICS=3/; s/^NFSMW_RENDER=.*/NFSMW_RENDER=960x540/' "$DV/nfsmw.cfg"; cp "$DV/nfsmw.cfg" "$TMP/mine.cfg"; play rg52 "$DV"
 if cmp -s "$TMP/mine.cfg" "$DV/nfsmw.cfg"; then pass "second run: the player's choices stay"; else failtest "second run changed the settings file"; fi
-sed -i '/^NFSMW_ANTIALIAS=/d; /^NFSMW_ROAD_FILTER=/d' "$DV/nfsmw.cfg"; play rg52 "$DV"
+sed -i '/^NFSMW_ANTIALIAS=/d; /^NFSMW_ROAD_FILTER=/d; /^NFSMW_EDGE_BLUR=/d' "$DV/nfsmw.cfg"; play rg52 "$DV"
 if grep -qx "env NFSMW_ROAD_FILTER=4" "$TMP/play.stub"; then pass "a settings file from before the road filter: on in a strong console"; else failtest "road filter not chosen for an older settings file"; fi
 if grep -qx "env NFSMW_ANTIALIAS=2" "$TMP/play.stub"; then pass "a settings file from before the anti-aliasing: on in a strong console"; else failtest "anti-aliasing not chosen for an older settings file"; fi
+if grep -qx "env NFSMW_EDGE_BLUR=1" "$TMP/play.stub"; then pass "a settings file from before the edge blur: on in a strong console"; else failtest "edge blur not chosen for an older settings file"; fi
 cp "$TMP/mine.cfg" "$DV/nfsmw.cfg"
 play rg52tv "$DV"
 if cmp -s "$TMP/mine.cfg" "$DV/nfsmw.cfg"; then pass "a TV plugged in is not another console"; else failtest "a TV changed the settings file"; fi
@@ -160,6 +161,10 @@ has "name erased by hand: chosen again from the start" DEVICE=rk3562-1280x720 RE
 fresh r36s; play r36s "$DV"; has "R36S: its screen and the light settings" DEVICE=rk3326-640x480 RENDER=640x480 $LIGHT
 if [ "$(sed 's/^\(NFSMW_[A-Z_]*\)=.*/\1/' "$DV/nfsmw.cfg")" = "$(sed 's/^\(NFSMW_[A-Z_]*\)=.*/\1/' "$ROOT/package/nfsmw.cfg")" ]; then pass "the file keeps its comments and order"; else failtest "the settings file lost something: $(diff "$DV/nfsmw.cfg" "$ROOT/package/nfsmw.cfg")"; fi
 if grep -q 'rk3326.*640x480' "$DV/log.txt"; then pass "the log says which console it is"; else failtest "the log does not name the console"; fi
+sed -i '/^NFSMW_ANTIALIAS=/d; /^NFSMW_ROAD_FILTER=/d; /^NFSMW_EDGE_BLUR=/d' "$DV/nfsmw.cfg"; play r36s "$DV"
+for kv in ANTIALIAS=0 ROAD_FILTER=0 EDGE_BLUR=0; do
+  if grep -qx "env NFSMW_$kv" "$TMP/play.stub"; then pass "an older settings file on an R36S: $kv"; else failtest "older settings file on an R36S: not $kv"; fi
+done
 fresh old; play r36s-old "$DV"; has "screen size from the framebuffer on older systems" DEVICE=rk3326-640x480 RENDER=640x480 $LIGHT
 fresh square; play square "$DV"; has "square screen: a 4:3 picture, full settings" RENDER=720x540 $FULL
 if grep -qx 'env NFSMW_PANEL_RENDER=720x540' "$TMP/play.stub"; then pass "the menu is told the size of this screen"; else failtest "NFSMW_PANEL_RENDER not passed"; fi

@@ -37,7 +37,6 @@ NFSMW_VIDEODRIVER=kmsdrm
 NFSMW_AUDIODRIVER=alsa
 NFSMW_FPS=30
 NFSMW_PACE=1
-NFSMW_EDGE_BLUR=1
 NFSMW_COLORS=1
 NFSMW_LIGHTS=2
 NFSMW_TEMPERATURE=2
@@ -164,8 +163,9 @@ if [ -n "$CHIP" ]; then
     say "console novo: $DEVICE, perfil $PROFILE${SETTINGS:+ aplicado}" 2>&1 | tee -a "$LOG" >&2
   fi
   # A settings file from before these options: what the profile has.
-  if [ "$PROFILE" = completo ]; then : "${NFSMW_ANTIALIAS:=2}" "${NFSMW_ROAD_FILTER:=4}"; else : "${NFSMW_ANTIALIAS:=0}" "${NFSMW_ROAD_FILTER:=0}"; fi
-  export NFSMW_ANTIALIAS NFSMW_ROAD_FILTER
+  if [ "$PROFILE" = completo ]; then : "${NFSMW_ANTIALIAS:=2}" "${NFSMW_ROAD_FILTER:=4}" "${NFSMW_EDGE_BLUR:=1}"
+  else : "${NFSMW_ANTIALIAS:=0}" "${NFSMW_ROAD_FILTER:=0}" "${NFSMW_EDGE_BLUR:=0}"; fi
+  export NFSMW_ANTIALIAS NFSMW_ROAD_FILTER NFSMW_EDGE_BLUR
   echo "[NFSMW] console $CHIP, screen ${PANEL:-unknown}, profile $PROFILE, best size $BEST, playing at $NFSMW_RENDER level $NFSMW_GRAPHICS" >> "$LOG"
 fi
 

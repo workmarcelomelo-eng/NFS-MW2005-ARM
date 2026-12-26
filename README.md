@@ -99,11 +99,11 @@ Prints tirados no RG52 Mini, em 1280x720:
 
 Funciona: menus, vídeos, corrida rápida, começo do modo carreira, som, controle e perfil salvo no cartão.
 
-Com o limite de 30 FPS ligado, no RG52 Mini em 1280x720 e nível gráfico 2 com reflexos, no ROCKNIX (versão de 24/12/2026):
+Com o limite de 30 FPS ligado, no RG52 Mini em 1280x720 e nível gráfico 2 com reflexos, no ROCKNIX (26/12/2026):
 
 | Sessão | FPS |
 |---|---|
-| Carreira, 10 minutos com passeio, perseguição e chuva, suavização 2x na maior parte | média 29,8, 29 ou mais em 86% dos trechos, pior trecho de 4 s 25,1 |
+| Duas partidas, 19 minutos dirigindo a até 279 km/h, a primeira ainda sem a nitidez do asfalto | média 30,1, 29 ou mais em 94% dos trechos de 4 s, pior trecho 24,7 |
 
 Sem limite de quadros, medido em uma versão anterior, mais lenta (valores medianos):
 
@@ -115,8 +115,8 @@ Sem limite de quadros, medido em uma versão anterior, mais lenta (valores media
 
 Limitações conhecidas:
 
-- Não mantém 60 FPS em corrida. Nas cenas pesadas o limite é o processador.
-- Mesmo com o limite de 30 FPS, as cenas mais cheias da perseguição ainda caem para 25 a 29.
+- Não mantém 60 FPS em corrida. O limite é o chip de vídeo; na cena de teste, o processador sozinho daria perto de 58.
+- Mesmo com o limite de 30 FPS, as cenas mais cheias ainda caem para 25 a 29, mais ainda com o console quente.
 - As sombras do nível gráfico alto deixam a cena escura e por isso não aparecem no menu.
 - O modo carreira não foi jogado até o fim.
 - O jogo usa perto de 800 MB de memória. No R36S, que tem 1 GB, um jogador relatou 20 a 25 FPS.

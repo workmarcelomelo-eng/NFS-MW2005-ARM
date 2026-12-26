@@ -18,7 +18,7 @@ namespace settings_menu {
 
 // Who made the port and which version this is: the last line of the menu. "(teste)" goes away when the version is published.
 constexpr const char* kPortAuthor = "workmarcelomelo-eng";
-constexpr const char* kPortVersion = "1.3 (teste)";
+constexpr const char* kPortVersion = "1.3";
 
 struct Choice { const char* value; const char* label; };
 enum Page : int { kMainPage = 0, kAdvancedPage = 1, kPicturePage = 2, kPages = 3 };
