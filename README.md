@@ -1,6 +1,6 @@
 # NFS Most Wanted (2005) para ARM64
 
-![Port nativo ARM64 de Need for Speed: Most Wanted, RG52 Mini Ultimate Edition, em português, testado com dArkOS e ROCKNIX e também no R36S](docs/img/capa.jpg)
+![Port nativo ARM64 de Need for Speed: Most Wanted, Ultimate Edition, em português, para consoles com processador Rockchip: 30 FPS em média no RG52 Mini, testado também no R36S, com ROCKNIX e dArkOS](docs/img/capa.jpg)
 
 Port nativo da versão de PC de *Need for Speed: Most Wanted* (2005) para consoles portáteis Linux ARM64. Foi feito e
 testado no **RG52 Mini** (RK3562, Mali-G52, 2 GB de RAM) com **dArkOS** e **ROCKNIX**.
