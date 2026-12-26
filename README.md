@@ -193,6 +193,8 @@ Detalhes, ajustes e problemas comuns: [package/README.md](package/README.md).
 
 O jogo vem com o limite de 30 FPS ligado: o console esquenta menos e o jogo fica mais estável. No menu do port, **Limite de FPS** troca entre 30 FPS e sem limite na hora, sem reabrir o jogo.
 
+**No dArkOS, prefira jogar fora do carregador.** O sistema baixa a velocidade do processador quando o console esquenta. No nosso teste no RG52 Mini, uma partida no carregador começou bem e depois travou (26 FPS em média); outra, fora do carregador e com o console frio no começo, ficou em 30 FPS.
+
 O jogo é a versão de PC e mostraria teclas de teclado nos menus. O port mostra no lugar os botões do console. Em
 **Ícones dos botões**, no mesmo menu, dá para trocar por Xbox, PlayStation ou pelas teclas originais. A frase da tela inicial acompanha.
 
