@@ -16,6 +16,10 @@
 
 namespace settings_menu {
 
+// Who made the port and which version this is: the last line of the menu. "(teste)" goes away when the version is published.
+constexpr const char* kPortAuthor = "workmarcelomelo-eng";
+constexpr const char* kPortVersion = "1.3 (teste)";
+
 struct Choice { const char* value; const char* label; };
 enum Page : int { kMainPage = 0, kAdvancedPage = 1, kPicturePage = 2, kPages = 3 };
 struct Setting {
@@ -52,6 +56,8 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_BRIGHTNESS", "Brilho da imagem", true, 2, {{"-2", "-2"}, {"-1", "-1"}, {"0", "Normal"}, {"1", "+1"}, {"2", "+2"}}, kPicturePage},
         {"NFSMW_CAR_SHADOW_TONE", "Sombra do carro", true, 3, {{"original", "Original do jogo"}, {"0", "Escura"}, {"1", "Mais clara"}, {"2", "Clara"}, {"3", "Bem clara"}}, kPicturePage},   // car_shadow.h
         {"NFSMW_ANTIALIAS", "Suavização de serrilhado", true, 0, {{"0", "Desligada"}, {"2", "2x"}, {"4", "4x"}}},   // scene_msaa in d3d9_gles.cpp
+        {"NFSMW_DYNAMIC_RES", "Resolução automática", true, 1, {{"0", "Desligada"}, {"1", "Ligada"}}},   // scene_scale.h
+        {"NFSMW_DYNAMIC_RES_MIN", "Resolução mínima", true, 4, {{"95", "95%"}, {"90", "90%"}, {"85", "85%"}, {"80", "80%"}, {"75", "75%"}, {"70", "70%"}, {"65", "65%"}, {"60", "60%"}, {"55", "55%"}, {"50", "50%"}}},
         {"NFSMW_CAR_SHINE", "Brilho da lataria", false, 0, {{"0", "Suave"}, {"1", "Original"}}, kPicturePage},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, resolutions(std::getenv("NFSMW_PANEL_RENDER"))},
@@ -69,7 +75,7 @@ inline const std::vector<Setting>& settings() {
 }
 constexpr int kMaxSettings = 32;
 enum Row : int { kFpsCounter = 0, kLightSmoke = 1, kFrameCap = 2, kDistantObjects = 3, kButtonIcons = 4,
-                 kColors = 5, kLights = 6, kTemperature = 7, kSaturation = 8, kContrast = 9, kBrightness = 10, kCarShadow = 11, kAntialias = 12 };   // the live ones (main.cpp applies the cap and the distant objects)
+                 kColors = 5, kLights = 6, kTemperature = 7, kSaturation = 8, kContrast = 9, kBrightness = 10, kCarShadow = 11, kAntialias = 12, kDynamicRes = 13, kDynamicResMin = 14 };   // the live ones (main.cpp applies the cap and the distant objects)
 
 // A yes-or-no setting that only the file has: one value was right for everybody, so it is not on the menu.
 inline bool fileSetting(const char* key, bool byDefault) {
@@ -183,6 +189,7 @@ struct State {
             atStart[i] = choiceIndex(s, e);
             value[i] = atStart[i];
         }
+        visible = std::getenv("NFSMW_MENU_SHOW") != nullptr;   // pictures of the menu, with NFSMW_DIAG_FRAMES
     }
     bool on(Row r) const { return value[r].load(std::memory_order_relaxed) == 1; }
     bool needsReopening() const {
@@ -196,6 +203,13 @@ inline State& state() { static State s; return s; }
 inline int antialiasSamples() {
     const int v = state().value[kAntialias].load(std::memory_order_relaxed);
     return std::atoi(settings()[kAntialias].choices[v < 0 ? settings()[kAntialias].byDefault : v].value);
+}
+
+// How much smaller the 3D scene may get, in percent of each side (scene_scale.h): 0 with the option off.
+inline int largestSceneCut() {
+    if (!state().on(kDynamicRes)) return 0;
+    const int v = state().value[kDynamicResMin].load(std::memory_order_relaxed);
+    return 100 - std::atoi(settings()[kDynamicResMin].choices[v < 0 ? settings()[kDynamicResMin].byDefault : v].value);
 }
 
 // What the "Cores e iluminação" page asks of the picture. A value the menu does not offer counts as the default.

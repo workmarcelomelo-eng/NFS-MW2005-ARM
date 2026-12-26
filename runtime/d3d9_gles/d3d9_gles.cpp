@@ -1233,20 +1233,21 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
 // buffer. This thread owns the window: it waits for the fence, scales the buffer onto the window and swaps
 // (blocking as long as the GPU needs). The render context is made surfaceless (EGL_KHR_surfaceless_context);
 // the two contexts share textures. Any missing piece leaves the old path in place.
-// Dynamic resolution (common/scene_scale.h). NFSMW_SCENE_SCALE, for measurements: 1 or 2 fixed, "alt" changes every 45 frames.
-std::atomic<int> g_sceneLevel{0};   // asked for by the presenter thread, taken by the render thread at the start of a frame
+// Dynamic resolution (common/scene_scale.h). NFSMW_SCENE_SCALE, for measurements: a fixed
+// size in percent, or "alt": 100 and 75 in turns of 45 frames.
+std::atomic<int> g_sceneCut{0};   // asked for by the presenter thread, taken by the render thread at the start of a frame
 const char* sceneScaleTest() { static const char* const e = std::getenv("NFSMW_SCENE_SCALE"); return e && *e ? e : nullptr; }
-bool sceneScaleWanted() { static const bool v = settings_menu::fileSetting("NFSMW_DYNAMIC_RES", false); return v && !sceneScaleTest(); }
-int nextSceneLevel(uint32_t frame) {
-    if (const char* t = sceneScaleTest()) return !std::strcmp(t, "alt") ? (frame / 45 % 2 ? 2 : 0) : std::clamp(std::atoi(t), 0, scene_scale::kLevels - 1);
-    return sceneScaleWanted() ? g_sceneLevel.load(std::memory_order_relaxed) : 0;
+int sceneCutAllowed() { return sceneScaleTest() ? 0 : settings_menu::largestSceneCut(); }   // 0: off
+int nextSceneCut(uint32_t frame) {
+    if (const char* t = sceneScaleTest()) return !std::strcmp(t, "alt") ? (frame / 45 % 2 ? 25 : 0) : 100 - std::clamp(std::atoi(t), 50, 100);
+    return std::min(g_sceneCut.load(std::memory_order_relaxed), sceneCutAllowed());
 }
 // When the GPU finished each frame: the kernel notes the time on the frame's fence (EGL_ANDROID_native_fence_sync), so nobody has
 // to be there. The presenter thread often looks at a frame long after it is ready, and the driver's GL_TIMESTAMP is taken
 // before the drawing is done. Runs on the thread that has the render context; the answers are read a frame or two later.
 class GpuClock {
     static constexpr int kRing = 8;
-    struct Mark { int fd = -1; uint32_t frame = 0; int level = 0; int64_t issued = 0; } ring_[kRing];
+    struct Mark { int fd = -1; uint32_t frame = 0; int cut = 0; int64_t issued = 0; } ring_[kRing];
     int next_ = 0, oldest_ = 0;
     int64_t lastDone_ = 0;
     int state_ = 0;   // 0 not asked yet, 1 works, -1 not there
@@ -1290,18 +1291,23 @@ class GpuClock {
         const double cost = std::max<int64_t>(0, at - std::max(m.issued, lastDone_)) / 1e6;   // since its last command, or the frame before it
         lastDone_ = at;
         const unsigned cap = g_frameCap.load(std::memory_order_relaxed);
-        if (sceneScaleWanted() && cost < 1000) { resolution_.sample(cost, m.level, cap ? 1000.0 / cap : 0.0); g_sceneLevel.store(resolution_.level(), std::memory_order_relaxed); }
+        const int most = sceneCutAllowed();
+        if (most && cost < 1000) { resolution_.sample(cost, m.cut, cap ? 1000.0 / cap : 0.0, most); g_sceneCut.store(resolution_.cut(), std::memory_order_relaxed); }
         static FILE* const f = std::getenv("NFSMW_SCENE_SCALE_LOG") ? std::fopen("scene_scale.txt", "w") : nullptr;   // measurements only
-        if (f) { std::fprintf(f, "%u %d %.2f %.2f %d\n", m.frame, m.level, cost, at / 1e6, resolution_.level()); if (m.frame % 60 == 0) std::fflush(f); }
+        if (f) { std::fprintf(f, "%u %d %.2f %.2f %d\n", m.frame, 100 - m.cut, cost, at / 1e6, 100 - resolution_.cut()); if (m.frame % 60 == 0) std::fflush(f); }
     }
 public:
     void beforeFlush() {   // the frame's last command
-        static const bool on = sceneScaleWanted() || sceneScaleTest();
-        if (!on || state_ < 0) return;
+        if (state_ < 0) return;
+        if (!sceneCutAllowed() && !sceneScaleTest()) {   // turned off in the menu
+            resolution_ = {};
+            g_sceneCut.store(0, std::memory_order_relaxed);
+            return;
+        }
         if (!state_ && (state_ = open() ? 1 : -1) < 0) return;
         if (ring_[next_].fd < 0) sync_ = create_(dpy_, 0x3144 /* EGL_SYNC_NATIVE_FENCE_ANDROID */, nullptr);
     }
-    void afterFlush(uint32_t frame, int level) {
+    void afterFlush(uint32_t frame, int cut) {
         if (state_ != 1) return;
         for (; ring_[oldest_].fd >= 0; oldest_ = (oldest_ + 1) % kRing) {
             pollfd p{ring_[oldest_].fd, POLLIN, 0};
@@ -1315,7 +1321,7 @@ public:
         destroy_(dpy_, sync_);
         sync_ = nullptr;
         if (fd < 0) return;
-        ring_[next_] = {fd, frame, level, now()};
+        ring_[next_] = {fd, frame, cut, now()};
         next_ = (next_ + 1) % kRing;
     }
 };
@@ -2187,8 +2193,8 @@ void drawSettingsMenu(int fbW, int fbH, GLuint fbo) {
     const float virtW = 480.0f * static_cast<float>(fbW) / static_cast<float>(fbH);
     // The colours page stays on the left, so that the picture it changes can be seen beside it.
     const float width = picture ? 400.0f : 540.0f, left = picture ? 12.0f : (virtW - width) * 0.5f, right = left + width;
-    const float rowH = std::min(30.0f, (480.0f - 46.0f - 56.0f - 8.0f) / rows.size());   // every row of the page on the screen
-    const float height = 46.0f + rowH * rows.size() + 56.0f, top = (480.0f - height) * 0.5f, first = top + 46.0f;
+    const float rowH = std::min(30.0f, (480.0f - 46.0f - 76.0f - 8.0f) / rows.size());   // every row of the page on the screen
+    const float height = 46.0f + rowH * rows.size() + 76.0f, top = (480.0f - height) * 0.5f, first = top + 46.0f;
     const float rowsEnd = first + rowH * rows.size(), bottom = top + height, textY = rowH < 26.0f ? 2.5f : 5.0f;
     std::vector<OverlayVertex> verts;
     verts.reserve(4096);
@@ -2216,6 +2222,9 @@ void drawSettingsMenu(int fbW, int fbH, GLuint fbo) {
     overlayText(verts, left + 18, rowsEnd + 8, note, 0xF0C060FFu, 0.9f);
     const std::string hint = std::string("Direcional: escolher e mudar    ") + button_icons::name(button_icons::kRight, iconStyle()) + (mainPage ? ": fechar" : ": voltar");
     overlayText(verts, left + 18, rowsEnd + 32, hint.c_str(), 0xB0B8C0FFu, 0.9f);
+    overlayText(verts, left + 18, rowsEnd + 54, settings_menu::kPortAuthor, 0x8090A0FFu, 0.9f);
+    const std::string version = std::string("Versão ") + settings_menu::kPortVersion;
+    overlayText(verts, right - 18 - overlayTextWidth(version.c_str(), 0.9f), rowsEnd + 54, version.c_str(), 0x8090A0FFu, 0.9f);
     submitOverlay(verts, fbW, fbH, fbo, virtW);
 }
 
@@ -2470,13 +2479,13 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         (void)glAcc;
     }
     if (vinyl::step(getD3D9PresentCount(), static_cast<int>(m_defaultBackBuffer->getHeight()))) { m_currentProgram = nullptr; m_fboDirty = true; }
-    const int drawnAt = m_sceneLevel, uncopied = sceneLevel();
+    const int drawnAt = m_sceneCut, uncopied = sceneCut();
     leaveScene();       // what the port draws on top goes to the plain framebuffer
     if (uncopied) enlargeScene(uncopied);   // the game did not copy this scene (its last frame): done here instead
     m_inScene = true;   // the next frame
-    m_sceneLevel = 0;
+    m_sceneCut = 0;
 #ifndef __ANDROID__
-    if (m_sceneCopied && !m_depthAfterCopy && presenter::active()) m_sceneLevel = nextSceneLevel(getD3D9PresentCount());
+    if (m_sceneCopied && !m_depthAfterCopy && presenter::active()) m_sceneCut = nextSceneCut(getD3D9PresentCount());
 #endif
     m_sceneCopied = false;
     if (vkbd::state().visible.load()) {
@@ -2714,7 +2723,7 @@ STDMETHODIMP IDirect3DDevice9GLES::StretchRect(IDirect3DSurface9* pSourceSurface
         return fn;
     }();
     if (!blit) { noteUnimplemented("StretchRect (no glBlitFramebuffer)"); return D3D_OK; }
-    const int level = srcBB || dstBB ? sceneLevel() : 0;
+    const int level = srcBB || dstBB ? sceneCut() : 0;
     if (srcBB && ss.width == ds.width && ss.height == ds.height && !pSourceRect) { leaveScene(); m_sceneCopied = true; }
     if (m_fboDirty) bindRenderTarget();   // the back buffer FBO of this frame (presenter slot)
     static GLuint fbos[2] = {0, 0};
@@ -2854,8 +2863,8 @@ void IDirect3DDevice9GLES::enlargeScene(int level) {
 // Something after the copy wants the depth buffer: it is with the scene's framebuffer.
 void IDirect3DDevice9GLES::backToScene() {
     m_inScene = true;
-    if (m_sceneLevel) {   // that depth is in the reduced corner: this game version needs the full size from now on
-        m_sceneLevel = 0;
+    if (m_sceneCut) {   // that depth is in the reduced corner: this game version needs the full size from now on
+        m_sceneCut = 0;
         if (!m_depthAfterCopy) std::printf("[D3D9 GLES] dynamic resolution off: depth used after the scene (frame %u)\n", getD3D9PresentCount());
         m_depthAfterCopy = true;
     }
@@ -3076,7 +3085,7 @@ STDMETHODIMP IDirect3DDevice9GLES::GetDepthStencilSurface(IDirect3DSurface9** pp
 void IDirect3DDevice9GLES::applyViewportAndScissor() {
     const D3DVIEWPORT9& vp = m_viewport;
     const GLint y = m_rtFlip ? static_cast<GLint>(vp.Y) : static_cast<GLint>(m_rtHeight) - static_cast<GLint>(vp.Y + vp.Height);
-    const int level = sceneLevel(), rw = static_cast<int>(m_rtWidth), rh = static_cast<int>(m_rtHeight);
+    const int level = sceneCut(), rw = static_cast<int>(m_rtWidth), rh = static_cast<int>(m_rtHeight);
     const scene_scale::Box v = scene_scale::scaled({static_cast<int>(vp.X), y, static_cast<int>(vp.Width), static_cast<int>(vp.Height)}, rw, rh, level);
     glViewport(v.x, v.y, v.w, v.h);
     glDepthRangef(vp.MinZ, vp.MaxZ);
@@ -3144,7 +3153,7 @@ STDMETHODIMP IDirect3DDevice9GLES::Clear(DWORD Count, const D3DRECT* pRects, DWO
         const GLint y = m_rtFlip ? t : static_cast<GLint>(m_rtHeight) - b;
         scene_scale::Box s{static_cast<int>(l), y, static_cast<int>(r - l), static_cast<int>(b - t)};
         // A clear of everything stays one: the GPU then does not have to load the old picture for the part outside the corner.
-        if (s.w != static_cast<int>(m_rtWidth) || s.h != static_cast<int>(m_rtHeight)) s = scene_scale::scaled(s, m_rtWidth, m_rtHeight, sceneLevel());
+        if (s.w != static_cast<int>(m_rtWidth) || s.h != static_cast<int>(m_rtHeight)) s = scene_scale::scaled(s, m_rtWidth, m_rtHeight, sceneCut());
         glScissor(s.x, s.y, s.w, s.h);
         { glsc::DriverCpuTimer timer; glClear(mask); }
     };
@@ -4093,7 +4102,7 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
         if (drawDist > 0 && lp->fogRadLoc != -1) {
             const float vw = static_cast<float>(m_viewport.Width ? m_viewport.Width : 1), vh = static_cast<float>(m_viewport.Height ? m_viewport.Height : 1);
             const float p00 = m_projMatrix.m[0][0] != 0 ? m_projMatrix.m[0][0] : 1.0f, p11 = m_projMatrix.m[1][1] != 0 ? m_projMatrix.m[1][1] : 1.0f;
-            const int level = sceneLevel();   // gl_FragCoord counts the pixels of the reduced scene
+            const int level = sceneCut();   // gl_FragCoord counts the pixels of the reduced scene
             const float fx = static_cast<float>(m_rtWidth) / scene_scale::sizeAt(m_rtWidth, level), fy = static_cast<float>(m_rtHeight) / scene_scale::sizeAt(m_rtHeight, level);
             const float r[4] = {2.0f * fx / (vw * p00), (1.0f + 2.0f * m_viewport.X / vw) / p00, 2.0f * fy / (vh * p11), (1.0f + 2.0f * m_viewport.Y / vh) / p11};
             if (std::memcmp(r, lp->lastFogRad, sizeof(r)) != 0) { glUniform4fv(lp->fogRadLoc, 1, r); std::memcpy(lp->lastFogRad, r, sizeof(r)); }

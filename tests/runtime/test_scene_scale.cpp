@@ -4,38 +4,43 @@
 using namespace scene_scale;
 static int bad = 0;
 #define CHECK(c) do { if (!(c)) { std::printf("line %d: %s\n", __LINE__, #c); ++bad; } } while (0)
-static int feed(Controller& c, double ms, int frames) { for (int i = 0; i < frames; ++i) c.sample(ms, c.level(), 33.3); return c.level(); }
+static const double B = 33.3;
+static int feed(Controller& c, double ms, int frames, int most = 50) { for (int i = 0; i < frames; ++i) c.sample(ms, c.cut(), B, most); return c.cut(); }
+// A scene that takes `ms` at full size: what it takes with the picture reduced.
+static int play(Controller& c, double ms, int frames, int most = 50) { for (int i = 0; i < frames; ++i) c.sample(costAt(ms, 0, c.cut()), c.cut(), B, most); return c.cut(); }
 int main() {
-    CHECK(sizeAt(1280, 0) == 1280 && sizeAt(1280, 1) == 1120 && sizeAt(1280, 2) == 960);
-    CHECK(sizeAt(720, 1) == 630 && sizeAt(720, 2) == 540 && sizeAt(480, 2) == 360);
-    Box full = scaled({0, 0, 1280, 720}, 1280, 720, 2);
+    CHECK(sizeAt(1280, 0) == 1280 && sizeAt(1280, 25) == 960 && sizeAt(720, 25) == 540 && sizeAt(1280, 50) == 640);
+    CHECK(sizeAt(640, 50) == 320 && sizeAt(480, 50) == 240 && sizeAt(480, 10) == 432);     // the R36S's screen
+    Box full = scaled({0, 0, 1280, 720}, 1280, 720, 25);
     CHECK(full.x == 0 && full.y == 0 && full.w == 960 && full.h == 540);
     // neighbours stay neighbours: no gap and no overlap between two halves of an odd split
-    for (int level = 0; level < kLevels; ++level) for (int cut = 1; cut < 1280; ++cut) {
-        const Box a = scaled({0, 0, cut, 720}, 1280, 720, level), b = scaled({cut, 0, 1280 - cut, 720}, 1280, 720, level);
-        if (a.x + a.w != b.x || b.x + b.w != sizeAt(1280, level)) { CHECK(!"gap"); return 1; }
+    for (int size : {1280, 640, 854}) for (int cut = 0; cut <= 50; cut += kStep) for (int at = 1; at < size; ++at) {
+        const Box a = scaled({0, 0, at, 480}, size, 480, cut), b = scaled({at, 0, size - at, 480}, size, 480, cut);
+        if (a.x + a.w != b.x || b.x + b.w != sizeAt(size, cut)) { CHECK(!"gap"); return 1; }
     }
-    { Controller c; CHECK(feed(c, 22, 600) == 0); }                       // light scene: never touched
-    { Controller c; feed(c, 30, 1); CHECK(c.level() == 0); CHECK(feed(c, 30, 1) == 1); }  // near the limit: second frame acts
-    { Controller c; CHECK(feed(c, 36, 1) == 0); CHECK(feed(c, 36, 1) >= 1); }  // over the limit: a lone frame is a load, two are the scene
-    { Controller c; CHECK(feed(c, 45, 2) == 2); }                         // far over: straight to the smallest
-    { Controller c; feed(c, 45, 2); CHECK(feed(c, 45, 50) == 2); }        // nothing smaller than the smallest
-    { Controller c; feed(c, 45, 2); CHECK(feed(c, 14, kCalm - 1) == 2); CHECK(feed(c, 14, 1) == 1); }  // back slowly
-    { Controller c; feed(c, 45, 2); CHECK(feed(c, 24, 2000) == 2); }      // would be over again one step up: stays
-    { Controller c; c.sample(45, 0, 33.3); c.sample(45, 0, 33.3); const int l = c.level(); for (int i = 0; i < 5; ++i) c.sample(45, 0, 33.3); CHECK(c.level() == l && l == 2); }
-    { Controller c; for (int i = 0; i < 9; ++i) c.sample(45, 0, 0); CHECK(c.level() == 0); }  // no frame limit: not used
-    {   // a scene that is only heavy at full size must not make the picture swing back and forth
+    { Controller c; CHECK(play(c, 22, 600) == 0); }                       // light scene: never touched
+    { Controller c; CHECK(feed(c, 30, 1) == 0); CHECK(feed(c, 30, 1) > 0); }        // near the limit: a lone frame is a load, two are the scene
+    { Controller c; feed(c, 30, 2); CHECK(c.cut() <= 10); }               // a little over: a little smaller
+    { Controller c; CHECK(feed(c, 90, 2) == 50); CHECK(feed(c, 90, 50) == 50); }    // far over: straight to the smallest, never below
+    for (int most = 5; most <= 50; most += 5) { Controller c; CHECK(feed(c, 90, 200, most) == most); }  // the player's limit, reached and kept
+    { Controller c; feed(c, 90, 2, 50); c.sample(20, 50, B, 25); CHECK(c.cut() == 25); }                // raised in the menu: at once
+    { Controller c; feed(c, 90, 2); CHECK(feed(c, 9, kCalm - 1) == 50); CHECK(feed(c, 9, 1) == 40); }   // back slowly, ten at most
+    { Controller c; feed(c, 90, 2, 25); feed(c, 9, 3 * kCalm, 25); CHECK(c.cut() == 0); }               // also from a limit off the grid of ten
+    { Controller c; play(c, 40, 10); const int l = c.cut(); CHECK(l > 0 && l < 50); play(c, 40, 2000); CHECK(c.cut() >= l - 5 && c.cut() <= l + 5); }
+    { Controller c; c.sample(90, 0, B, 50); c.sample(90, 0, B, 50); const int l = c.cut(); for (int i = 0; i < 5; ++i) c.sample(90, 0, B, 50); CHECK(c.cut() == l); }
+    { Controller c; for (int i = 0; i < 9; ++i) c.sample(90, 0, 0, 50); CHECK(c.cut() == 0); }          // no frame limit: not used
+    {   // a scene heavier at full size than its reduced frames suggest must not make the picture swing back and forth
         Controller c; int changes = 0, last = 0;
-        for (int i = 0; i < 3000; ++i) { static const double ms[] = {31, 19, 14}; c.sample(ms[c.level()], c.level(), 33.3); if (c.level() != last) { ++changes; last = c.level(); } }
-        CHECK(changes <= 20);   // in 100 s
+        for (int i = 0; i < 3000; ++i) { c.sample(c.cut() < 10 ? 31 : 16, c.cut(), B, 50); if (c.cut() != last) { ++changes; last = c.cut(); } }
+        CHECK(changes <= 24);   // in 100 s
     }
     {   // a real race: heavy stretches made it wait longer, then a light one with a lone slow frame every second or so.
-        // Those must not keep the picture small (player's session of 26/12/2026: 82% of the frames stayed at 540 lines).
+        // Those must not keep the picture small (player's session of 26/12/2026: 82% of the frames stayed at the smallest).
         Controller c;
-        for (int k = 0; k < 6; ++k) { feed(c, 45, 2); feed(c, 14, 100); }
-        feed(c, 45, 2);
-        for (int i = 0; i < 1200; ++i) c.sample(i % 40 == 39 ? 32 : c.level() == 2 ? 14 : c.level() == 1 ? 17 : 21, c.level(), 33.3);
-        CHECK(c.level() == 0);
+        for (int k = 0; k < 6; ++k) { feed(c, 90, 2); play(c, 20, 100); }
+        feed(c, 90, 2);
+        for (int i = 0; i < 1800; ++i) c.sample(i % 40 == 39 ? 32 : costAt(20, 0, c.cut()), c.cut(), B, 50);
+        CHECK(c.cut() == 0);
     }
     return bad != 0;
 }

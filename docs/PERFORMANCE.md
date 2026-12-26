@@ -893,9 +893,9 @@ logo após uma leitura. Nas outras duas (`6C76E0` e `6C8000`, 2,3% da thread som
 - As médias por trechos de 120 quadros do log mostram mais (0,6 a 1,0 ms), mas são poucos trechos; vale a conta por quadro acima.
 - **Conclusão:** não aproxima dos 60. O teto de 1 ms estimado antes não se confirmou: saíram 0,1 a 0,5 ms, só nas cenas cheias.
 
-## 40. Resolução automática (`NFSMW_DYNAMIC_RES`, desligada, 26/12/2026)
+## 40. Resolução automática (`NFSMW_DYNAMIC_RES`, no menu, 26/12/2026)
 
-- **O que faz** (`common/scene_scale.h`): cidade e carros são desenhados num canto do quadro (7/8 ou 6/8 de cada lado) enquanto o vídeo está perto
+- **O que faz** (`common/scene_scale.h`): cidade e carros são desenhados num canto do quadro (primeira versão: 7/8 ou 6/8 de cada lado; agora em percentual, abaixo) enquanto o vídeo está perto
   do limite. A cópia que o próprio jogo faz da cena pronta amplia; última passada, painel e menus ficam no tamanho cheio. Trocar não cria nem apaga nada.
 - **Quando:** desce com dois quadros seguidos acima de 85% do tempo do quadro; sobe um degrau após 45 quadros com folga (até 480 se tiver de descer logo).
 - **Custo do vídeo por quadro:** a hora em que o sistema marca o fim (`EGL_ANDROID_native_fence_sync`). Olhar pela thread que mostra a imagem dá
@@ -912,7 +912,7 @@ Cena de benchmark, 1280x720, suavização 2x, limite de 30, alternadas, 2 rodada
 - Cerca de metade dos quadros ficou reduzida (35% em 540 linhas, 13% em 630).
 - **Imagens** em 540 fixo contra 720: sem deslocamento, faixa ou borda. A cena não tem painel: **falta conferir** painel, menus, chuva e perseguição jogando.
 - **Não ajuda** quando a lógica do jogo ou o carregamento seguram.
-- Medições: `NFSMW_SCENE_SCALE=1|2|alt` e `NFSMW_SCENE_SCALE_LOG=1`.
+- Medições: `NFSMW_SCENE_SCALE=<percentual>` ou `alt` e `NFSMW_SCENE_SCALE_LOG=1`.
 
 **Partida do usuário** (13 minutos, 720p, suavização 2x, limite de 30, até 1.900 desenhos):
 
@@ -921,3 +921,15 @@ Cena de benchmark, 1280x720, suavização 2x, limite de 30, alternadas, 2 rodada
 - **Defeito achado:** 82% dos quadros em 540 linhas, mesmo com o vídeo folgado (16 a 18 ms). Para subir, a regra pedia até 720 quadros seguidos sem nenhum
   lento. Agora um quadro lento isolado só atrasa um pouco a volta. A mesma partida, simulada: 720 em 13%, 630 em 47%, 540 em 40%.
 - Cena de benchmark com a correção (2 rodadas): 30,1 e 30,2 FPS, 3 e 2 quadros acima de 50 ms, 540 em 21% dos quadros (antes 35%).
+
+**Em percentual (pedido do usuário):** a cena anda de 5 em 5% de cada lado, da resolução escolhida até o mínimo do menu (`NFSMW_DYNAMIC_RES_MIN`, 95 a 50,
+padrão 75). Assim vale para qualquer tela. Desce direto ao tamanho que a conta pede e sobe até 10% por vez. Ligada por padrão; as duas opções mudam na hora.
+
+| Cena de benchmark, 720p, 1 rodada cada | FPS | quadros > 50 ms | tamanho médio | tamanho cheio |
+|---|---|---|---|---|
+| Mínimo 75% | 30,1 | 5 | 93% | 57% dos quadros |
+| Mínimo 50% (chegou a 60%) | 30,2 | 3 | 90% | 55% dos quadros |
+
+- 640x480 com 50% fixo (320x240): imagem inteira e sem erro, mas borrada. **Não medido em um R36S.**
+- Se o driver não informa quando o quadro termina (`EGL_ANDROID_native_fence_sync`), a opção aparece no menu e não age; o log diz.
+- O rodapé do menu mostra o autor e a versão (`kPortVersion` em `settings_menu.h`: tirar o "(teste)" ao publicar).

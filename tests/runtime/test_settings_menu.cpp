@@ -205,7 +205,7 @@ MINI_TEST(SettingsMenu, HighlightsRiseSmoothlyWithEveryChoice) {
     }
 }
 MINI_TEST(SettingsMenu, OnlyWhatServesThePlayerIsOnTheMenu) {
-    EXPECT_EQ(settings().size(), 23u);
+    EXPECT_EQ(settings().size(), 25u);
     for (const char* fileOnly : {"NFSMW_PACE", "NFSMW_FSR", "NFSMW_GL_THREAD", "NFSMW_SOUND_PARALLEL", "NFSMW_MOTION_BLUR",
                                  "NFSMW_VISUAL_TREATMENT", "NFSMW_CAR_REFLECTION_DETAIL", "NFSMW_CAR_REFLECTION_RATE", "NFSMW_CAR_SHADOW", "NFSMW_DARK_LIGHT", "NFSMW_SHARP_VINYLS"})
         for (const Setting& s : settings()) EXPECT_FALSE(std::string(s.key) == fileOnly);
@@ -231,6 +231,19 @@ MINI_TEST(SettingsMenu, AntialiasingIsAskedInSamples) {
     state().value[kAntialias] = -1;                        // set by hand to something else
     EXPECT_EQ(antialiasSamples(), samples[settings()[kAntialias].byDefault]);
     state().value[kAntialias] = before;
+}
+MINI_TEST(SettingsMenu, DynamicResolutionGoesDownToTheChosenPercent) {
+    EXPECT_TRUE(&settings()[kDynamicRes] == &byKey("NFSMW_DYNAMIC_RES"));
+    EXPECT_TRUE(&settings()[kDynamicResMin] == &byKey("NFSMW_DYNAMIC_RES_MIN"));
+    EXPECT_TRUE(settings()[kDynamicRes].live && settings()[kDynamicResMin].live);
+    const int on = state().value[kDynamicRes], least = state().value[kDynamicResMin];
+    EXPECT_EQ(largestSceneCut(), 25);                      // not set: on, down to 75%
+    EXPECT_EQ(settings()[kDynamicResMin].choices.size(), 10u);
+    for (int i = 0; i < 10; ++i) { state().value[kDynamicResMin] = i; EXPECT_EQ(largestSceneCut(), 5 * (i + 1)); }   // 95% to 50%
+    state().value[kDynamicResMin] = -1;                    // set by hand to something else
+    EXPECT_EQ(largestSceneCut(), 25);
+    state().value[kDynamicRes] = 0; EXPECT_EQ(largestSceneCut(), 0);
+    state().value[kDynamicRes] = on; state().value[kDynamicResMin] = least;
 }
 MINI_TEST(SettingsMenu, OneSettingForTheCarsShadow) {
     const Setting& s = byKey("NFSMW_CAR_SHADOW_TONE");

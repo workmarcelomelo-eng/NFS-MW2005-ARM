@@ -76,6 +76,10 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
   Com `NFSMW_VISUAL_TREATMENT=0` a paleta e o ajuste fino não agem.
 - `NFSMW_ANTIALIAS`: suavização de serrilhado (as escadinhas nos contornos), `0` desligada, `2` ou `4` amostras por ponto. Vem em `2`
   nos consoles fortes e desligada nos fracos. Está no menu do port e muda na hora.
+- `NFSMW_DYNAMIC_RES`: resolução automática, `1` (padrão) ou `0` desligada. A cidade e os carros ficam menores só enquanto o chip de vídeo está
+  perto de perder o limite de quadros; velocímetro e menus continuam no tamanho cheio. Com `NFSMW_FPS=0` ela não age.
+- `NFSMW_DYNAMIC_RES_MIN`: até onde ela pode baixar, em porcentagem de cada lado da resolução escolhida: de `95` a `50`, de 5 em 5
+  (padrão `75`). Em 1280x720, 75 é 960x540; em 640x480, 50 é 320x240. As duas opções estão no menu do port e mudam na hora.
 - `NFSMW_SHARP_VINYLS`: vinis e pintura dos carros redesenhados com mais definição, `1` (padrão) ou `0` como no jogo original.
 - `NFSMW_GRAPHICS`: nível gráfico do jogo, de `1` (mais leve) a `3`; padrão `2`.
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado: `1` ligado (padrão), `0` desligado, com a lataria recebendo uma luz fixa do ambiente, `2` desligado como no jogo original, com o carro bem escuro.

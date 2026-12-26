@@ -62,6 +62,7 @@ Nomes de pistas, carros e marcas ficam como no original.
 Tudo isto fica no menu do port, já escolhido para cada console:
 
 - **Suavização de serrilhado:** 2x nos consoles fortes; também 4x ou desligada.
+- **Resolução automática:** nas cenas pesadas, só a cidade e os carros baixam um pouco de resolução e depois voltam. No menu, liga, desliga e escolhe o mínimo, de 95% a 50%.
 - **Vinis redesenhados:** a pintura de cada carro é refeita com mais definição na hora, sem mexer nos arquivos do jogo (esta fica só em `nfsmw.cfg`).
 - **Cores e iluminação:** paleta moderna, luzes fortes mais suaves e ajuste fino; as cores originais continuam no menu.
 - **Sombra do carro** inteira, sem buracos na calçada e nas ladeiras, em cinco tons.
