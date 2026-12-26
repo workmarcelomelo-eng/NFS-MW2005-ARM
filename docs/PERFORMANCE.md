@@ -851,3 +851,19 @@ Cena de benchmark sem limite de FPS, programa da 1.2 no RG52 Mini. A tela para e
 | E juntando texturas | 22% | 143 |
 
   82% dos desenhos da janela mais pesada têm menos de 64 triângulos. É contagem do que é compatível, não ganho medido.
+
+**Sessão do jogador na carreira** (26/12, 11 min, 854x480, nível 1, sem reflexo e sem suavização, sem limite): média 47,8 FPS, pior trecho de 2 s 32,2, 55 ou mais
+em 23% dos trechos. A thread do jogo foi a etapa mais lenta em 233 de 261 trechos.
+
+| Desenhos | Trechos | FPS | Jogo | Preparo | Driver | Vídeo |
+|---|---|---|---|---|---|---|
+| 250 a 500 | 20 | 58,6 | 11,9 | 8,1 | 9,8 | 12,4 |
+| 500 a 800 | 125 | 52,0 | 16,2 | 11,8 | 13,8 | 14,2 |
+| 800 a 1.100 | 87 | 44,2 | 19,4 | 14,8 | 17,1 | 15,7 |
+| 1.100 ou mais | 29 | 38,5 | 22,1 | 18,2 | 21,1 | 18,6 |
+
+- **Thread do jogo, regressão a 2016 MHz:** 7,5 ms fixos + 0,61 ms (0,50 a 0,71) por 100 desenhos + 1,8 ms por ms de som (medida indireta de carros e
+  polícia). Com 800 desenhos, o desenho é cerca de um terço.
+- **Calor:** 84 °C a partir dos 4 minutos; mais da metade dos trechos a 1.608 ou 1.800 MHz.
+- **Simulação sobre os mesmos trechos** (estimativa, supõe que nada mais muda): parte de desenho do jogo e driver pela metade, 53 FPS e 55+ em 50% dos
+  trechos; só o driver pela metade, quase nada; clock sempre em 2016 MHz, 52. O pior trecho continua em 33.
