@@ -8,14 +8,17 @@
 // every event, so a button and the d-pad that both mean "left" never release each other.
 //
 // Driving (the game flow is racing, see guestDrivingControls): RT gas, LT brake/reverse, left stick steer
-//   (the joystick X axis, and the Left/Right keys near full tilt), A handbrake, B nitrous, X speedbreaker,
+//   (the joystick X axis, and the Left/Right keys near full tilt), A handbrake, B nitrous, X nitrous too, Y speedbreaker,
 //   right stick up/down shift up/down, Back reset car, Start pause, RB camera, LB look back.
 //   D-pad: Up engage event (Enter), Left world map (M), Down career status (B), Right SMS (Tab).
 //   RS click (next song) has no PC key and stays on the virtual keyboard toggle (main.cpp).
+//   The speedbreaker is not where the ini says: in the game's key table (speed.exe 0x8F6E84) it is Right Ctrl, or G, and
+//   the X key is a second nitrous. A player of the R36S found it.
 // Pause menu: the race keeps the racing game flow while paused. Start (Escape) opens it; while the game
 //   reports it open (setGamePaused) the menu layout applies: Start or B (Escape) closes it, A is Enter.
 // Menus: d-pad / left stick move, A accept, B cancel, Start the front-end Start (key 4); X/Y/RB/LB/LT/RT the
 //   front-end buttons 4/5/0/1 and triggers, right stick the front-end right-stick directions, L3 button 2.
+//   The right stick also moves the mouse arrow there, and R3 clicks while it shows (common/stick_pointer.h).
 #include <SDL.h>
 #include <array>
 #include <cmath>
@@ -107,6 +110,9 @@ public:
     }
     bool held(Button b) const { return buttons_[b]; }
     bool paused() const { return paused_; }
+    bool inMenus() const { return !driving_ || paused_; }
+    float rightX() const { return rightX_; }
+    float rightY() const { return rightY_; }
 
     // The guest joystick: left stick X while driving (proportional steering), nothing else.
     void padState(float axes[6], uint32_t& buttons, int& hatX, int& hatY) const {
@@ -131,7 +137,7 @@ private:
         auto past = [&](float value, unsigned scan) { return value > (sent_[scan] ? .25f : .4f); };
         const bool menu = !driving || paused_;
         if (!menu) {
-            // [EventsKB] keys: Up gas, Down brake, Space handbrake, Left Alt nitrous, X speedbreaker,
+            // [EventsKB] keys: Up gas, Down brake, Space handbrake, Left Alt or X nitrous, Right Ctrl or G speedbreaker,
             // Left Shift / Left Ctrl shift up/down, R reset, Escape pause, C camera, L look back,
             // Enter engage event, M map, B career status, Tab SMS. The stick steers through the joystick.
             want[0xc8] = buttons_[R2] || past(rightTrigger_, 0xc8);
@@ -139,6 +145,7 @@ private:
             want[0x39] = buttons_[A];
             want[0x38] = buttons_[B];
             want[0x2d] = buttons_[X];
+            want[0x9d] = want[0x22] = buttons_[Y];   // both: a profile may have changed one of them
             want[0x2a] = past(-rightY_, 0x2a);
             want[0x1d] = past(rightY_, 0x1d);
             want[0x13] = buttons_[Select];

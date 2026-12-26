@@ -32,8 +32,9 @@ bool only(const Keys& k, unsigned scan) { return k.down[scan] && k.count() == 1;
 MINI_TEST(GamepadMap, DrivingButtons) {
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_A, true), 0x39));               // handbrake: Space
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_B, true), 0x38));               // nitrous: Left Alt
-    EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_X, true), 0x2d));               // speedbreaker: X
-    EXPECT_EQ(press(SDL_CONTROLLER_BUTTON_Y, true).count(), 0);                  // Y: nothing
+    EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_X, true), 0x2d));               // the second nitrous key: X
+    const Keys top = press(SDL_CONTROLLER_BUTTON_Y, true);                       // speedbreaker: Right Ctrl and G
+    EXPECT_TRUE(top.down[0x9d] && top.down[0x22] && top.count() == 2);
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, true), 0x2e));   // camera: C
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_LEFTSHOULDER, true), 0x26));    // look back: L
     EXPECT_TRUE(only(press(SDL_CONTROLLER_BUTTON_BACK, true), 0x13));            // reset: R

@@ -24,6 +24,7 @@ extern "C" int __llvm_profile_write_file(void) __attribute__((weak));  // clang 
 #include "nfs_widescreen.h"
 #include "runtime_log.h"
 #include "vkbd.h"
+#include "stick_pointer.h"
 #include "settings_menu.h"
 #include "button_icons.h"
 #include "sdl_gamepad.h"
@@ -67,6 +68,8 @@ struct R36SHostConfig {
 // Gamepad (see sdl_gamepad.h; same model as the Android port)
 // -----------------------------------------------------------------------------
 static SdlGamepad g_gamepad;
+static StickPointer g_pointer;
+static float g_pictureAspect = 4.0f / 3;
 static std::mutex g_inputMutex;
 static std::condition_variable g_inputCv;
 static bool g_inputWanted = false;
@@ -228,6 +231,21 @@ static bool settingsMenuHandleAxis(uint8_t axis, float value) {
     if (d && d != last[i]) settingsMenuStep(i ? 0 : d, i ? d : 0);
     last[i] = d;
     return true;
+}
+
+// The right stick as the mouse (common/stick_pointer.h).
+static void pointerTick() {
+    static bool pressed = false;
+    const bool menu = g_gamepad.inMenus() && !vkbd::state().visible.load() && !settings_menu::state().visible.load();
+    const unsigned what = g_pointer.tick(g_gamepad.rightX(), g_gamepad.rightY(), menu, g_pictureAspect, SDL_GetTicks());
+    if (what & StickPointer::kMove) setGuestPointer(g_pointer.x(), g_pointer.y(), pressed ? 1 : 3);
+    if (what & StickPointer::kDown) { pressed = true; setGuestPointer(g_pointer.x(), g_pointer.y(), 0); }
+    if (what & StickPointer::kUp) { pressed = false; setGuestPointer(g_pointer.x(), g_pointer.y(), 2); }
+    if (what & StickPointer::kHide) hideGuestPointer();
+    if (what) {
+        PointerPicture& p = pointerPicture();
+        p.x = g_pointer.x(); p.y = g_pointer.y(); p.pressed = pressed; p.shown = g_pointer.visible();
+    }
 }
 
 // Select is also a combo modifier: Select+Start quits, Select+R3 toggles the frame counter, Select+the top button opens
@@ -633,6 +651,7 @@ int main(int argc, char** argv) {
     // Configure guest runtime settings
     setGuestDisplaySize(config.targetWidth, config.targetHeight);
     setGuestResolution(config.targetWidth, config.targetHeight);
+    if (config.targetHeight > 0) g_pictureAspect = float(config.targetWidth) / config.targetHeight;
     setGuestFrameLimit(config.frameLimit);
     setGuestLanguage(config.language.c_str());
     setGuestWidescreen(config.widescreen);
@@ -943,6 +962,8 @@ int main(int argc, char** argv) {
                     if (!down && event.cbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK && g_select.combo) break;
                     if (selectHandleButton(event.cbutton.button, down)) break;
                     if (settingsMenuHandleButton(event.cbutton.button, down)) break;
+                    // R3 clicks while the mouse arrow is on the screen; without it, it opens the keyboard.
+                    if (event.cbutton.button == SDL_CONTROLLER_BUTTON_RIGHTSTICK && g_pointer.button(down, SDL_GetTicks())) break;
                     const bool wasVisible = vkbd::state().visible.load();
                     if (vkbdHandleButton(event.cbutton.button, down)) {
                         // Opening the keyboard: release whatever the game saw held.
@@ -984,6 +1005,7 @@ int main(int argc, char** argv) {
         // Remap held buttons when the game switches between menus and driving.
         if (g_gamepad.refresh(guestDrivingControls(), padSetKey)) publishGamepad();
         if (g_gamepad.setGamePaused(guestPauseOpen(), padSetKey)) publishGamepad();
+        pointerTick();
 
         // Check if D3D9 backend requested surface
         if (d3d9RequestsSurface()) {

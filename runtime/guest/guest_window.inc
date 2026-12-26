@@ -107,12 +107,13 @@ void enqueueGuestText(const std::vector<uint32_t>& characters){
 // Touch as mouse: Android writes the pointer as a fraction of the game view; it is
 // turned into client coordinates of the active window under the machine lock.
 #if defined(NFS_R36S)
-// No pointer device on the handhelds: the game's cursor rests on the window's last pixel, so its arrow is drawn
-// off-screen (a centred default made the front end draw its mouse cursor in the middle of every menu).
+// The right stick is the mouse (common/stick_pointer.h). While it rests, the game's cursor is just outside the window, so
+// that its arrow is not drawn (a centred default put it in the middle of every menu).
 std::atomic<float> guestPointerX{1.0f},guestPointerY{1.0f};
 #else
 std::atomic<float> guestPointerX{0.5f},guestPointerY{0.5f};
 #endif
+std::atomic<bool> guestPointerShown{false};
 constexpr uint32_t pointerPending=0xffffffffu;  // lParam placeholder of queued mouse messages
 uint32_t captureWindow{};
 std::pair<int32_t,int32_t> pointerInWindow(){
@@ -120,12 +121,17 @@ std::pair<int32_t,int32_t> pointerInWindow(){
     if(window==windows.end())return {0,0};
     int32_t width=std::max(window->second.width,1),height=std::max(window->second.height,1);
 #if defined(NFS_R36S)
-    return {width+64,height+64};   // no pointer: just outside the window, so no part of the arrow is drawn
+    if(!guestPointerShown.load())return {width+64,height+64};
 #endif
     return {std::min(int32_t(guestPointerX.load()*float(width)),width-1),std::min(int32_t(guestPointerY.load()*float(height)),height-1)};
 }
-void enqueueGuestPointer(int phase){  // 0 down, 1 move, 2 up
+void enqueueGuestPointer(int phase){  // 0 down, 1 move with the button down, 2 up, 3 move
     std::lock_guard<std::mutex> lock(messageMutex);
+    if(phase==3){   // the place is read when the game takes the message: one in line is enough
+        if(windowMessages.empty()||windowMessages.back().message!=0x200u||windowMessages.back().lparam!=pointerPending)
+            windowMessages.push_back({0,0x200u,0u,pointerPending,messageTime()});
+        return;
+    }
     windowMessages.push_back({0,0x200u,phase==2?0u:1u,pointerPending,messageTime()});
     if(phase==0)windowMessages.push_back({0,0x201u,1u,pointerPending,messageTime()});
     if(phase==2)windowMessages.push_back({0,0x202u,0u,pointerPending,messageTime()});

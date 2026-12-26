@@ -56,6 +56,10 @@ Nomes de pistas, carros e marcas ficam como no original.
 | Select + X (botão de cima) | Abre ou fecha o menu de ajustes do port |
 | Select + R3 | Liga ou desliga o contador de FPS |
 | Select + Start | Sai do jogo |
+| X (botão de cima), na corrida | Speedbreaker |
+| Analógico direito, nos menus | Move a seta do mouse, que some sozinha quando parada |
+| R3, com a seta na tela | Clique do mouse |
+| R3, sem a seta | Abre ou fecha o teclado na tela |
 
 ## Imagem
 

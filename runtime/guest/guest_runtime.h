@@ -22,8 +22,9 @@ bool guestGamepadInUse();
 // Launcher option; only before the guest boots.
 void setGuestWidescreen(bool enabled);
 void setGuestOnlineServer(const std::string& host);
-/** Touch as mouse: x/y as a fraction of the game view; phase 0 down, 1 move, 2 up (left button). */
+/** The mouse: x/y as a fraction of the game view; phase 0 down, 1 move with it down, 2 up (left button), 3 move. */
 void setGuestPointer(float x,float y,int phase);
+void hideGuestPointer();   // out of the window: the game draws no arrow
 /** Posts WM_CHAR messages (the game's text fields read those); 8 is backspace. */
 void typeGuestText(const std::vector<uint32_t>& characters);
 void setGuestLanguage(const char* language);

@@ -99,6 +99,9 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
 Dentro do jogo, **Select + o botão de cima** (X no RG52 Mini) abre um menu com os ajustes mais usados e grava as mudanças neste
 arquivo. Na corrida, o jogo é pausado antes. **Select + R3** liga e desliga só o contador de FPS.
 
+Na corrida, o **botão de cima** (X no RG52 Mini) aciona o Speedbreaker. Nos menus, o **analógico direito** move a seta do mouse
+e o **R3** clica enquanto ela está na tela; alguns segundos parada, ela some e o R3 volta a abrir o teclado na tela.
+
 ## Botões nos menus do jogo
 
 O jogo pede teclas de teclado; o port mostra e usa o botão do console no lugar. A mesma função pode ter outro texto
