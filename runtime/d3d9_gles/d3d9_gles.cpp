@@ -22,7 +22,6 @@
 #include "render_size.h"
 #include "stretch_rect.h"
 #include "present_pacer.h"
-#include "stick_pointer.h"
 #include "display_clock.h"
 
 bool guestDrivingControls();  // guest_runtime.cpp: the game is reading driving controls
@@ -2212,25 +2211,6 @@ void drawSettingsMenu(int fbW, int fbH, GLuint fbo) {
     submitOverlay(verts, fbW, fbH, fbo, virtW);
 }
 
-// The mouse arrow (common/stick_pointer.h): white with a black edge, yellow while it clicks. In 480-line units.
-void drawPointer(int fbW, int fbH, GLuint fbo) {
-    const PointerPicture& p = pointerPicture();
-    const float virtW = 480.0f * static_cast<float>(fbW) / static_cast<float>(fbH);
-    const float x = p.x * virtW, y = p.y * 480.0f;
-    std::vector<OverlayVertex> verts;
-    verts.reserve(6 * 48);
-    auto arrow = [&](float grow, uint32_t colour) {   // rows of the head, then the tail
-        for (int i = 0; i < 18; ++i) {
-            const float w = i < 13 ? i * 0.85f : (18 - i) * 1.1f;
-            overlayQuad(verts, x - grow, y + i - grow, x + w + grow, y + i + 1 + grow, colour);
-        }
-        for (int i = 0; i < 9; ++i) overlayQuad(verts, x + 4 + i * 0.5f - grow, y + 13 + i - grow, x + 7.5f + i * 0.5f + grow, y + 14 + i + grow, colour);
-    };
-    arrow(1.5f, 0x000000FFu);
-    arrow(0.0f, p.pressed ? 0xFFD030FFu : 0xFFFFFFFFu);
-    submitOverlay(verts, fbW, fbH, fbo, virtW);
-}
-
 // Frame counter (R3 + Select, the settings menu, or NFSMW_SHOW_FPS=1): frames per second and average frame time over the last
 // half second, top-left, in 480-line units so it keeps its shape on wide screens.
 void drawFpsCounter(int fbW, int fbH, GLuint fbo) {
@@ -2503,13 +2483,6 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         const UINT w = m_presentParams.BackBufferWidth ? m_presentParams.BackBufferWidth : kGuestBackBuffer.width;
         const UINT h = m_presentParams.BackBufferHeight ? m_presentParams.BackBufferHeight : kGuestBackBuffer.height;
         drawSettingsMenu(static_cast<int>(w), static_cast<int>(h), m_bbFbo);
-        m_currentProgram = nullptr;
-        m_fboDirty = true;
-    }
-    if (pointerPicture().shown.load(std::memory_order_relaxed)) {
-        const UINT w = m_presentParams.BackBufferWidth ? m_presentParams.BackBufferWidth : kGuestBackBuffer.width;
-        const UINT h = m_presentParams.BackBufferHeight ? m_presentParams.BackBufferHeight : kGuestBackBuffer.height;
-        drawPointer(static_cast<int>(w), static_cast<int>(h), m_bbFbo);
         m_currentProgram = nullptr;
         m_fboDirty = true;
     }
@@ -4081,7 +4054,9 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
         static const float split = [] { const char* e = std::getenv("NFSMW_LOOK_SPLIT"); return e ? static_cast<float>(std::atof(e)) : 0.0f; }();
         picture_look::Values look = settings_menu::pictureLook();
         look.split = split;
-        if (settings_menu::state().on(settings_menu::kEdgeBlur)) look.edges = picture_look::edgeBlur(g_viewSpeed.load(std::memory_order_relaxed));
+        static const float forced = [] { const char* e = std::getenv("NFSMW_VIEW_SPEED"); return e ? static_cast<float>(std::atof(e)) : -1.0f; }();   // measurements
+        look.edges = picture_look::edgeBlur(forced >= 0 ? forced : g_viewSpeed.load(std::memory_order_relaxed),
+                                            settings_menu::state().value[settings_menu::kEdgeBlur].load(std::memory_order_relaxed));
         glUniform4fv(lp->lookLoc, picture_look::kVectors, look.tint);
     }
     if (!programmableVS) {

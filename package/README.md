@@ -65,7 +65,7 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_TEXTS`: `pt` (padrão, textos e legendas em português) ou `en` (como no jogo original, sem as legendas a mais).
 - `NFSMW_CORES`: núcleos usados, `15` (padrão, os quatro) ou `14` (deixa o núcleo 0 livre).
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
-- `NFSMW_EDGE_BLUR`: desfoque de velocidade, `1` (padrão) borra de leve só os lados da imagem, a partir de uns 80 km/h, ou `0` desligado. Está no menu do port e muda na hora.
+- `NFSMW_EDGE_BLUR`: desfoque de velocidade, `1` normal (padrão), `2` forte ou `0` desligado. Borra só os lados da imagem, cada vez mais entre 40 e 160 km/h. Está no menu do port e muda na hora.
 - `NFSMW_COLORS`: paleta de cores, `0` original do jogo, `1` moderna (padrão, menos amarelo), `2` fria ou `3` vibrante.
 - `NFSMW_LIGHTS`: luzes fortes, `0` originais, `1` suaves ou `2` mais suaves (padrão).
 - `NFSMW_TEMPERATURE`, `NFSMW_SATURATION`, `NFSMW_CONTRAST` e `NFSMW_BRIGHTNESS`: ajuste fino da imagem, de `-2` a `2` (`0` normal). O padrão da temperatura é `2`, bem quente.
@@ -101,6 +101,7 @@ arquivo. Na corrida, o jogo é pausado antes. **Select + R3** liga e desliga só
 
 Na corrida, o **botão de cima** (X no RG52 Mini) aciona o Speedbreaker. Nos menus, o **analógico direito** move a seta do mouse
 e o **R3** clica enquanto ela está na tela; alguns segundos parada, ela some e o R3 volta a abrir o teclado na tela.
+No mapa, o **direcional para os lados** dá zoom, e **L2 e R2** trocam a lista ao lado.
 
 ## Botões nos menus do jogo
 

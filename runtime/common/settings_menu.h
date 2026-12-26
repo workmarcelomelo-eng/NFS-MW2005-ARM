@@ -58,7 +58,7 @@ inline const std::vector<Setting>& settings() {
         {"NFSMW_ANTIALIAS", "Suavização de serrilhado", true, 0, {{"0", "Desligada"}, {"2", "2x"}, {"4", "4x"}}},   // scene_msaa in d3d9_gles.cpp
         {"NFSMW_DYNAMIC_RES", "Resolução automática", true, 1, {{"0", "Desligada"}, {"1", "Ligada"}}},   // scene_scale.h
         {"NFSMW_DYNAMIC_RES_MIN", "Resolução mínima", true, 4, {{"95", "95%"}, {"90", "90%"}, {"85", "85%"}, {"80", "80%"}, {"75", "75%"}, {"70", "70%"}, {"65", "65%"}, {"60", "60%"}, {"55", "55%"}, {"50", "50%"}}},
-        {"NFSMW_EDGE_BLUR", "Desfoque de velocidade", true, 1, {{"0", "Desligado"}, {"1", "Ligado"}}},   // picture_look.h
+        {"NFSMW_EDGE_BLUR", "Desfoque de velocidade", true, 1, {{"0", "Desligado"}, {"1", "Normal"}, {"2", "Forte"}}},   // picture_look.h
         {"NFSMW_CAR_SHINE", "Brilho da lataria", false, 0, {{"0", "Suave"}, {"1", "Original"}}, kPicturePage},
         {"NFSMW_TEXTS", "Textos e legendas", false, 0, {{"pt", "Português"}, {"en", "Inglês (original)"}}},
         {"NFSMW_RENDER", "Resolução", false, 0, resolutions(std::getenv("NFSMW_PANEL_RENDER"))},

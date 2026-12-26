@@ -957,6 +957,10 @@ O trecho pesado em si continua com até uns 100 a 150 ms. O tempo que o painel l
 
 **Desfoque de velocidade** (`NFSMW_EDGE_BLUR`, no menu, ligado): na última passada do próprio jogo, antes do painel. Só os lados da imagem, na direção do centro;
 começa a uns 80 km/h da câmera e chega ao máximo a uns 200. Vídeo por quadro, média: 22,7 ms sem, 22,8 ms com; travado no máximo a cena toda, 23,3 ms.
-O do jogo custa uns 10% do FPS e segue desligado. **Falta conferir jogando**: na cena a câmera quase não anda para a frente.
+O do jogo custa uns 10% do FPS e segue desligado. Na cena a câmera quase não anda para a frente.
+
+**Refeito em 26/12**, porque o usuário jogou e não percebia: agora vai de 40 a 160 km/h, com alcance 2,5 vezes maior (0,075; "Forte" 0,130) e
+5 leituras com início sorteado por pixel, para não aparecerem cópias. Pior caso, travado no máximo a cena toda, uma rodada de cada: 1442 quadros
+sem e 1440 com, a 30 FPS; a resolução automática ficou em média em 87% em vez de 93%.
 
 **FSR removido** a pedido do usuário (seções 27 e 28 ficam como histórico): tirava uns 20% do FPS e não era usado.

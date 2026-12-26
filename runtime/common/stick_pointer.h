@@ -1,8 +1,7 @@
 #pragma once
 // The right stick as the mouse in the menus: some screens of the PC game have things only the mouse reaches. The game draws
-// its own arrow, small and grey; ours goes over it. It shows up when the stick moves and goes away when left alone; while it is there, R3 is the left button.
+// its own arrow. It shows up when the stick moves and goes away when left alone; while it is there, R3 is the left button.
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 
 class StickPointer {
@@ -60,7 +59,3 @@ private:
     unsigned last_ = 0, left_ = 0, downAt_ = 0;
     bool visible_ = false, taken_ = false, pressed_ = false, sent_ = false, release_ = false;
 };
-
-// Where the arrow is now, for the thread that draws it.
-struct PointerPicture { std::atomic<float> x{0}, y{0}; std::atomic<bool> shown{false}, pressed{false}; };
-inline PointerPicture& pointerPicture() { static PointerPicture p; return p; }

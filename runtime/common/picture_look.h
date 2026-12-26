@@ -32,11 +32,11 @@ constexpr float kDarkEnd = 0.35f;                  // brightness from which noth
 
 // Blur towards the middle of the picture, only at its left and right, growing with the camera's speed: at 30 FPS that is where
 // things jump the most from one frame to the next. The game's own motion blur draws the whole picture again (10% of the
-// frames); this one reads the scene three times more, for the pixels near the edges, in a pass that is there anyway.
-constexpr float kBlurFrom = 22.0f, kBlurFull = 56.0f;      // metres per second: 80 and 200 km/h
-constexpr float kBlurReach = 0.030f;                       // of the way to the middle, at the very edge
-inline float edgeBlur(float metresPerSecond) {
-    return kBlurReach * std::clamp((metresPerSecond - kBlurFrom) / (kBlurFull - kBlurFrom), 0.0f, 1.0f);
+// frames); this one reads the scene five times more, for the pixels near the edges, in a pass that is there anyway.
+constexpr float kBlurFrom = 11.0f, kBlurFull = 45.0f;      // metres per second: 40 and 160 km/h
+constexpr float kBlurReach[] = {0.0f, 0.075f, 0.130f};     // of the way to the middle, at the very edge: off, normal, strong
+inline float edgeBlur(float metresPerSecond, int strength) {
+    return kBlurReach[std::clamp(strength, 0, 2)] * std::clamp((metresPerSecond - kBlurFrom) / (kBlurFull - kBlurFrom), 0.0f, 1.0f);
 }
 
 enum Palette : int { kOriginal = 0, kModern = 1, kCold = 2, kVivid = 3 };
@@ -102,10 +102,14 @@ inline bool add(std::string& glsl, bool split = false) {
          "uniform vec4 u_look[5];\n"
          "vec4 look_edges(sampler2D s, highp vec2 at) {\n"
          "\tvec4 c = texture2D(s, at);\n"
-         "\tfloat edge = clamp((abs(at.x - 0.5) - 0.22) * 3.6, 0.0, 1.0) * u_look[0].w;\n"
+         "\tfloat edge = clamp((abs(at.x - 0.5) - 0.15) * 2.9, 0.0, 1.0) * u_look[0].w;\n"
          "\tif (edge > 0.001) {\n"
-         "\t\thighp vec2 way = (vec2(0.5) - at) * (edge * 0.3333);\n"
-         "\t\tc = (c + texture2D(s, at + way) + texture2D(s, at + way * 2.0) + texture2D(s, at + way * 3.0)) * 0.25;\n"
+         "\t\thighp vec2 way = (vec2(0.5) - at) * (edge * 0.2);\n"
+         // Each pixel starts at another point of the step, or a lamp would show as six lamps in a row.
+         "\t\thighp float start = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n"
+         "\t\tat += way * start;\n"
+         "\t\tc = (texture2D(s, at) + texture2D(s, at + way) + texture2D(s, at + way * 2.0) + texture2D(s, at + way * 3.0)\n"
+         "\t\t     + texture2D(s, at + way * 4.0)) * 0.2;\n"
          "\t}\n"
          "\treturn c;\n"
          "}\n"

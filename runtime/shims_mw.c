@@ -26,6 +26,7 @@
 
 #include "arm64_guest.h"
 #include "common/quick_play.h"
+#include "common/world_map.h"
 #include "common/movie_row.h"
 #include "common/hot_math.h"
 #include "common/guest_texts.h"
@@ -123,6 +124,13 @@ static void mw_quick_play_message(void) {
         g_ecx = screen;
     }
     sub_007B4580();
+}
+
+/* Messages of the world map screen (reached only through its vtable): see common/world_map.h. */
+extern void sub_0055B0C0(void);
+static void mw_world_map_message(void) {
+    ARG(0) = world_map_message(ARG(0), (MEM32(g_ecx + 0x170u) & 0xFFu) != 0);
+    sub_0055B0C0();
 }
 
 /* The resolution of menus and races (sub_006C27D0: width and height out, callee pops 2 arguments). The game picks
@@ -270,6 +278,7 @@ void (*nfs_override_lookup(uint32_t va))(void) {
     case 0x0056BB20u: return mw_language_number;
     case 0x0056B7E0u: return mw_language_name;
     case 0x007B4580u: return mw_quick_play_message;
+    case 0x0055B0C0u: return mw_world_map_message;
     case 0x007C4ADCu: return mw_memmove_back_tail_7;
     case 0x007C4AE4u: return mw_memmove_back_tail_6;
     case 0x007C4AECu: return mw_memmove_back_tail_5;

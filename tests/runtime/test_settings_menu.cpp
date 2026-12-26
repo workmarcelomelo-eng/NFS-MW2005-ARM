@@ -248,9 +248,10 @@ MINI_TEST(SettingsMenu, DynamicResolutionGoesDownToTheChosenPercent) {
 MINI_TEST(SettingsMenu, EdgeBlurGrowsWithSpeedAndIsNeverThereWhenSlow) {
     EXPECT_TRUE(&settings()[kEdgeBlur] == &byKey("NFSMW_EDGE_BLUR") && settings()[kEdgeBlur].live);
     EXPECT_EQ(picture_look::values(1, 1, 0, 0, 0, 0).edges, 0.0f);
-    for (float v : {-60.0f, 0.0f, 20.0f}) EXPECT_EQ(picture_look::edgeBlur(v), 0.0f);
-    EXPECT_TRUE(picture_look::edgeBlur(30) > 0 && picture_look::edgeBlur(45) > picture_look::edgeBlur(30));
-    EXPECT_EQ(picture_look::edgeBlur(200), picture_look::kBlurReach);
+    for (float v : {-60.0f, 0.0f, 10.0f}) EXPECT_EQ(picture_look::edgeBlur(v, 2), 0.0f);
+    EXPECT_EQ(picture_look::edgeBlur(60, 0), 0.0f);
+    EXPECT_TRUE(picture_look::edgeBlur(20, 1) > 0.015f && picture_look::edgeBlur(40, 1) > picture_look::edgeBlur(20, 1) && picture_look::edgeBlur(40, 2) > picture_look::edgeBlur(40, 1));
+    EXPECT_EQ(picture_look::edgeBlur(200, 1), picture_look::kBlurReach[1]);
 }
 MINI_TEST(SettingsMenu, OneSettingForTheCarsShadow) {
     const Setting& s = byKey("NFSMW_CAR_SHADOW_TONE");

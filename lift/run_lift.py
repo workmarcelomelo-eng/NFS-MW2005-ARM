@@ -100,7 +100,7 @@ def read_va_list(path):
 
 FTOL2 = 0x007C4B80            # MSVC _ftol2: inlined at every call (arm64_guest.h NFS_FTOL)
 # Reached only through a table whose entry the host may replace at run time (shims_mw.c nfs_override_lookup).
-DISPATCHED = {0x007B4580}
+DISPATCHED = {0x007B4580, 0x0055B0C0}
 
 
 class LiftJob:

@@ -242,10 +242,6 @@ static void pointerTick() {
     if (what & StickPointer::kDown) { pressed = true; setGuestPointer(g_pointer.x(), g_pointer.y(), 0); }
     if (what & StickPointer::kUp) { pressed = false; setGuestPointer(g_pointer.x(), g_pointer.y(), 2); }
     if (what & StickPointer::kHide) hideGuestPointer();
-    if (what) {
-        PointerPicture& p = pointerPicture();
-        p.x = g_pointer.x(); p.y = g_pointer.y(); p.pressed = pressed; p.shown = g_pointer.visible();
-    }
 }
 
 // Select is also a combo modifier: Select+Start quits, Select+R3 toggles the frame counter, Select+the top button opens
