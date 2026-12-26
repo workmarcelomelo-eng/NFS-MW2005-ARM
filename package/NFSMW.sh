@@ -130,11 +130,11 @@ if [ -n "$CHIP" ]; then
     rk3562|rk3566|rk3568|rk3576|rk3588|rk3399)
       PROFILE=completo
       BEST=$(fit_render "${PANEL:-1280x720}" 1280 720)
-      SETTINGS="NFSMW_GRAPHICS=2 NFSMW_REFLECTION=1 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=0 NFSMW_COLORS=1 NFSMW_LIGHTS=2 NFSMW_TEMPERATURE=2 NFSMW_ANTIALIAS=2" ;;
+      SETTINGS="NFSMW_GRAPHICS=2 NFSMW_REFLECTION=1 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=0 NFSMW_COLORS=1 NFSMW_LIGHTS=2 NFSMW_TEMPERATURE=2 NFSMW_ANTIALIAS=2 NFSMW_ROAD_FILTER=4" ;;
     *)
       PROFILE=leve
       BEST=$(fit_render "${PANEL:-640x480}" 854 480)
-      SETTINGS="NFSMW_GRAPHICS=1 NFSMW_REFLECTION=0 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=1 NFSMW_COLORS=0 NFSMW_LIGHTS=0 NFSMW_TEMPERATURE=0 NFSMW_ANTIALIAS=0" ;;
+      SETTINGS="NFSMW_GRAPHICS=1 NFSMW_REFLECTION=0 NFSMW_DISTANT=2 NFSMW_SMOKE_LIGHT=1 NFSMW_COLORS=0 NFSMW_LIGHTS=0 NFSMW_TEMPERATURE=0 NFSMW_ANTIALIAS=0 NFSMW_ROAD_FILTER=0" ;;
   esac
   export NFSMW_PANEL_RENDER="$BEST"   # the in-game menu offers this size too
   DEVICE="$CHIP-${PANEL:-tela}"
@@ -163,9 +163,9 @@ if [ -n "$CHIP" ]; then
     save_settings "NFSMW_DEVICE=$DEVICE" $SETTINGS || warn "nao foi possivel gravar $CFG: os ajustes deste console valem so agora."
     say "console novo: $DEVICE, perfil $PROFILE${SETTINGS:+ aplicado}" 2>&1 | tee -a "$LOG" >&2
   fi
-  if [ -z "${NFSMW_ANTIALIAS:-}" ]; then   # a settings file from before the option: what the profile has
-    if [ "$PROFILE" = completo ]; then export NFSMW_ANTIALIAS=2; else export NFSMW_ANTIALIAS=0; fi
-  fi
+  # A settings file from before these options: what the profile has.
+  if [ "$PROFILE" = completo ]; then : "${NFSMW_ANTIALIAS:=2}" "${NFSMW_ROAD_FILTER:=4}"; else : "${NFSMW_ANTIALIAS:=0}" "${NFSMW_ROAD_FILTER:=0}"; fi
+  export NFSMW_ANTIALIAS NFSMW_ROAD_FILTER
   echo "[NFSMW] console $CHIP, screen ${PANEL:-unknown}, profile $PROFILE, best size $BEST, playing at $NFSMW_RENDER level $NFSMW_GRAPHICS" >> "$LOG"
 fi
 

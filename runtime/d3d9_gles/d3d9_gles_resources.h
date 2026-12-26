@@ -98,7 +98,7 @@ inline void convertRowToRGBA8(D3DFORMAT f, const uint8_t* src, uint8_t* dst, UIN
 }
 
 struct SamplerParamCache {
-    GLint wrapS = -1, wrapT = -1, minF = -1, magF = -1;
+    GLint wrapS = -1, wrapT = -1, minF = -1, magF = -1, slant = 1;   // slant: samples of the anisotropic filter
 };
 
 // Memory accounting for the [NFSMW PERF] report (the R36S has 1 GB of RAM for everything).
@@ -125,6 +125,7 @@ struct GLTextureObject {
     // Storage format. Textures the bridge decoded from DXT (A8B8G8R8) whose first upload is fully opaque are
     // re-specified as RGB565: DXT colours are 565 already, and it halves their memory on the R36S.
     std::atomic<int> buttonIcon{0};   // button_icons::Key of the keyboard key the image shows, 0 = any other image
+    std::atomic<bool> ground{false};  // lies on the ground (road_texture.h)
     UINT width = 0, height = 0;
     bool rgb565 = false, formatDecided = false;
     int64_t* glBytes = nullptr;

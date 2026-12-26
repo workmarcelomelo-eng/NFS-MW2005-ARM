@@ -964,3 +964,26 @@ O do jogo custa uns 10% do FPS e segue desligado. Na cena a câmera quase não a
 sem e 1440 com, a 30 FPS; a resolução automática ficou em média em 87% em vez de 93%.
 
 **FSR removido** a pedido do usuário (seções 27 e 28 ficam como histórico): tirava uns 20% do FPS e não era usado.
+
+## 42. Nitidez do asfalto (26/12)
+
+O jogo só pede o filtro anisotrópico no nível "Alto" de texturas, e o port o tratava como linear comum. Agora `NFSMW_ROAD_FILTER` (menu, na hora) o
+liga só nas texturas do chão, reconhecidas pelo nome que têm nos arquivos do jogo (`road_texture.h`): `sub_006DDD90` cria a textura com a
+descrição dela em `esi`. Pintadas de rosa num teste, cobriram a rua toda.
+
+Cena de benchmark, 720p, FPS livre, sem resolução automática, console com ventilador (2016 MHz o tempo todo):
+
+| Nível | Quadros | Diferença |
+|---|---|---|
+| Original, 2 rodadas | 1979 e 1981 | |
+| 2x | 1972 | -0,4% |
+| 4x | 1954 | -1,3% |
+| 8x | 1930 | -2,5% |
+| 4x trilinear | 1934 | -2,3% |
+| 8x trilinear | 1897 | -4,2% |
+
+Na imagem o 4x já define as faixas e o 8x acrescenta pouco: 4x é o padrão nos consoles fortes; nos fracos vem desligado, porque não foi medido neles. O trilinear ficou de fora.
+Uma primeira série não valeu: `glGetFloatv` corria fora da thread do GL e o filtro ficava desligado ("up to 1 samples" no log).
+
+**Calor:** na partida do usuário sem ventilador (12,9 min) o console ficou em 82 °C em média, 86 no pico, e o processador abaixo de 2016 MHz em 41% das
+leituras (mínimo 1200). Trechos abaixo de 29 FPS: 3 de 98 no clock máximo, 11 de 69 abaixo dele. As cenas de benchmark, curtas, não chegam a esse calor.

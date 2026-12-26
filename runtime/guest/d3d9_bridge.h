@@ -15,6 +15,7 @@ bool isD3D9Gles();
 void setD3D9Compatibility(bool cpuTextures,unsigned backBuffers);
 bool d3d9RequestsSurface();
 void acknowledgeD3D9Surface(bool available);
+void d3d9TextureOnGround(uint32_t texture);   // the guest texture shows ground (road_texture.h)
 uint32_t createGuestD3D9(uint32_t sdk);
 uint32_t dispatchGuestD3D9(uint32_t token,const uint32_t* args,uint32_t* argumentCount);
 // R36S render thread: queue the call if it is deferrable (no guest machine needed); false otherwise.

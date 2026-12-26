@@ -24,6 +24,7 @@ extern "C" uint64_t nfsTakeGameWait(void);
 static std::atomic<uint64_t> gameWaitedNs{0};   // for the line of finished frames to get shorter; not told to the world
 extern "C" void nfsSetFrameCap(unsigned fps);
 #if defined(__ANDROID__) || defined(NFS_D3D9_BACKEND)
+#include "road_texture.h"
 #include "d3d9_bridge.h"
 #include "nfs_widescreen.h"
 #include "graphics_level.h"
@@ -1582,6 +1583,14 @@ template<uint32_t Method>void d3dDeviceCallShortcut(){
     if(nfsD3dDeviceCallShortcut(Method,args,&count)){
         qpcStreak=0;g_eax=0;g_esp+=4+count*4;return;}
     d3dDispatchFromCallVa();
+}
+// CreateTexture: the game makes the textures of its files in one place, sub_006DDD90, with their description in esi. Its
+// locals, above the 9 arguments, hold where the texture goes: they tell that caller from the others before esi is trusted.
+template<>void d3dDeviceCallShortcut<23>(){
+    const uint32_t frame=g_esp+40,info=g_esi,out=read32(g_esp+32);
+    const bool fromFile=out&&read32(frame+0x14)==out&&read32(frame+0x1c)+road_texture::kD3dTextureAt==out&&info&&read32(info)+road_texture::kD3dTextureAt==out;
+    d3dDispatchFromCallVa();
+    if(fromFile&&road_texture::onGround(static_cast<const char*>(ptr(info+road_texture::kNameAt,road_texture::kNameLength))))d3d9TextureOnGround(read32(out));
 }
 template<std::size_t... Method>constexpr std::array<recomp_func_t,sizeof...(Method)> deviceShortcutTable(std::index_sequence<Method...>){
     return {{&d3dDeviceCallShortcut<uint32_t(Method)>...}};

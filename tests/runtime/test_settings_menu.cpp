@@ -205,7 +205,7 @@ MINI_TEST(SettingsMenu, HighlightsRiseSmoothlyWithEveryChoice) {
     }
 }
 MINI_TEST(SettingsMenu, OnlyWhatServesThePlayerIsOnTheMenu) {
-    EXPECT_EQ(settings().size(), 26u);
+    EXPECT_EQ(settings().size(), 27u);
     for (const char* fileOnly : {"NFSMW_PACE", "NFSMW_GL_THREAD", "NFSMW_SOUND_PARALLEL", "NFSMW_MOTION_BLUR",
                                  "NFSMW_VISUAL_TREATMENT", "NFSMW_CAR_REFLECTION_DETAIL", "NFSMW_CAR_REFLECTION_RATE", "NFSMW_CAR_SHADOW", "NFSMW_DARK_LIGHT", "NFSMW_SHARP_VINYLS"})
         for (const Setting& s : settings()) EXPECT_FALSE(std::string(s.key) == fileOnly);
@@ -252,6 +252,13 @@ MINI_TEST(SettingsMenu, EdgeBlurGrowsWithSpeedAndIsNeverThereWhenSlow) {
     EXPECT_EQ(picture_look::edgeBlur(60, 0), 0.0f);
     EXPECT_TRUE(picture_look::edgeBlur(20, 1) > 0.015f && picture_look::edgeBlur(40, 1) > picture_look::edgeBlur(20, 1) && picture_look::edgeBlur(40, 2) > picture_look::edgeBlur(40, 1));
     EXPECT_EQ(picture_look::edgeBlur(200, 1), picture_look::kBlurReach[1]);
+}
+MINI_TEST(SettingsMenu, RoadFilterIsLive) {
+    EXPECT_TRUE(&settings()[kRoadFilter] == &byKey("NFSMW_ROAD_FILTER") && settings()[kRoadFilter].live);
+    const int was = state().value[kRoadFilter], wanted[] = {1, 2, 4, 8};
+    for (int i = 0; i < 4; ++i) { state().value[kRoadFilter] = i; EXPECT_EQ(roadFilter(), wanted[i]); }
+    state().value[kRoadFilter] = -1; EXPECT_EQ(roadFilter(), wanted[settings()[kRoadFilter].byDefault]);
+    state().value[kRoadFilter] = was;
 }
 MINI_TEST(SettingsMenu, OneSettingForTheCarsShadow) {
     const Setting& s = byKey("NFSMW_CAR_SHADOW_TONE");

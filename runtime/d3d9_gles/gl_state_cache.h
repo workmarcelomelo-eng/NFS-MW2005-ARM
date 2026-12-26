@@ -466,6 +466,7 @@ namespace glc { inline void DeleteShader(GLuint s) { glq::post([=] { (glDeleteSh
 #define glGetError() ::glq::call([&] { return (glGetError)(); })
 #define glGetString(n) ::glq::call([&] { return (glGetString)(n); })
 #define glGetIntegerv(n, p) ::glq::call([&] { return (glGetIntegerv)(n, p); })
+#define glGetFloatv(n, p) ::glq::call([&] { return (glGetFloatv)(n, p); })
 #define glCheckFramebufferStatus(t) ::glq::call([&] { return (glCheckFramebufferStatus)(t); })
 #define glReadPixels(x, y, w, h, f, t, p) ::glq::call([&] { return (glReadPixels)(x, y, w, h, f, t, p); })
 #define glCreateProgram() ::glq::call([&] { return (glCreateProgram)(); })

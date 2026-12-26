@@ -3832,6 +3832,18 @@ static GLint glWrap(DWORD a) {
     }
 }
 
+// The most the driver does of the anisotropic filter; 1 = it has none.
+static GLint slantedSamples() {
+    static const GLint most = [] {
+        const char* all = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
+        GLfloat n = 1.0f;
+        if (all && std::strstr(all, "GL_EXT_texture_filter_anisotropic")) glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &n);
+        std::printf("[NFSMW] Anisotropic filter: up to %d samples\n", static_cast<int>(n));
+        return static_cast<GLint>(n);
+    }();
+    return most;
+}
+
 void IDirect3DDevice9GLES::applySamplerParams(int stage, IDirect3DBaseTexture9* tex) {
     GLTextureObject* obj = nullptr;
     if (tex->GetType() == D3DRTYPE_TEXTURE) obj = static_cast<IDirect3DTexture9GLES*>(tex)->glObject();
@@ -3856,6 +3868,10 @@ void IDirect3DDevice9GLES::applySamplerParams(int stage, IDirect3DBaseTexture9* 
     if (c.wrapT != wrapT) { glTexParameteri(t, GL_TEXTURE_WRAP_T, wrapT); c.wrapT = wrapT; }
     if (c.minF != glMin) { glTexParameteri(t, GL_TEXTURE_MIN_FILTER, glMin); c.minF = glMin; }
     if (c.magF != glMag) { glTexParameteri(t, GL_TEXTURE_MAG_FILTER, glMag); c.magF = glMag; }
+    if (obj->ground.load(std::memory_order_relaxed) && obj->mipmapped()) {
+        const GLint slant = std::min(settings_menu::roadFilter(), slantedSamples());
+        if (c.slant != slant) { glTexParameteri(t, GL_TEXTURE_MAX_ANISOTROPY_EXT, slant); c.slant = slant; }
+    }
 }
 
 void IDirect3DDevice9GLES::applyTextures(const ShaderVariant* psVariant, bool ffpPS, int ffpStages) {
@@ -4585,6 +4601,7 @@ STDMETHODIMP IDirect3DDevice9GLES::DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE Primi
 // Bridge (d3d9_render_thread.inc): a DXT level decoded by a worker thread, uploaded without LockRect/UnlockRect.
 // Bridge (d3d9_bridge.cpp): the pixel shaders made while on belong to the car effect, IDI_CAR_FX.
 void glesCarEffect(bool on) { d3d9_gles::g_creatingCarEffect = on; }
+void glesOnGround(IDirect3DTexture9* texture) { static_cast<d3d9_gles::IDirect3DTexture9GLES*>(texture)->glObject()->ground.store(true, std::memory_order_relaxed); }
 void glesSetButtonIcon(IDirect3DTexture9* texture, int key) {
     if (texture && texture->GetType() == D3DRTYPE_TEXTURE)
         static_cast<d3d9_gles::IDirect3DTexture9GLES*>(texture)->glObject()->buttonIcon.store(key, std::memory_order_relaxed);

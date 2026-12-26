@@ -74,6 +74,7 @@ extern thread_local bool g_glesDeferBufferGL;  // d3d9_gles: buffers created off
 extern thread_local bool g_glesDeferTextureGL; // d3d9_gles: 2D textures created off the render thread
 // d3d9_gles: upload a whole level already decoded from DXT (false = use LockRect/UnlockRect)
 void glesCarEffect(bool on);  // the pixel shaders made meanwhile paint cars (car_shadow.h)
+void glesOnGround(IDirect3DTexture9* texture);
 void glesSetButtonIcon(IDirect3DTexture9* texture,int key);  // the texture shows a keyboard key (button_icons.h)
 bool glesUploadDecodedLevel(IDirect3DTexture9* texture,uint32_t level,const uint8_t* rgba,const uint8_t* rgb565);
 // d3d9_gles: one instanced DrawIndexedPrimitive (false = not drawn: draw the instances one by one)
@@ -531,6 +532,14 @@ extern "C" uint32_t nfsD3dxCreateEffect(uint32_t deviceHandle,const uint8_t* dat
 extern "C" uint32_t nfsD3dxCreateEffectPool(uint32_t* outHandle){
     if(outHandle)*outHandle=wrap(static_cast<IUnknown*>(d3dxCreateEffectPoolNative()),Kind::EffectPool);
     return 0;
+}
+
+void d3d9TextureOnGround(uint32_t texture){
+    if(!texture)return;
+    IDirect3DTexture9* native=nullptr;
+    {std::lock_guard<std::recursive_mutex> lock(objectsMutex);auto found=objects.find(texture);
+     if(found!=objects.end()&&found->second.kind==Kind::Texture)native=static_cast<IDirect3DTexture9*>(found->second.native);}
+    if(native)glesOnGround(native);
 }
 
 // Diagnostics: NFSMW_COM_FAILS=1 logs COM calls whose result looks like a failing HRESULT.

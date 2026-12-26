@@ -76,6 +76,8 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
   Com `NFSMW_VISUAL_TREATMENT=0` a paleta e o ajuste fino não agem.
 - `NFSMW_ANTIALIAS`: suavização de serrilhado (as escadinhas nos contornos), `0` desligada, `2` ou `4` amostras por ponto. Vem em `2`
   nos consoles fortes e desligada nos fracos. Está no menu do port e muda na hora.
+- `NFSMW_ROAD_FILTER`: nitidez do asfalto à frente do carro, `0` original, `2`, `4` ou `8`. Vem em `4` nos consoles fortes e desligada nos
+  fracos. Age só nas texturas do chão. Está no menu do port ("Nitidez do asfalto") e muda na hora.
 - `NFSMW_DYNAMIC_RES`: resolução automática, `1` (padrão) ou `0` desligada. A cidade e os carros ficam menores só enquanto o chip de vídeo está
   perto de perder o limite de quadros; velocímetro e menus continuam no tamanho cheio. Com `NFSMW_FPS=0` ela não age.
 - `NFSMW_DYNAMIC_RES_MIN`: até onde ela pode baixar, em porcentagem de cada lado da resolução escolhida: de `95` a `50`, de 5 em 5
