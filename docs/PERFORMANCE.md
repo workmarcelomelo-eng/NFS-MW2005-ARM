@@ -868,7 +868,7 @@ em 23% dos trechos. A thread do jogo foi a etapa mais lenta em 233 de 261 trecho
 - **Simulação sobre os mesmos trechos** (estimativa, supõe que nada mais muda): parte de desenho do jogo e driver pela metade, 53 FPS e 55+ em 50% dos
   trechos; só o driver pela metade, quase nada; clock sempre em 2016 MHz, 52. O pior trecho continua em 33.
 
-## 39. Memória pedida com antecedência (26/12/2026, falta medir no console)
+## 39. Memória pedida com antecedência (26/12/2026)
 
 A ideia era reescrever em ARM64 as 5 funções de desenho mais pesadas. O perfil da cena de benchmark (24/12, 14.680 amostras da thread do jogo) mostrou
 que três delas quase não calculam, esperam a memória: 63% (`6E0200`), 78% (`729120`) e 73% (`6DA9B0`) das amostras caem em 12 instruções, quase todas
@@ -879,3 +879,16 @@ logo após uma leitura. Nas outras duas (`6C76E0` e `6C8000`, 2,3% da thread som
 - **Atalho dos objetos de vídeo:** descartar uma textura invalidava os atalhos de todos os objetos, e a busca no mapa era 2,0% da thread. Agora só o
   do objeto descartado cai (`runtime/guest/handle_cache.h`).
 - **Teto esperado:** essas esperas somam uns 6 a 7% da thread do jogo, cerca de 1 ms por quadro. O ganho real só sai da medição.
+
+**Medido no console** (cena de benchmark, 426x240, versões alternadas, 2 rodadas de cada): o ganho existe e é pequeno.
+
+| | 1.2 | Nova |
+|---|---|---|
+| FPS | 58,5 / 58,6 | 58,8 / 58,5 |
+| Lógica, quadros com 800 a 1.100 desenhos (ms) | 13,69 / 13,63 | 13,49 / 13,54 |
+| Lógica, quadros com mais de 1.100 desenhos (ms) | 17,09 / 17,19 | 16,74 / 16,66 |
+
+- Parte da thread do jogo, perfil de 24/12 contra o de hoje (programas e resolução diferentes, 1 rodada cada): busca de objetos 2,0% para 0,5%;
+  `6E0200` 3,6% para 2,3%; `729120` 2,0% para 1,5%; `6DA9B0` 1,9% para 1,5%. `729640`, que faz os pedidos de cenário, subiu de 0,3% para 1,2%.
+- As médias por trechos de 120 quadros do log mostram mais (0,6 a 1,0 ms), mas são poucos trechos; vale a conta por quadro acima.
+- **Conclusão:** não aproxima dos 60. O teto de 1 ms estimado antes não se confirmou: saíram 0,1 a 0,5 ms, só nas cenas cheias.
