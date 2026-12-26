@@ -125,8 +125,8 @@ has() {
   done
   if [ -z "$bad" ]; then pass "$what"; else failtest "$what:$bad"; fi
 }
-FULL="GRAPHICS=2 REFLECTION=1 DISTANT=2 SMOKE_LIGHT=0 COLORS=1 LIGHTS=2 TEMPERATURE=2 ANTIALIAS=2 ROAD_FILTER=4 FPS=30"
-LIGHT="GRAPHICS=1 REFLECTION=0 DISTANT=2 SMOKE_LIGHT=1 COLORS=0 LIGHTS=0 TEMPERATURE=0 ANTIALIAS=0 ROAD_FILTER=0 FPS=30"
+FULL="GRAPHICS=2 REFLECTION=1 DISTANT=0 SMOKE_LIGHT=0 COLORS=1 LIGHTS=2 TEMPERATURE=2 ANTIALIAS=2 ROAD_FILTER=4 EDGE_BLUR=1 CAR_SHADOW_TONE=2 DYNAMIC_RES=1 SHOW_FPS=0 FPS=30"
+LIGHT="GRAPHICS=1 REFLECTION=0 DISTANT=2 SMOKE_LIGHT=1 COLORS=1 LIGHTS=2 TEMPERATURE=2 ANTIALIAS=0 ROAD_FILTER=0 EDGE_BLUR=0 FPS=30"
 console rg52 "aislpc,rg52-mini rockchip,rk3562" HDMI-A-1:disconnected: DSI-1:connected:720x1280
 console rg52tv "aislpc,rg52-mini rockchip,rk3562" HDMI-A-1:connected:1920x1080 DSI-1:connected:720x1280
 console r36s "gameconsole,r36s rockchip,rk3326" DSI-1:connected:640x480
@@ -183,7 +183,7 @@ if grep -qx 'env NFSMW_RENDER=640x480' "$TMP/play.stub" && grep -qx 'env NFSMW_G
 chmod 755 "$DV"
 fresh pc; NFSMW_ERR_PAUSE=0 NFSMW_STUB_OUT="$TMP/play.stub" bash "$DV/NFSMW.sh" >/dev/null 2>&1
 if cmp -s "$DV/nfsmw.cfg" "$ROOT/package/nfsmw.cfg"; then pass "console not recognised: the file is left alone"; else failtest "the file changed without a known console"; fi
-for kv in $FULL SHOW_FPS=1 RENDER=1280x720 CAR_SHADOW_TONE=2 MOTION_BLUR=0 PACE=1; do
+for kv in $FULL RENDER=1280x720 CAR_SHADOW_TONE=2 MOTION_BLUR=0 PACE=1; do
   grep -qx "NFSMW_$kv" "$ROOT/package/nfsmw.cfg" && grep -qx "env NFSMW_$kv" "$TMP/play.stub" || failtest "default $kv is not in the package"
 done
 

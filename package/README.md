@@ -50,7 +50,7 @@ Na primeira vez que o port abre em um console, ele reconhece o processador e a t
 | Processador | Resolução | Ajustes |
 |---|---|---|
 | RK3562 (RG52 Mini), RK3566, RK3568, RK3576, RK3588, RK3399 | a da tela, até 1280x720 | nível 2 com reflexo, cores modernas |
-| RK3326 (R36S) e os que não estão na lista | a da tela, até 480 linhas | nível 1 sem reflexo, fumaça reduzida, cores originais |
+| RK3326 (R36S) e os que não estão na lista | a da tela, até 480 linhas | nível 1 sem reflexo, tudo no mínimo, com as mesmas cores e iluminação |
 
 O RG52 Mini é o console de teste; no R36S, um jogador relatou 20 a 25 FPS com uma versão anterior. Depois da primeira vez vale o que você mudar. Se o cartão for para outro console, o port guarda os ajustes
 do anterior em `nfsmw-<console>.cfg` e os traz de volta quando o cartão voltar.
@@ -65,7 +65,7 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_TEXTS`: `pt` (padrão, textos e legendas em português) ou `en` (como no jogo original, sem as legendas a mais).
 - `NFSMW_CORES`: núcleos usados, `15` (padrão, os quatro) ou `14` (deixa o núcleo 0 livre).
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
-- `NFSMW_EDGE_BLUR`: desfoque de velocidade, `1` normal (padrão), `2` forte ou `0` desligado. Borra só os lados da imagem, cada vez mais entre 40 e 160 km/h. Está no menu do port e muda na hora.
+- `NFSMW_EDGE_BLUR`: desfoque de velocidade, `1` normal (padrão; `0` nos consoles fracos), `2` forte ou `0` desligado. Borra só os lados da imagem, cada vez mais entre 40 e 160 km/h. Está no menu do port e muda na hora.
 - `NFSMW_COLORS`: paleta de cores, `0` original do jogo, `1` moderna (padrão, menos amarelo), `2` fria ou `3` vibrante.
 - `NFSMW_LIGHTS`: luzes fortes, `0` originais, `1` suaves ou `2` mais suaves (padrão).
 - `NFSMW_TEMPERATURE`, `NFSMW_SATURATION`, `NFSMW_CONTRAST` e `NFSMW_BRIGHTNESS`: ajuste fino da imagem, de `-2` a `2` (`0` normal). O padrão da temperatura é `2`, bem quente.
@@ -87,11 +87,11 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_REFLECTION`: reflexo no carro e no asfalto molhado: `1` ligado (padrão), `0` desligado, com a lataria recebendo uma luz fixa do ambiente, `2` desligado como no jogo original, com o carro bem escuro.
 - `NFSMW_CAR_SHINE`: reflexo na lataria, `0` suave (padrão) ou `1` como no jogo original.
 - `NFSMW_SMOKE_LIGHT`: `1` dissolve a fumaça perto da câmera (mais leve), `0` normal (padrão).
-- `NFSMW_DISTANT`: objetos distantes, `0` original, `1` menos ou `2` mínimo (padrão). Tira do cenário o que aparece pequeno
+- `NFSMW_DISTANT`: objetos distantes, `0` original (padrão; `2` nos consoles fracos), `1` menos ou `2` mínimo. Tira do cenário o que aparece pequeno
   na tela: alivia o processador, mas alguns objetos surgem mais de perto.
 - `NFSMW_BUTTON_ICONS`: ícones dos botões nos menus do jogo, `0` letras do console (padrão), `1` Xbox, `2` PlayStation ou
   `3` teclas do teclado, como no original.
-- `NFSMW_SHOW_FPS`: contador de FPS na tela, `1` ligado (padrão) ou `0` desligado.
+- `NFSMW_SHOW_FPS`: contador de FPS na tela, `1` ligado ou `0` desligado (padrão).
 - `NFSMW_TEXTURE_FILTER`, `NFSMW_WORLD_DETAIL` e as demais opções avançadas de vídeo do jogo: faixas em `nfsmw.cfg`; vazio
   usa o que o nível gráfico define.
 - `NFSMW_MOTION_BLUR`: desfoque de movimento do próprio jogo, `0` desligado (padrão), `1` ligado, que custa uns 10% dos quadros.
