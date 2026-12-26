@@ -126,7 +126,7 @@ extern "C" void nfs_title_prompt_refresh(void);
 extern "C" void nfs_title_prompt(const char* original, char* out, size_t size) {
     const int style = settings_menu::state().value[settings_menu::kButtonIcons].load();
     const std::string text = guestPadConnected() ? button_icons::titlePrompt(original, style < 0 ? button_icons::kConsole : static_cast<button_icons::Style>(style)) : original;
-    std::snprintf(out, size, "%s", text.c_str());
+    std::snprintf(out, size, "%s", button_icons::titleSigned(text, settings_menu::kPortAuthor).c_str());
     std::printf("[NFSMW] Title screen prompt: %s\n", out);
 }
 static void padConnected(bool connected) {

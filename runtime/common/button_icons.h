@@ -136,4 +136,11 @@ inline std::string titlePrompt(const std::string& original, Style style) {
     return original;
 }
 
+// The line under it: who made the port. '^' starts a new line in the game's texts.
+inline std::string titleSigned(const std::string& prompt, const char* author) {
+    std::string line = author;
+    for (char& c : line) if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    return prompt + "^BY " + line;
+}
+
 }  // namespace button_icons

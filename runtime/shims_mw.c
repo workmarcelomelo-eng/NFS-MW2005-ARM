@@ -150,8 +150,9 @@ static void mw_race_resolution(void) {
 extern void nfs_title_prompt(const char* original, char* out, size_t size);
 static uint32_t title_prompt_text;            /* guest address of our text */
 static char title_prompt_original[64];
+enum { TITLE_PROMPT_SIZE = 128 };             /* the prompt and the line under it */
 void nfs_title_prompt_refresh(void) {         /* the button icons setting changed */
-    if (title_prompt_text) nfs_title_prompt(title_prompt_original, (char*)gp(title_prompt_text), sizeof title_prompt_original);
+    if (title_prompt_text) nfs_title_prompt(title_prompt_original, (char*)gp(title_prompt_text), TITLE_PROMPT_SIZE);
 }
 /* NFSMW_TEXTS: Portuguese unless it says "en". */
 static int texts_in_portuguese(void) {
@@ -218,7 +219,7 @@ static void mw_language_loaded(void) {
         replaced += translated != 0;
         if (MEM32(record) != title || strlen((const char*)gp(text)) >= sizeof title_prompt_original) continue;
         strcpy(title_prompt_original, (const char*)gp(text));
-        if (!title_prompt_text) title_prompt_text = nfs_mw_alloc(sizeof title_prompt_original);
+        if (!title_prompt_text) title_prompt_text = nfs_mw_alloc(TITLE_PROMPT_SIZE);
         if (!title_prompt_text) continue;
         nfs_title_prompt_refresh();
         MEM32(record + 4u) = title_prompt_text;

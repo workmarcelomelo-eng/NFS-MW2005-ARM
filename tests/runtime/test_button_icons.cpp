@@ -129,5 +129,8 @@ MINI_TEST(ButtonIcons, TitleScreenAsksForTheAcceptButton) {
     EXPECT_EQ(titlePrompt("CLIQUE para continuar", kKeyboard), std::string("CLIQUE para continuar"));
     EXPECT_EQ(titlePrompt("text of a mod", kConsole), std::string("text of a mod"));
 }
+MINI_TEST(ButtonIcons, TitleScreenNamesWhoMadeThePort) {   // a second line under the prompt, in capitals
+    EXPECT_EQ(titleSigned("Aperte B para continuar", "workmarcelomelo-eng"), std::string("Aperte B para continuar^BY WORKMARCELOMELO-ENG"));
+}
 
 MINI_TEST_MAIN()
