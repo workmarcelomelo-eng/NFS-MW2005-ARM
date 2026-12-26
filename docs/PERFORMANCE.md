@@ -867,3 +867,15 @@ em 23% dos trechos. A thread do jogo foi a etapa mais lenta em 233 de 261 trecho
 - **Calor:** 84 °C a partir dos 4 minutos; mais da metade dos trechos a 1.608 ou 1.800 MHz.
 - **Simulação sobre os mesmos trechos** (estimativa, supõe que nada mais muda): parte de desenho do jogo e driver pela metade, 53 FPS e 55+ em 50% dos
   trechos; só o driver pela metade, quase nada; clock sempre em 2016 MHz, 52. O pior trecho continua em 33.
+
+## 39. Memória pedida com antecedência (26/12/2026, falta medir no console)
+
+A ideia era reescrever em ARM64 as 5 funções de desenho mais pesadas. O perfil da cena de benchmark (24/12, 14.680 amostras da thread do jogo) mostrou
+que três delas quase não calculam, esperam a memória: 63% (`6E0200`), 78% (`729120`) e 73% (`6DA9B0`) das amostras caem em 12 instruções, quase todas
+logo após uma leitura. Nas outras duas (`6C76E0` e `6C8000`, 2,3% da thread somadas) são 28% e 26%: ali reescrever ainda pode ajudar.
+
+- **Leitura adiantada:** uma linha no começo de cada laço (`config/ahead.txt`, `runtime/guest/guest_ahead.h`) pede a memória dos próximos objetos. Só lê.
+  A diferença do código traduzido são essas 12 linhas (o laço de desenhos aparece em 8 cópias), em 5,1 milhões.
+- **Atalho dos objetos de vídeo:** descartar uma textura invalidava os atalhos de todos os objetos, e a busca no mapa era 2,0% da thread. Agora só o
+  do objeto descartado cai (`runtime/guest/handle_cache.h`).
+- **Teto esperado:** essas esperas somam uns 6 a 7% da thread do jogo, cerca de 1 ms por quadro. O ganho real só sai da medição.

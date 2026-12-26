@@ -585,6 +585,22 @@ def dirty_registers(code):
     return "\n".join(lines)
 
 
+def insert_calls(code, calls):
+    """One call in front of the `mov` at each address. calls: {va: "nfs_ahead_x(arguments)"} (config/ahead.txt).
+    The call only reads: anything but a call to nfs_ahead_* without an assignment is an error, as is other code there."""
+    if not calls:
+        return code
+    lines = code.split("\n")
+    for va, call in calls.items():
+        if not re.fullmatch(r"nfs_ahead_\w+\([^={};]*\)", call):
+            raise ValueError(f"0x{va:08X}: not a call that only reads: {call}")
+        at = [i for i, l in enumerate(lines) if f"/* 0x{va:08X}: mov " in l]
+        if len(at) != 1:
+            raise ValueError(f"0x{va:08X} is not one mov")
+        lines.insert(at[0], f"    {call};")
+    return "\n".join(lines)
+
+
 def scale_constants(code, scaled):
     """`cmp reg, constant` at the given addresses compares with constant * variable / 16 instead.
     scaled: {va: "constant variable"} (config/scaled.txt). Code of another shape is an error, never left as it was."""

@@ -197,6 +197,25 @@ def test_scale_constant_refuses_code_it_does_not_recognise():
         raise AssertionError("accepted")
 
 
+def test_insert_calls_adds_one_line_and_nothing_else():
+    code = "void sub_00001000(void) {\nL_00001000: NFS_DEPTH(0);\n    eax = MEM32(esi); /* 0x00001000: mov eax, dword ptr [esi] */\n}"
+    out = sp.insert_calls(code, {0x1000: "nfs_ahead_x(esi, MEM32(esp + 0x10))"})
+    lines = out.split("\n")
+    assert lines[2] == "    nfs_ahead_x(esi, MEM32(esp + 0x10));"
+    assert "\n".join(lines[:2] + lines[3:]) == code
+    assert sp.insert_calls(code, {}) == code
+
+
+def test_insert_calls_refuses_what_it_does_not_recognise():
+    code = "    eax = 1; /* 0x00001000: mov eax, 1 */\n    _flag_k = FK_ADD; /* 0x00001005: add eax, 1 */"
+    for bad in ({0x1001: "nfs_ahead_x(esi)"}, {0x1005: "nfs_ahead_x(esi)"}, {0x1000: "eax = 2"}, {0x1000: "nfs_ahead_x(eax = 2)"}):
+        try:
+            sp.insert_calls(code, bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted")
+
+
 def direct(text):
     return sp.direct_addresses(text)
 

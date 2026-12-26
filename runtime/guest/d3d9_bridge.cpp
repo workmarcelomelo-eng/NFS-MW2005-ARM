@@ -7,6 +7,7 @@
 #include "relock_policy.h"
 #include "stretch_rect.h"
 #include "vertex_formats.h"
+#include "handle_cache.h"
 #include <d3d9.h>
 #include <algorithm>
 #include <map>
@@ -90,6 +91,7 @@ std::unordered_map<uint32_t,Object> objects;
 // redundant-call filter, HUD recording) name something else. Creating objects does not invalidate anything (the
 // game creates and releases dynamic buffers every frame; each bump used to empty every cache).
 std::atomic<uint64_t> handlesRetiredEpoch{0};
+HandleEpochs handleEpochs;   // the same per slot of the handle caches (handle_cache.h)
 std::map<IUnknown*,uint32_t> addresses;
 void* guestBase;
 uint32_t (*allocateGuest)(uint32_t);
@@ -154,7 +156,7 @@ void retireGuestObject(uint32_t address){
     if(found->second.kind==Kind::Texture)::rt::forgetTextureLocks(address);
 #endif
     uint32_t methodTable;std::memcpy(&methodTable,pointer(address),4);
-    freeGuest(methodTable);freeGuest(address);addresses.erase(found->second.native);objects.erase(found);handlesRetiredEpoch.fetch_add(1,std::memory_order_release);
+    freeGuest(methodTable);freeGuest(address);addresses.erase(found->second.native);objects.erase(found);handleEpochs.retire(address);handlesRetiredEpoch.fetch_add(1,std::memory_order_release);
 }
 }  // namespace
 namespace {

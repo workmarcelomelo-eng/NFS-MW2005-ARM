@@ -352,34 +352,30 @@ void stop(){
 }
 
 // Handle -> native lookups for SetTexture/SetStreamSource/... (thousands per frame): a direct-mapped cache on the
-// game thread, invalidated whenever a handle is retired (handlesRetiredEpoch). Unknown handles are not cached: an
+// game thread, a slot invalidated when a handle in it is retired (handle_cache.h). Unknown handles are not cached: an
 // object created later at that handle does not bump the epoch. 2048 slots: a race frame binds a few hundred vertex
 // buffers, which kept evicting each other in the former 256. Plain statics (not per thread: 48 KB each): D3D9 calls
 // come from guest threads holding the machine, one at a time.
-constexpr uint32_t handleCacheSlots=2048;
-inline uint32_t handleCacheSlot(uint32_t address){return (address*0x9E3779B1u)>>21;}   // top 11 bits
 template<class T>T* cachedNative(uint32_t address){
     if(!address)return nullptr;
-    struct Entry{uint32_t address;uint64_t epoch;void* native;};
-    static Entry cache[handleCacheSlots];
-    Entry& e=cache[handleCacheSlot(address)];
-    const uint64_t curEpoch=handlesRetiredEpoch.load(std::memory_order_acquire);
-    if(e.address==address&&e.epoch==curEpoch)return static_cast<T*>(e.native);
-    T* native=nativeObject<T>(address);
-    if(native)e={address,curEpoch,native};
+    static HandleCache<T*> cache;
+    T* native=nullptr;
+    if(cache.find(handleEpochs,address,native))return native;
+    const uint32_t epoch=handleEpochs.of(address);
+    native=nativeObject<T>(address);
+    if(native)cache.put(address,epoch,native);
     return native;
 }
 // Same for the Object records (AddRef/Release of textures: thousands per frame).
 Object* cachedObject(uint32_t address){
     if(!address)return nullptr;
-    struct Entry{uint32_t address;uint64_t epoch;Object* object;};
-    static Entry cache[handleCacheSlots];
-    Entry& e=cache[handleCacheSlot(address)];
-    const uint64_t curEpoch=handlesRetiredEpoch.load(std::memory_order_acquire);
-    if(e.address==address&&e.epoch==curEpoch)return e.object;
+    static HandleCache<Object*> cache;
+    Object* cached=nullptr;
+    if(cache.find(handleEpochs,address,cached))return cached;
     std::lock_guard<std::recursive_mutex> lock(objectsMutex);
+    const uint32_t epoch=handleEpochs.of(address);
     auto found=objects.find(address);Object* o=found==objects.end()?nullptr:&found->second;
-    if(o)e={address,curEpoch,o};
+    if(o)cache.put(address,epoch,o);
     return o;
 }
 // Dynamic vertex/index buffers: Lock/Unlock without waiting for the render thread. Each dynamic buffer gets a

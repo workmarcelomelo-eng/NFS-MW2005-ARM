@@ -119,9 +119,10 @@ class LiftJob:
         self.overrides = read_va_list(os.path.join(cfg, "overrides.txt"))
         self.excluded = read_va_list(os.path.join(cfg, "exclude.txt"))
         self.scaled = read_va_list(os.path.join(cfg, "scaled.txt"))
-        lost = [v for v in self.scaled if not any(s <= v < e for fd in self.fds for s, e, _, _ in fd["blocks"])]
+        self.ahead = read_va_list(os.path.join(cfg, "ahead.txt"))
+        lost = [v for v in [*self.scaled, *self.ahead] if not any(s <= v < e for fd in self.fds for s, e, _, _ in fd["blocks"])]
         if lost:
-            raise SystemExit(f"config/scaled.txt: not in any function: {[hex(v) for v in lost]}")
+            raise SystemExit(f"config/scaled.txt, ahead.txt: not in any function: {[hex(v) for v in lost]}")
         self.natives = {a: r.split()[0][7:] for a, r in self.overrides.items() if r.startswith("native:")}
         # Each speed.exe build has its own hook sites, keyed by the full SHA-1.
         sha1 = os.environ.get("MW_EXE_SHA1", "")
@@ -211,6 +212,8 @@ def lift_range(span):
                     code = state_pass.scale_constants(code, {v: w for v, w in job.scaled.items() if any(
                         s <= v < e for s, e, _, _ in fd["blocks"])})
                     code = state_pass.dirty_registers(state_pass.direct_addresses(code))
+                    code = state_pass.insert_calls(code, {v: state_pass.direct_addresses(w) for v, w in job.ahead.items() if any(
+                        s <= v < e for s, e, _, _ in fd["blocks"])})
         except Exception as ex:  # noqa: BLE001
             failed.append((a, repr(ex)))
             code = (f"/* LIFT FAILED: {ex!r} */\n"

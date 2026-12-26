@@ -67,7 +67,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     add_test(NAME test_guest_texts COMMAND test_guest_texts)
 
     # Hand-over of the game thread's commands, remembered indirect-call targets, D3DX matrix products.
-    foreach(t test_ring_head test_icall_cache test_mat4)
+    foreach(t test_ring_head test_icall_cache test_handle_cache test_mat4)
         add_executable(${t} "${PORT_ROOT}/tests/runtime/${t}.cpp")
         target_include_directories(${t} PRIVATE "${PORT_ROOT}/tests/runtime" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/guest")
         add_test(NAME ${t} COMMAND ${t})

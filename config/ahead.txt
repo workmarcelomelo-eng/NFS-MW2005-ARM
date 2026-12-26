@@ -1,0 +1,8 @@
+# Calls that ask for memory ahead of time (runtime/guest/guest_ahead.h), one line before the `mov` at each address
+# (lift/state_pass.py insert_calls). Arguments are registers and stack slots as they are at that point.
+# VA        call
+0x006E0244 nfs_ahead_draws(eax, MEM32(0x9877B4), MEM32(0x982CDC))
+0x007296EA nfs_ahead_scenery(eax, esi, MEM32(esp + 0x1C))
+0x007297E4 nfs_ahead_scenery(ecx, esi, edi)
+0x00724080 nfs_ahead_models(edi, MEM32(ecx + 0x8C))
+0x006DAC26 nfs_ahead_texture(eax, esi, MEM32(esp + 0x20), MEM32(esp + 0x2C))

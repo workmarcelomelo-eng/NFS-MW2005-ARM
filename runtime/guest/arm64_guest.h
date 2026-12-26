@@ -289,3 +289,4 @@ static inline int64_t nfs_ftol(double v) {
     return __builtin_expect(q == INT64_MAX || v != v, 0) ? INT64_MIN : q;
 }
 #define NFS_FTOL() do { const int64_t _q = nfs_ftol(fp_pop()); eax = (uint32_t)_q; edx = (uint32_t)((uint64_t)_q >> 32); } while (0)
+#include "guest_ahead.h"

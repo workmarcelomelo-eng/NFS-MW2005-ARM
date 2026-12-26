@@ -19,7 +19,7 @@ FLAGS="-O2 -mcpu=cortex-a53 -fno-pie -w -fwrapv -fno-strict-aliasing -fexception
  -DRECOMP_X87_WINDOW -DRECOMP_MEM_QUAL= -DRECOMP_TLS=__thread -DRECOMP_TLS_STRUCT -DNFS_X87_LOCAL -DNFS_PARALLEL_GUEST
  -DNFS_FIXED_GUEST_BASE=0x1000000000ULL -DNFS_LW_CHECK -I$INC -I$G -I$ROOT/runtime -I$OUT"
 CACHE="${DIFF_CACHE:-$HOME/.cache/nfsmw-diff}"; mkdir -p "$CACHE"      # objects by content: only what changed is compiled
-HEADERS="$(cat "$G/arm64_guest.h" "$INC"/*.h | sha1sum | cut -c1-40)"
+HEADERS="$(cat "$G/arm64_guest.h" "$G/guest_ahead.h" "$INC"/*.h | sha1sum | cut -c1-40)"
 export FLAGS G CACHE HEADERS OUT
 aarch64-linux-gnu-gcc $FLAGS -c "$ROOT/tests/lift/diff_run.c" -o "$OUT/run.o"
 aarch64-linux-gnu-gcc $FLAGS -c "$ROOT/tests/lift/diff_natives.c" -o "$OUT/natives.o"
