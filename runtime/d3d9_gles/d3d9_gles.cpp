@@ -8,6 +8,7 @@
 #include "bench_scene.h"
 #include "d3d9_gles_device.h"
 #include "vinyl_remaster.h"
+#include "batch_census.h"
 #include "vkbd.h"
 #include "settings_menu.h"
 #include "button_icons.h"
@@ -2195,6 +2196,7 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         std::memset(g_dcKind, 0, sizeof(g_dcKind)); g_dcStretch = g_dcRtSet = g_dcClear = 0;
     }
     passLog().frame(frame);
+    if (batch_census::on()) batch_census::census().frameEnd(frame);
     gpuLoadFrame(frame);
     profileFrame(frame, frameDraws);
     if (shadowDiagOn() && frame % 120 == 0) {
@@ -4274,6 +4276,25 @@ STDMETHODIMP IDirect3DDevice9GLES::DrawIndexedPrimitive(D3DPRIMITIVETYPE Primiti
     traceInputs(static_cast<UINT>(BaseVertexIndex) + MinVertexIndex, NumVertices);
     if (traceFrame() >= 0 && static_cast<int>(getD3D9PresentCount()) == traceFrame() && traceSkipCurrent("DIP", PrimitiveCount)) return D3D_OK;
     if (!prepareDraw(nullptr, 0, BaseVertexIndex)) return D3D_OK;
+    if (batch_census::on() && batch_census::census().sampling) {
+        using batch_census::mix;
+        batch_census::Draw d{};
+        d.program = m_currentProgram->program;
+        if (m_currentProgram->ps) for (const auto& smp : m_currentProgram->ps->samplers) if (smp.stage >= 0 && smp.stage < kMaxStages)
+            d.textures = mix(d.textures, reinterpret_cast<uintptr_t>(m_boundTextures[smp.stage]));
+        for (int k : {D3DRS_ZENABLE, D3DRS_ZWRITEENABLE, D3DRS_ZFUNC, D3DRS_ALPHABLENDENABLE, D3DRS_SRCBLEND, D3DRS_DESTBLEND, D3DRS_BLENDOP, D3DRS_CULLMODE,
+                      D3DRS_ALPHATESTENABLE, D3DRS_ALPHAFUNC, D3DRS_ALPHAREF, D3DRS_COLORWRITEENABLE, D3DRS_STENCILENABLE, D3DRS_DEPTHBIAS})
+            d.states = mix(d.states, m_rs[k]);
+        for (const auto& sb : m_streams) if (sb.buffer) d.buffers = mix(mix(d.buffers, reinterpret_cast<uintptr_t>(sb.buffer)), sb.stride);
+        d.buffers = mix(d.buffers, reinterpret_cast<uintptr_t>(m_boundIB));
+        d.mesh = mix(mix(static_cast<uint64_t>(BaseVertexIndex), StartIndex), PrimitiveCount);
+        const auto& ps = m_currentProgram->psFloatShadow;
+        d.psConstants = fnv64(ps.data(), ps.size() * sizeof(float));
+        d.vs = &m_currentProgram->vsFloatShadow;
+        d.blended = m_rs[D3DRS_ALPHABLENDENABLE] != 0;
+        d.primitives = PrimitiveCount;
+        batch_census::census().add(d, reinterpret_cast<uintptr_t>(m_currentRenderTarget));
+    }
     const bool i16 = m_boundIB->getFormat() == D3DFMT_INDEX16;
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_boundIB->getIBO());
     { DrawTimer timer;

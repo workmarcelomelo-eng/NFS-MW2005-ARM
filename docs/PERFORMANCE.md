@@ -825,3 +825,29 @@ Em corridas do jogador, o desfoque de movimento desligado levou a média de 25,8
   RG52 Mini com os ajustes do perfil leve, não em um R36S.
 - **Memória:** 21 MB por carro em 2048x2048, 5 MB em 1024x1024. Liberada 600 quadros depois de o carro sumir.
 - **Limite:** os desenhos ficam nítidos, mas não ganham detalhe que a arte original não tem; cantos muito agudos ficam um pouco arredondados.
+
+## 38. Quanto falta para 60 FPS (26/12/2026)
+
+Cena de benchmark sem limite de FPS, programa da 1.2 no RG52 Mini. A tela para em 60,5 Hz.
+
+| Ajuste | FPS | 5% piores | Pior trecho de 5 s |
+|---|---|---|---|
+| 1280x720, nível 2, reflexo, 2x (2 rodadas) | 42,0 / 41,9 | 36 ms | 29 |
+| 960x540, nível 2, reflexo, sem suavização | 53,5 | 28 ms | 42 |
+| 960x540, nível 1, sem reflexo, sem suavização | 54,3 | 30 ms | 40 |
+| 854x480, nível 1, sem reflexo, sem suavização | 56,1 | 26 ms | 45 |
+| 426x240, nível 2, reflexo, sem suavização (2 rodadas): vídeo quase sem carga | 58,4 / 58,5 | 22 ms | 54 |
+
+- **Nesta cena quem segura é o chip de vídeo.** Sem ele, o processador entrega quase 60; só acima de 800 desenhos passa do prazo de 16,5 ms,
+  e por pouco: driver 18, jogo 15, preparo 14.
+- **Ressalva:** a cena não tem polícia, ninguém dirige e o console estava a 60 a 80 °C. Na sessão real de 24/12, com 800 a 1.100 desenhos, o
+  jogo gastava 20 ms e, com mais de 1.100, 27 ms.
+- **Lotes** (`NFSMW_BATCH_CENSUS=1`, `runtime/d3d9_gles/batch_census.h`; 15 janelas da cena, desenhos indexados):
+
+| Desenhos que sobrariam | Cena toda | Janela mais pesada (1.048) |
+|---|---|---|
+| Só reordenando os que já dividem tudo | 69% | 713 |
+| E juntando a geometria em poucos buffers | 41% | 319 |
+| E juntando texturas | 22% | 143 |
+
+  82% dos desenhos da janela mais pesada têm menos de 64 triângulos. É contagem do que é compatível, não ganho medido.
