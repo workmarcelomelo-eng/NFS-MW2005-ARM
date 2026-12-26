@@ -1,6 +1,9 @@
 # Third-party code and licences
 
-The `LICENSE` file (MIT) covers the code of this repository, except the parts below, which keep their own licences.
+The `LICENSE` file (PolyForm Noncommercial 1.0.0) covers this project's own work: the code, the translation and the drawings
+made for it. The parts below came from others and keep their own licences; the changes made to them here are under `LICENSE`.
+
+Versions 1.0.0, 1.1.0 and 1.2.0 were published under MIT, and copies of those versions keep that licence.
 
 | Part | Origin | Licence |
 |---|---|---|
@@ -14,7 +17,7 @@ The `LICENSE` file (MIT) covers the code of this repository, except the parts be
 | `runtime/sdk/include/dxvk/openvr` | Valve Corporation | BSD-3-Clause, see `LICENSE` there |
 | `runtime/d3d9_gles/vkbd_font.h` | Bitmap generated from DejaVu Sans Bold | [DejaVu fonts licence](https://dejavu-fonts.github.io/License.html) |
 
-MIT text for the parts under MIT: see `LICENSE`. zlib text: see `runtime/licenses/mojoshader-LICENSE.txt`.
+MIT text for the parts under MIT: see `runtime/licenses/MIT.txt`. zlib text: see `runtime/licenses/mojoshader-LICENSE.txt`.
 DXVK is used only for its headers: the port does not run DXVK or Vulkan.
 
 ## Tools inside the Windows builder zip
@@ -33,5 +36,5 @@ Not in this repository; `montador/empacotar.py` adds them unmodified to the zip.
 ## The game
 
 Need for Speed, Most Wanted, EA and the related names, logos, cars and artwork belong to Electronic Arts Inc. and their
-owners. This project is not affiliated with or endorsed by them. The MIT licence does not cover the game, any file made from
+owners. This project is not affiliated with or endorsed by them. The `LICENSE` file does not cover the game, any file made from
 its executable (`gen/`, `nfsmw.aarch64`), or the game images shown in `docs/img`.

@@ -15,7 +15,8 @@ pasta do jogo e onde salvar, e ele monta o port para o seu console.
 > partir do `speed.exe`. Você precisa da sua própria cópia do jogo para PC e compila o port com ela.
 
 *English: native ARM64 Linux port of the 2005 PC game, by static recompilation. No game files and no prebuilt binary are
-included: you build it from your own `speed.exe`, on Windows with the program in Releases or on Linux. Code under MIT.*
+included: you build it from your own `speed.exe`, on Windows with the program in Releases or on Linux. Free for noncommercial
+use, with credit (PolyForm Noncommercial 1.0.0).*
 
 | Tela inicial, com o botão do console | Menu da corrida rápida, com os ícones do console |
 |---|---|
@@ -217,8 +218,18 @@ As medições e as outras correções estão em [docs/PERFORMANCE.md](docs/PERFO
 
 ## Licença e créditos
 
-O código está sob a [licença MIT](LICENSE). Partes vindas de outros projetos mantêm os créditos e as licenças delas, listados
+**Uso livre, sem fins lucrativos e com crédito.** O que é deste projeto está sob a
+[PolyForm Noncommercial 1.0.0](LICENSE) (texto oficial em inglês). Em resumo:
+
+- **Pode** usar, estudar, mudar e compartilhar de graça.
+- **Não pode** vender nem usar para ganhar dinheiro, sozinho ou junto de um console ou cartão SD.
+- **Quem republicar, com ou sem mudanças,** precisa levar junto a licença e a linha de crédito:
+  `Required Notice: Copyright (c) 2026 Marcelo Melo (https://github.com/workmarcelomelo-eng/NFS-MW2005-ARM)`
+
+As versões 1.0, 1.1 e 1.2 saíram sob a licença MIT, que continua valendo para as cópias delas.
+
+Partes vindas de outros projetos mantêm os créditos e as licenças delas, listados
 em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Need for Speed, Most Wanted e EA são marcas da Electronic Arts Inc. Este projeto não tem ligação com a EA nem aprovação dela. A
-licença MIT não cobre o jogo nem as imagens dele mostradas aqui.
+licença não cobre o jogo nem as imagens dele mostradas aqui.

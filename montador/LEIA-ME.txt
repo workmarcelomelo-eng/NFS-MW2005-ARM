@@ -35,6 +35,8 @@ Bom saber
 - Nada é instalado no Windows e nada pede administrador. Para remover, apague a pasta.
 - Quando terminar, a pasta "trabalho" pode ser apagada.
 - O programa gerado contém código do seu jogo. É para o seu uso: não distribua.
+- O COMPILE SEU NFS MW é gratuito. É proibido vender ou lucrar com ele, e quem republicar precisa dar crédito a
+  workmarcelomelo-eng e levar junto a licença (port\LICENSE).
 
 Ajustes, botões e problemas comuns no console: port\package\README.md
 Licenças: port\THIRD_PARTY_NOTICES.md e port\montador\README.md
