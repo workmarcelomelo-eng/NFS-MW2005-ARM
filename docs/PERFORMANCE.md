@@ -892,3 +892,24 @@ logo após uma leitura. Nas outras duas (`6C76E0` e `6C8000`, 2,3% da thread som
   `6E0200` 3,6% para 2,3%; `729120` 2,0% para 1,5%; `6DA9B0` 1,9% para 1,5%. `729640`, que faz os pedidos de cenário, subiu de 0,3% para 1,2%.
 - As médias por trechos de 120 quadros do log mostram mais (0,6 a 1,0 ms), mas são poucos trechos; vale a conta por quadro acima.
 - **Conclusão:** não aproxima dos 60. O teto de 1 ms estimado antes não se confirmou: saíram 0,1 a 0,5 ms, só nas cenas cheias.
+
+## 40. Resolução automática (`NFSMW_DYNAMIC_RES`, desligada, 26/12/2026)
+
+- **O que faz** (`common/scene_scale.h`): cidade e carros são desenhados num canto do quadro (7/8 ou 6/8 de cada lado) enquanto o vídeo está perto
+  do limite. A cópia que o próprio jogo faz da cena pronta amplia; última passada, painel e menus ficam no tamanho cheio. Trocar não cria nem apaga nada.
+- **Quando:** desce acima de 85% do tempo do quadro (na hora se passar de 100%); sobe um degrau após 45 quadros com folga, e espera mais se tiver de descer logo.
+- **Custo do vídeo por quadro:** a hora em que o sistema marca o fim (`EGL_ANDROID_native_fence_sync`). Olhar pela thread que mostra a imagem dá
+  valor alto demais (ela chega tarde) e `GL_TIMESTAMP` do Mali dá baixo demais (marca antes de o desenho acabar). Sem essa extensão, não age.
+- **Troca forçada a cada 45 quadros:** 296 a 299 de cada 300 quadros com 2 atualizações na tela depois do carregamento, igual a sem troca.
+
+Cena de benchmark, 1280x720, suavização 2x, limite de 30, alternadas, 2 rodadas de cada:
+
+| | FPS | quadros > 50 ms | 1% piores | trecho dos 40 a 45 s |
+|---|---|---|---|---|
+| Desligada | 29,3 / 29,5 | 44 / 42 | 64 / 54 ms | 23 / 25 FPS |
+| Ligada | 30,1 / 30,1 | 4 / 3 | 44 / 44 ms | 29 / 29 FPS |
+
+- Cerca de metade dos quadros ficou reduzida (35% em 540 linhas, 13% em 630).
+- **Imagens** em 540 fixo contra 720: sem deslocamento, faixa ou borda. A cena não tem painel: **falta conferir** painel, menus, chuva e perseguição jogando.
+- **Não ajuda** quando a lógica do jogo ou o carregamento seguram.
+- Medições: `NFSMW_SCENE_SCALE=1|2|alt` e `NFSMW_SCENE_SCALE_LOG=1`.

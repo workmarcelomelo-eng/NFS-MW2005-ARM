@@ -282,6 +282,11 @@ private:
     void destroySceneTargets();
     void leaveScene();
     void backToScene();
+    // Dynamic resolution (common/scene_scale.h): how much this frame's scene is reduced. Only while m_inScene.
+    int m_sceneLevel = 0;
+    bool m_sceneCopied = false, m_depthAfterCopy = false;   // the game copied the finished scene this frame / used its depth later, once
+    int sceneLevel() const { return m_inScene && !m_rtFlip && m_bbTex ? m_sceneLevel : 0; }
+    void enlargeScene(int level);
     bool m_rtFlip = false;      // rendering into a texture: flip Y so rows keep D3D orientation
     UINT m_rtWidth = kGuestBackBuffer.width, m_rtHeight = kGuestBackBuffer.height;
     bool m_fboDirty = true;

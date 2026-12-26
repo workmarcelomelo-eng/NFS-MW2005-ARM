@@ -6,6 +6,11 @@
 
 #include "car_shadow.h"
 #include "bench_scene.h"
+#include "scene_scale.h"
+#include <linux/sync_file.h>
+#include <poll.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 #include "d3d9_gles_device.h"
 #include "vinyl_remaster.h"
 #include "batch_census.h"
@@ -1228,6 +1233,93 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
 // buffer. This thread owns the window: it waits for the fence, scales the buffer onto the window and swaps
 // (blocking as long as the GPU needs). The render context is made surfaceless (EGL_KHR_surfaceless_context);
 // the two contexts share textures. Any missing piece leaves the old path in place.
+// Dynamic resolution (common/scene_scale.h). NFSMW_SCENE_SCALE, for measurements: 1 or 2 fixed, "alt" changes every 45 frames.
+std::atomic<int> g_sceneLevel{0};   // asked for by the presenter thread, taken by the render thread at the start of a frame
+const char* sceneScaleTest() { static const char* const e = std::getenv("NFSMW_SCENE_SCALE"); return e && *e ? e : nullptr; }
+bool sceneScaleWanted() { static const bool v = settings_menu::fileSetting("NFSMW_DYNAMIC_RES", false); return v && !sceneScaleTest(); }
+int nextSceneLevel(uint32_t frame) {
+    if (const char* t = sceneScaleTest()) return !std::strcmp(t, "alt") ? (frame / 45 % 2 ? 2 : 0) : std::clamp(std::atoi(t), 0, scene_scale::kLevels - 1);
+    return sceneScaleWanted() ? g_sceneLevel.load(std::memory_order_relaxed) : 0;
+}
+// When the GPU finished each frame: the kernel notes the time on the frame's fence (EGL_ANDROID_native_fence_sync), so nobody has
+// to be there. The presenter thread often looks at a frame long after it is ready, and the driver's GL_TIMESTAMP is taken
+// before the drawing is done. Runs on the thread that has the render context; the answers are read a frame or two later.
+class GpuClock {
+    static constexpr int kRing = 8;
+    struct Mark { int fd = -1; uint32_t frame = 0; int level = 0; int64_t issued = 0; } ring_[kRing];
+    int next_ = 0, oldest_ = 0;
+    int64_t lastDone_ = 0;
+    int state_ = 0;   // 0 not asked yet, 1 works, -1 not there
+    void* dpy_ = nullptr;
+    void* sync_ = nullptr;
+    scene_scale::Controller resolution_;
+    void* (*create_)(void*, unsigned, const int*) = nullptr;
+    int (*dup_)(void*, void*) = nullptr;
+    unsigned (*destroy_)(void*, void*) = nullptr;
+    template <class F> static void get(F& f, const char* name) {
+        void* p = SDL_GL_GetProcAddress(name);
+        for (const char* lib : {"libEGL.so.1", "libEGL.so"}) if (!p) if (void* h = dlopen(lib, RTLD_LAZY | RTLD_NOLOAD)) p = dlsym(h, name);
+        f = reinterpret_cast<F>(p);
+    }
+    bool open() {
+        void* (*display)() = nullptr;
+        const char* (*query)(void*, int) = nullptr;
+        get(display, "eglGetCurrentDisplay"); get(query, "eglQueryString");
+        dpy_ = display && query ? display() : nullptr;
+        const char* all = dpy_ ? query(dpy_, 0x3055 /* EGL_EXTENSIONS */) : nullptr;
+        if (all && std::strstr(all, "EGL_ANDROID_native_fence_sync")) { get(create_, "eglCreateSyncKHR"); get(dup_, "eglDupNativeFenceFDANDROID"); get(destroy_, "eglDestroySyncKHR"); }
+        const bool ok = create_ && dup_ && destroy_;
+        std::printf("[D3D9 GLES] dynamic resolution: %s\n", ok ? "on" : "not used, this driver does not tell when a frame is finished");
+        return ok;
+    }
+    static int64_t now() { timespec t{}; clock_gettime(CLOCK_MONOTONIC, &t); return int64_t(t.tv_sec) * 1000000000 + t.tv_nsec; }
+    // The time the fence was signalled; 0 when the kernel does not say.
+    static int64_t finished(int fd) {
+        sync_fence_info fences[8] = {};
+        sync_file_info info = {};
+        info.num_fences = 8;
+        info.sync_fence_info = reinterpret_cast<uintptr_t>(fences);
+        if (ioctl(fd, SYNC_IOC_FILE_INFO, &info) != 0) return 0;
+        int64_t last = 0;
+        for (uint32_t i = 0; i < info.num_fences && i < 8; ++i) last = std::max(last, static_cast<int64_t>(fences[i].timestamp_ns));
+        return last;
+    }
+    void take(const Mark& m) {
+        const int64_t at = finished(m.fd);
+        if (!at) return;
+        const double cost = std::max<int64_t>(0, at - std::max(m.issued, lastDone_)) / 1e6;   // since its last command, or the frame before it
+        lastDone_ = at;
+        const unsigned cap = g_frameCap.load(std::memory_order_relaxed);
+        if (sceneScaleWanted() && cost < 1000) { resolution_.sample(cost, m.level, cap ? 1000.0 / cap : 0.0); g_sceneLevel.store(resolution_.level(), std::memory_order_relaxed); }
+        static FILE* const f = std::getenv("NFSMW_SCENE_SCALE_LOG") ? std::fopen("scene_scale.txt", "w") : nullptr;   // measurements only
+        if (f) { std::fprintf(f, "%u %d %.2f %.2f %d\n", m.frame, m.level, cost, at / 1e6, resolution_.level()); if (m.frame % 60 == 0) std::fflush(f); }
+    }
+public:
+    void beforeFlush() {   // the frame's last command
+        static const bool on = sceneScaleWanted() || sceneScaleTest();
+        if (!on || state_ < 0) return;
+        if (!state_ && (state_ = open() ? 1 : -1) < 0) return;
+        if (ring_[next_].fd < 0) sync_ = create_(dpy_, 0x3144 /* EGL_SYNC_NATIVE_FENCE_ANDROID */, nullptr);
+    }
+    void afterFlush(uint32_t frame, int level) {
+        if (state_ != 1) return;
+        for (; ring_[oldest_].fd >= 0; oldest_ = (oldest_ + 1) % kRing) {
+            pollfd p{ring_[oldest_].fd, POLLIN, 0};
+            if (poll(&p, 1, 0) != 1) break;
+            take(ring_[oldest_]);
+            close(ring_[oldest_].fd);
+            ring_[oldest_].fd = -1;
+        }
+        if (!sync_) return;
+        const int fd = dup_(dpy_, sync_);
+        destroy_(dpy_, sync_);
+        sync_ = nullptr;
+        if (fd < 0) return;
+        ring_[next_] = {fd, frame, level, now()};
+        next_ = (next_ + 1) % kRing;
+    }
+};
+GpuClock& gpuClock() { static GpuClock c; return c; }
 namespace presenter {
 constexpr int kMaxSlots = 3;
 struct Slot { GLuint tex = 0, fbo = 0; bool busy = false; };
@@ -1490,21 +1582,23 @@ void destroySlots() {
 }
 
 // End of frame on the render thread: hand the finished buffer over and switch to the next free one.
-void submit(float bw, float bh, int sw, int sh, uint32_t frame) {
+void submit(float bw, float bh, int sw, int sh, uint32_t frame, int level) {
     using clk = std::chrono::steady_clock;
     Slot& s = S.slots[S.cur];
     { std::lock_guard<std::mutex> l(S.m); s.busy = true; }
     const Item item{S.cur, s.tex, nullptr, bw, bh, sw, sh, frame};
     const GLuint fbo = s.fbo;
-    glq::post([item, fbo] {   // after the frame's last command, on the thread that has the context
+    glq::post([item, fbo, level] {   // after the frame's last command, on the thread that has the context
         Item it = item;
         if (S.invalidate) {   // nothing reads this depth again: the next frame starts with a clear, so the GPU need not store it
             const GLenum depthStencil[2] = {GL_DEPTH_ATTACHMENT, GL_STENCIL_ATTACHMENT};
             (glBindFramebuffer)(GL_FRAMEBUFFER, fbo);
             S.invalidate(GL_FRAMEBUFFER, 2, depthStencil);
         }
+        gpuClock().beforeFlush();
         it.fence = S.fenceSync(0x9117, 0);
         (glFlush)();
+        gpuClock().afterFlush(it.frame, level);
         if (!it.fence) (glFinish)();
         { std::lock_guard<std::mutex> l(S.m); S.items.push_back(it); }
         S.cvItem.notify_one();
@@ -2376,8 +2470,15 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
         (void)glAcc;
     }
     if (vinyl::step(getD3D9PresentCount(), static_cast<int>(m_defaultBackBuffer->getHeight()))) { m_currentProgram = nullptr; m_fboDirty = true; }
+    const int drawnAt = m_sceneLevel, uncopied = sceneLevel();
     leaveScene();       // what the port draws on top goes to the plain framebuffer
+    if (uncopied) enlargeScene(uncopied);   // the game did not copy this scene (its last frame): done here instead
     m_inScene = true;   // the next frame
+    m_sceneLevel = 0;
+#ifndef __ANDROID__
+    if (m_sceneCopied && !m_depthAfterCopy && presenter::active()) m_sceneLevel = nextSceneLevel(getD3D9PresentCount());
+#endif
+    m_sceneCopied = false;
     if (vkbd::state().visible.load()) {
         const UINT w = m_presentParams.BackBufferWidth ? m_presentParams.BackBufferWidth : kGuestBackBuffer.width;
         const UINT h = m_presentParams.BackBufferHeight ? m_presentParams.BackBufferHeight : kGuestBackBuffer.height;
@@ -2442,7 +2543,7 @@ STDMETHODIMP IDirect3DDevice9GLES::Present(const RECT* pSourceRect, const RECT* 
 #ifndef __ANDROID__
     if (m_bbFbo && presenter::active()) {
         const auto s0 = std::chrono::steady_clock::now();
-        presenter::submit(static_cast<float>(m_defaultBackBuffer->getWidth()), static_cast<float>(m_defaultBackBuffer->getHeight()), m_screenW, m_screenH, frame);
+        presenter::submit(static_cast<float>(m_defaultBackBuffer->getWidth()), static_cast<float>(m_defaultBackBuffer->getHeight()), m_screenW, m_screenH, frame, drawnAt);
         glsc::invalidate();   // submit binds the framebuffer directly
         m_bbFbo = presenter::currentFbo();
         m_bbTex = presenter::currentTex();
@@ -2560,6 +2661,17 @@ STDMETHODIMP IDirect3DDevice9GLES::CreateDepthStencilSurface(UINT Width, UINT He
     return D3D_OK;
 }
 
+// The part of the back buffer a reduced scene really covers. As a source it stops one pixel short of the corner's edges, so
+// that the filter does not bring in what lies outside.
+static void reduceBox(StretchBox& b, const StretchSide& side, int level, bool source) {
+    const int w = static_cast<int>(side.width), h = static_cast<int>(side.height), sw = scene_scale::sizeAt(w, level), sh = scene_scale::sizeAt(h, level);
+    const scene_scale::Box s = scene_scale::scaled({b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0}, w, h, level);
+    b = {s.x, s.y, s.x + s.w, s.y + s.h};
+    if (!source) return;
+    for (int32_t* x : {&b.x0, &b.x1}) if (*x == sw) --*x;
+    for (int32_t* y : {&b.y0, &b.y1}) if (*y == sh) --*y;
+}
+
 // StretchRect: a framebuffer blit (GLES 3) between the back buffer and texture targets. The game draws its world
 // into the back buffer and copies it with StretchRect into the 640x480 scene texture that its screen filter and
 // composite pass sample; without the copy the composite writes the filtered empty texture over the world.
@@ -2602,7 +2714,8 @@ STDMETHODIMP IDirect3DDevice9GLES::StretchRect(IDirect3DSurface9* pSourceSurface
         return fn;
     }();
     if (!blit) { noteUnimplemented("StretchRect (no glBlitFramebuffer)"); return D3D_OK; }
-    if (srcBB && ss.width == ds.width && ss.height == ds.height && !pSourceRect) leaveScene();
+    const int level = srcBB || dstBB ? sceneLevel() : 0;
+    if (srcBB && ss.width == ds.width && ss.height == ds.height && !pSourceRect) { leaveScene(); m_sceneCopied = true; }
     if (m_fboDirty) bindRenderTarget();   // the back buffer FBO of this frame (presenter slot)
     static GLuint fbos[2] = {0, 0};
     if (!fbos[0]) glGenFramebuffers(2, fbos);
@@ -2617,9 +2730,10 @@ STDMETHODIMP IDirect3DDevice9GLES::StretchRect(IDirect3DSurface9* pSourceSurface
     bindFbo(kDraw, dstBB ? m_bbFbo : fbos[1]);
     if (!dstBB) glFramebufferTexture2D(kDraw, GL_COLOR_ATTACHMENT0, dst->getTarget(), dst->getGLTexture(), dst->getLevel());
     glq::post([] { (glDisable)(GL_SCISSOR_TEST); });   // the blit is clipped by the scissor test, StretchRect is not
-    const StretchBox a = stretchGLBox(ss), b = stretchGLBox(ds);
+    StretchBox a = stretchGLBox(ss), b = stretchGLBox(ds);
+    if (level) reduceBox(srcBB ? a : b, srcBB ? ss : ds, level, srcBB);
     const bool sameSize = (a.x1 - a.x0) == (b.x1 - b.x0) && std::abs(a.y1 - a.y0) == std::abs(b.y1 - b.y0);
-    const GLenum filter = (!sameSize && Filter == D3DTEXF_LINEAR) ? GL_LINEAR : GL_NEAREST;
+    const GLenum filter = (!sameSize && (level || Filter == D3DTEXF_LINEAR)) ? GL_LINEAR : GL_NEAREST;
     { const BlitFn fn = blit; glq::post([=] { fn(a.x0, a.y0, a.x1, a.y1, b.x0, b.y0, b.x1, b.y1, GL_COLOR_BUFFER_BIT, filter); }); }
     checkGLError("StretchRect", __LINE__);
     if (!srcBB) glFramebufferTexture2D(kRead, GL_COLOR_ATTACHMENT0, src->getTarget(), 0, 0);
@@ -2704,9 +2818,47 @@ void IDirect3DDevice9GLES::leaveScene() {
     m_fboDirty = true;
 }
 
+// Enlarges the reduced corner of the back buffer onto all of it, through a texture made the first time.
+void IDirect3DDevice9GLES::enlargeScene(int level) {
+    using BlitFn = void (*)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
+    static const auto blit = reinterpret_cast<BlitFn>(SDL_GL_GetProcAddress("glBlitFramebuffer"));
+    static GLuint tex = 0, fbo = 0;
+    static int tw = 0, th = 0;
+    if (!blit) return;
+    const int w = static_cast<int>(m_defaultBackBuffer->getWidth()), h = static_cast<int>(m_defaultBackBuffer->getHeight());
+    const int sw = scene_scale::sizeAt(w, level), sh = scene_scale::sizeAt(h, level);
+    if (!tex) { glGenTextures(1, &tex); glGenFramebuffers(1, &fbo); }
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    if (tw != w || th != h) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+        tw = w; th = h;
+    }
+    const GLuint back = m_bbFbo, temp = fbo;
+    glq::post([=] {
+        const GLenum read = 0x8CA8 /* GL_READ_FRAMEBUFFER */, draw = 0x8CA9 /* GL_DRAW_FRAMEBUFFER */;
+        (glDisable)(GL_SCISSOR_TEST);
+        (glBindFramebuffer)(read, back); (glBindFramebuffer)(draw, temp);
+        blit(0, 0, sw, sh, 0, 0, sw, sh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        (glBindFramebuffer)(read, temp); (glBindFramebuffer)(draw, back);
+        blit(0, 0, sw - 1, sh - 1, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    });
+    glsc::invalidate();
+    m_currentProgram = nullptr;
+    m_fboDirty = true;
+}
+
 // Something after the copy wants the depth buffer: it is with the scene's framebuffer.
 void IDirect3DDevice9GLES::backToScene() {
     m_inScene = true;
+    if (m_sceneLevel) {   // that depth is in the reduced corner: this game version needs the full size from now on
+        m_sceneLevel = 0;
+        if (!m_depthAfterCopy) std::printf("[D3D9 GLES] dynamic resolution off: depth used after the scene (frame %u)\n", getD3D9PresentCount());
+        m_depthAfterCopy = true;
+    }
     m_fboDirty = true;
     if (m_sceneSamples && !m_lateDepth) { m_lateDepth = true; std::printf("[D3D9 GLES] anti-aliasing: depth used after the scene (frame %u)\n", getD3D9PresentCount()); }
 }
@@ -2924,13 +3076,16 @@ STDMETHODIMP IDirect3DDevice9GLES::GetDepthStencilSurface(IDirect3DSurface9** pp
 void IDirect3DDevice9GLES::applyViewportAndScissor() {
     const D3DVIEWPORT9& vp = m_viewport;
     const GLint y = m_rtFlip ? static_cast<GLint>(vp.Y) : static_cast<GLint>(m_rtHeight) - static_cast<GLint>(vp.Y + vp.Height);
-    glViewport(vp.X, y, vp.Width, vp.Height);
+    const int level = sceneLevel(), rw = static_cast<int>(m_rtWidth), rh = static_cast<int>(m_rtHeight);
+    const scene_scale::Box v = scene_scale::scaled({static_cast<int>(vp.X), y, static_cast<int>(vp.Width), static_cast<int>(vp.Height)}, rw, rh, level);
+    glViewport(v.x, v.y, v.w, v.h);
     glDepthRangef(vp.MinZ, vp.MaxZ);
     if (m_rs[D3DRS_SCISSORTESTENABLE]) {
         glEnable(GL_SCISSOR_TEST);
         const RECT& r = m_scissorRect;
         const GLint sy = m_rtFlip ? r.top : static_cast<GLint>(m_rtHeight) - r.bottom;
-        glScissor(r.left, sy, std::max<LONG>(0, r.right - r.left), std::max<LONG>(0, r.bottom - r.top));
+        const scene_scale::Box s = scene_scale::scaled({static_cast<int>(r.left), sy, static_cast<int>(std::max<LONG>(0, r.right - r.left)), static_cast<int>(std::max<LONG>(0, r.bottom - r.top))}, rw, rh, level);
+        glScissor(s.x, s.y, s.w, s.h);
     } else {
         glDisable(GL_SCISSOR_TEST);
     }
@@ -2987,7 +3142,10 @@ STDMETHODIMP IDirect3DDevice9GLES::Clear(DWORD Count, const D3DRECT* pRects, DWO
         }
         if (r <= l || b <= t) return;
         const GLint y = m_rtFlip ? t : static_cast<GLint>(m_rtHeight) - b;
-        glScissor(l, y, r - l, b - t);
+        scene_scale::Box s{static_cast<int>(l), y, static_cast<int>(r - l), static_cast<int>(b - t)};
+        // A clear of everything stays one: the GPU then does not have to load the old picture for the part outside the corner.
+        if (s.w != static_cast<int>(m_rtWidth) || s.h != static_cast<int>(m_rtHeight)) s = scene_scale::scaled(s, m_rtWidth, m_rtHeight, sceneLevel());
+        glScissor(s.x, s.y, s.w, s.h);
         { glsc::DriverCpuTimer timer; glClear(mask); }
     };
     if (Count && pRects) {
@@ -3935,7 +4093,9 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
         if (drawDist > 0 && lp->fogRadLoc != -1) {
             const float vw = static_cast<float>(m_viewport.Width ? m_viewport.Width : 1), vh = static_cast<float>(m_viewport.Height ? m_viewport.Height : 1);
             const float p00 = m_projMatrix.m[0][0] != 0 ? m_projMatrix.m[0][0] : 1.0f, p11 = m_projMatrix.m[1][1] != 0 ? m_projMatrix.m[1][1] : 1.0f;
-            const float r[4] = {2.0f / (vw * p00), (1.0f + 2.0f * m_viewport.X / vw) / p00, 2.0f / (vh * p11), (1.0f + 2.0f * m_viewport.Y / vh) / p11};
+            const int level = sceneLevel();   // gl_FragCoord counts the pixels of the reduced scene
+            const float fx = static_cast<float>(m_rtWidth) / scene_scale::sizeAt(m_rtWidth, level), fy = static_cast<float>(m_rtHeight) / scene_scale::sizeAt(m_rtHeight, level);
+            const float r[4] = {2.0f * fx / (vw * p00), (1.0f + 2.0f * m_viewport.X / vw) / p00, 2.0f * fy / (vh * p11), (1.0f + 2.0f * m_viewport.Y / vh) / p11};
             if (std::memcmp(r, lp->lastFogRad, sizeof(r)) != 0) { glUniform4fv(lp->fogRadLoc, 1, r); std::memcpy(lp->lastFogRad, r, sizeof(r)); }
         }
         if (std::memcmp(f, lp->lastFog, sizeof(f)) != 0) {
