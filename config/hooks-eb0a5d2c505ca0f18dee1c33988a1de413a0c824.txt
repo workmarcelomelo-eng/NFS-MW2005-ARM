@@ -1,5 +1,7 @@
 # Hook sites for speed.exe SHA-1 eb0a5d2c505ca0f18dee1c33988a1de413a0c824 (build Oct 19 2005).
 # Format: <VA> <note>. Empty until a hook is needed.
+00642E73 the world is about to move: the part of a step kept from the last frame (runtime/common/steady_time.h)
+00663D4E the time of the last frame, in seconds, at [esp] (steady_time.h)
 006BD446 a view is cleared: the empty reflection of the cars (runtime/common/car_unlit.h)
 0074443C car shadow: the 16 points of the mesh have their heights (runtime/common/car_shadow.h)
 0074449F car shadow: its colour is in eax, the darkness in the top byte

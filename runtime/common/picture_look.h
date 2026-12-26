@@ -14,7 +14,7 @@ namespace picture_look {
 constexpr int kVectors = 5;
 // u_look, as the shader reads it.
 struct Values {
-    float tint[3], unused;                         // factors of the light's colour (c5)
+    float tint[3], edges;                          // factors of the light's colour (c5); edge blur, 0 = none
     float bloom, desaturation, warm, red;          // factors of c2 and c6; how much yellow the scene loses, and of it red
     float gain[3], knee;                           // colour balance and brightness; where highlights start to bend (8 = never)
     float shadow[3], white;                        // added to the dark parts; how the bend ends: 1 / m^2, m = the brightness that comes
@@ -29,6 +29,15 @@ static_assert(sizeof(Values) == kVectors * 16, "u_look");
 // darkened the bright road around it: a pixel brighter than its surroundings now goes by its own light.
 constexpr float kDarkLift = 1.6f;                  // light added to the dark parts, in proportion to what is there: black stays black
 constexpr float kDarkEnd = 0.35f;                  // brightness from which nothing is added
+
+// Blur towards the middle of the picture, only at its left and right, growing with the camera's speed: at 30 FPS that is where
+// things jump the most from one frame to the next. The game's own motion blur draws the whole picture again (10% of the
+// frames); this one reads the scene three times more, for the pixels near the edges, in a pass that is there anyway.
+constexpr float kBlurFrom = 22.0f, kBlurFull = 56.0f;      // metres per second: 80 and 200 km/h
+constexpr float kBlurReach = 0.030f;                       // of the way to the middle, at the very edge
+inline float edgeBlur(float metresPerSecond) {
+    return kBlurReach * std::clamp((metresPerSecond - kBlurFrom) / (kBlurFull - kBlurFrom), 0.0f, 1.0f);
+}
 
 enum Palette : int { kOriginal = 0, kModern = 1, kCold = 2, kVivid = 3 };
 
@@ -88,9 +97,18 @@ inline bool add(std::string& glsl, bool split = false) {
     }
     swap(out, "\t" + on + "ps_r0.xyz = look_finish(look_dark(ps_r0.xyz));\n" + out);
     swap(around, "\t" + on + "ps_r0.x = max(ps_r0.x, dot(ps_r1.xyz, ps_c0.xyz));\n" + around);
-    swap(scene, scene + "\t" + on + "ps_r1.xyz = look_scene(ps_r1.xyz);\n");
+    swap(scene, "\tps_r1 = look_edges(ps_s0, ps_t0.xy);\n\t" + on + "ps_r1.xyz = look_scene(ps_r1.xyz);\n");
     swap(main,
          "uniform vec4 u_look[5];\n"
+         "vec4 look_edges(sampler2D s, highp vec2 at) {\n"
+         "\tvec4 c = texture2D(s, at);\n"
+         "\tfloat edge = clamp((abs(at.x - 0.5) - 0.22) * 3.6, 0.0, 1.0) * u_look[0].w;\n"
+         "\tif (edge > 0.001) {\n"
+         "\t\thighp vec2 way = (vec2(0.5) - at) * (edge * 0.3333);\n"
+         "\t\tc = (c + texture2D(s, at + way) + texture2D(s, at + way * 2.0) + texture2D(s, at + way * 3.0)) * 0.25;\n"
+         "\t}\n"
+         "\treturn c;\n"
+         "}\n"
          // Takes yellow out of greyish things (asphalt, concrete, sky); a yellow car is far from grey and keeps most of it.
          "vec3 look_scene(vec3 c) {\n"
          "\tfloat yellow = max(min(c.r, c.g) - c.b, 0.0);\n"

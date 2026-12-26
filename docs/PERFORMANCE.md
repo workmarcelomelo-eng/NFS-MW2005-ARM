@@ -933,3 +933,30 @@ padrão 75). Assim vale para qualquer tela. Desce direto ao tamanho que a conta 
 - 640x480 com 50% fixo (320x240): imagem inteira e sem erro, mas borrada. **Não medido em um R36S.**
 - Se o driver não informa quando o quadro termina (`EGL_ANDROID_native_fence_sync`), a opção aparece no menu e não age; o log diz.
 - O rodapé do menu mostra o autor e a versão (`kPortVersion` em `settings_menu.h`: tirar o "(teste)" ao publicar).
+
+## 41. Fluidez a 30 FPS: relógio, fila e desfoque (26/12/2026)
+
+**Relógio do jogo** (`common/steady_time.h`): o mundo anda em passos de 1/60 s e a tela do RG52 Mini atualiza a 60,50 Hz. A cada 2 s um quadro andava um passo
+em vez de dois: um tranco com o contador parado em 30. Com o ritmo da tela ativo, cada atualização vale um passo. O jogo fica 0,8% mais rápido nesse console,
+**inclusive o cronômetro**. Só dirigindo e em telas de 59 a 61 Hz; nas outras fica como era.
+
+**Fila de quadros prontos** (`present_pacer.h`): depois de um tranco sobravam quadros prontos na fila, e o carro respondia com atraso por dezenas de segundos.
+Antes, um quadro era mostrado mais cedo a cada 120 ou mais, e muitas vezes nem isso acontecia (a cópia para a tela espera o vídeo, ocupado com o quadro
+seguinte). Agora o jogo espera uma atualização antes de começar o próximo quadro e a tela segue igual. Se logo depois um quadro perde a vez, a regra espera mais.
+
+**Controle:** lido no instante em que o quadro começa, não mais a cada 5 ms.
+
+| Cena de benchmark, 720p, 1 rodada cada | Antes | Agora |
+|---|---|---|
+| Quadros com 1 passo do mundo em vez de 2 | 25 | 0 |
+| Atraso do controle até a tela, trecho típico | 65 ms | 63 ms |
+| O mesmo, depois do trecho pesado | 123 ms | 65 ms |
+| FPS | 30,1 | 30,0 |
+
+O trecho pesado em si continua com até uns 100 a 150 ms. O tempo que o painel leva para acender não entra na conta.
+
+**Desfoque de velocidade** (`NFSMW_EDGE_BLUR`, no menu, ligado): na última passada do próprio jogo, antes do painel. Só os lados da imagem, na direção do centro;
+começa a uns 80 km/h da câmera e chega ao máximo a uns 200. Vídeo por quadro, média: 22,7 ms sem, 22,8 ms com; travado no máximo a cena toda, 23,3 ms.
+O do jogo custa uns 10% do FPS e segue desligado. **Falta conferir jogando**: na cena a câmera quase não anda para a frente.
+
+**FSR removido** a pedido do usuário (seções 27 e 28 ficam como histórico): tirava uns 20% do FPS e não era usado.

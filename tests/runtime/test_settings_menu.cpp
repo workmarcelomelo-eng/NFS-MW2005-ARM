@@ -205,8 +205,8 @@ MINI_TEST(SettingsMenu, HighlightsRiseSmoothlyWithEveryChoice) {
     }
 }
 MINI_TEST(SettingsMenu, OnlyWhatServesThePlayerIsOnTheMenu) {
-    EXPECT_EQ(settings().size(), 25u);
-    for (const char* fileOnly : {"NFSMW_PACE", "NFSMW_FSR", "NFSMW_GL_THREAD", "NFSMW_SOUND_PARALLEL", "NFSMW_MOTION_BLUR",
+    EXPECT_EQ(settings().size(), 26u);
+    for (const char* fileOnly : {"NFSMW_PACE", "NFSMW_GL_THREAD", "NFSMW_SOUND_PARALLEL", "NFSMW_MOTION_BLUR",
                                  "NFSMW_VISUAL_TREATMENT", "NFSMW_CAR_REFLECTION_DETAIL", "NFSMW_CAR_REFLECTION_RATE", "NFSMW_CAR_SHADOW", "NFSMW_DARK_LIGHT", "NFSMW_SHARP_VINYLS"})
         for (const Setting& s : settings()) EXPECT_FALSE(std::string(s.key) == fileOnly);
     EXPECT_EQ(static_cast<int>(byKey("NFSMW_CAR_SHINE").page), static_cast<int>(kPicturePage));
@@ -244,6 +244,13 @@ MINI_TEST(SettingsMenu, DynamicResolutionGoesDownToTheChosenPercent) {
     EXPECT_EQ(largestSceneCut(), 25);
     state().value[kDynamicRes] = 0; EXPECT_EQ(largestSceneCut(), 0);
     state().value[kDynamicRes] = on; state().value[kDynamicResMin] = least;
+}
+MINI_TEST(SettingsMenu, EdgeBlurGrowsWithSpeedAndIsNeverThereWhenSlow) {
+    EXPECT_TRUE(&settings()[kEdgeBlur] == &byKey("NFSMW_EDGE_BLUR") && settings()[kEdgeBlur].live);
+    EXPECT_EQ(picture_look::values(1, 1, 0, 0, 0, 0).edges, 0.0f);
+    for (float v : {-60.0f, 0.0f, 20.0f}) EXPECT_EQ(picture_look::edgeBlur(v), 0.0f);
+    EXPECT_TRUE(picture_look::edgeBlur(30) > 0 && picture_look::edgeBlur(45) > picture_look::edgeBlur(30));
+    EXPECT_EQ(picture_look::edgeBlur(200), picture_look::kBlurReach);
 }
 MINI_TEST(SettingsMenu, OneSettingForTheCarsShadow) {
     const Setting& s = byKey("NFSMW_CAR_SHADOW_TONE");

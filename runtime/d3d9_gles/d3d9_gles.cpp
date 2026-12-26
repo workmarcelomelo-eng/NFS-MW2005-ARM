@@ -23,7 +23,6 @@
 #include "stretch_rect.h"
 #include "present_pacer.h"
 #include "display_clock.h"
-#include "fsr1_glsl.h"
 
 bool guestDrivingControls();  // guest_runtime.cpp: the game is reading driving controls
 bool guestPauseOpen();
@@ -482,6 +481,17 @@ extern "C" uint64_t nfsFramePeriodNs(unsigned cap) {
     const double refresh = g_refreshNs.load(std::memory_order_relaxed);
     return hold && refresh > 0 && cap == g_frameCap.load(std::memory_order_relaxed) ? static_cast<uint64_t>(hold * refresh) : 1000000000ull / cap;
 }
+// True while frames are held to the panel; its period.
+extern "C" bool nfsPanelPace(double* refreshNs) {
+    *refreshNs = g_refreshNs.load(std::memory_order_relaxed);
+    return g_paceHold.load(std::memory_order_relaxed) != 0;
+}
+// Refreshes the game is to wait before its next frames (Pacer::gameShouldWait). Returns nanoseconds, once.
+std::atomic<unsigned> g_gameWaits{0};
+extern "C" uint64_t nfsTakeGameWait(void) { return static_cast<uint64_t>(g_gameWaits.exchange(0, std::memory_order_relaxed) * g_refreshNs.load(std::memory_order_relaxed)); }
+// How fast the camera moves along its line of sight (edge blur).
+std::atomic<float> g_viewSpeed{0};
+extern "C" void nfsSetViewSpeed(float metresPerSecond) { g_viewSpeed.store(metresPerSecond, std::memory_order_relaxed); }
 extern "C" void nfsSetPaceOnGameThread(bool on) { g_paceOnGameThread = on; }
 extern "C" void nfsEmulatePace() {
     static const bool emulate = [] { const char* e = std::getenv("NFSMW_R36S_EMULATE"); return e && e[0] == '1'; }();
@@ -1072,12 +1082,8 @@ static bool diagFrameWanted(uint32_t frame) {
            (frame > 1800 && frame <= 2450 && (frame % 50 == 0 || frame == 2401));
 }
 
-// The programs of one GL context: [0] the plain filter, [1] FSR 1 (NFSMW_FSR), made when first used.
-struct Scaler {
-    GLuint prog[2] = {};
-    GLint tex[2] = {-1, -1}, size[2] = {-1, -1};
-    bool noFsr = false;
-};
+// The program that draws the finished picture on the screen, one per GL context.
+struct Scaler { GLuint prog = 0; GLint tex = -1; };
 
 static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, Scaler& scaler, uint32_t frame) {
     // Fit the image into the screen as the player sees it (a rotated panel swaps width and height),
@@ -1087,33 +1093,8 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
     const bool rot = g_nfsScreenRotation == 90 || g_nfsScreenRotation == 270;
     const uint32_t lw = static_cast<uint32_t>(rot ? screenH : screenW), lh = static_cast<uint32_t>(rot ? screenW : screenH);
     const FitRect fit = fitAspectRect(static_cast<uint32_t>(bw), static_cast<uint32_t>(bh), lw, lh);
-    static const bool fsr = settings_menu::fileSetting("NFSMW_FSR", false);
-    // FSR only enlarges: at the same size it would blur the picture a little for nothing.
-    int which = !scaler.noFsr && fit.w > static_cast<uint32_t>(bw) && fsr;
-    if (which && !scaler.prog[1]) {
-        GLuint v = 0, f = 0;
-        GLint linked = 0;
-        if (d3d9_gles::compileGLShader(GL_VERTEX_SHADER, fsr1VertexSource(), v, "FSR VS") &&
-            d3d9_gles::compileGLShader(GL_FRAGMENT_SHADER, fsr1FragmentSource(), f, "FSR PS")) {
-            const GLuint p = glCreateProgram();
-            glAttachShader(p, v);
-            glAttachShader(p, f);
-            glBindAttribLocation(p, 0, "a_pos");
-            glBindAttribLocation(p, 1, "a_uv");
-            glLinkProgram(p);
-            glGetProgramiv(p, GL_LINK_STATUS, &linked);
-            if (linked) {
-                scaler.prog[1] = p;
-                scaler.tex[1] = glGetUniformLocation(p, "u_tex");
-                scaler.size[1] = glGetUniformLocation(p, "u_size");
-            }
-        }
-        scaler.noFsr = !linked;
-        std::printf("[D3D9 GLES] FSR 1 %s: %.0fx%.0f to %ux%u\n", linked ? "in use" : "not available, plain filter kept", bw, bh, fit.w, fit.h);
-        which = linked ? 1 : 0;
-    }
-    if (!scaler.prog[0]) {
-        GLuint& prog = scaler.prog[0];
+    if (!scaler.prog) {
+        GLuint& prog = scaler.prog;
         const char* vs =
             "attribute vec2 a_pos; attribute vec2 a_uv; varying highp vec2 v_uv;\n"
             "void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); v_uv = a_uv; }\n";
@@ -1129,7 +1110,7 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
         glBindAttribLocation(prog, 0, "a_pos");
         glBindAttribLocation(prog, 1, "a_uv");
         glLinkProgram(prog);
-        scaler.tex[0] = glGetUniformLocation(prog, "u_tex");
+        scaler.tex = glGetUniformLocation(prog, "u_tex");
     }
     const float ex = static_cast<float>(fit.w) / static_cast<float>(lw);
     const float ey = static_cast<float>(fit.h) / static_cast<float>(lh);
@@ -1153,11 +1134,10 @@ static void scaleBlit(GLuint tex, float bw, float bh, int screenW, int screenH, 
         glClearColor(0, 0, 0, 1);
         glClear(GL_COLOR_BUFFER_BIT);
     }
-    glUseProgram(scaler.prog[which]);
+    glUseProgram(scaler.prog);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex);
-    glUniform1i(scaler.tex[which], 0);
-    if (which) glUniform2f(scaler.size[1], bw, bh);
+    glUniform1i(scaler.tex, 0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
@@ -1408,8 +1388,10 @@ static void threadMain() {
         }
         using clk = std::chrono::steady_clock;
         const auto t0 = clk::now();
+        bool early = false;   // finished before the frame ahead of it went to the screen
         if (it.fence) {
-            S.clientWait(it.fence, 1 /* GL_SYNC_FLUSH_COMMANDS_BIT */, 2000000000ull);
+            early = S.clientWait(it.fence, 0, 0) == 0x911A /* GL_ALREADY_SIGNALED */;
+            if (!early) S.clientWait(it.fence, 1 /* GL_SYNC_FLUSH_COMMANDS_BIT */, 2000000000ull);
             S.deleteSync(it.fence);
         }
         const auto t1 = clk::now();
@@ -1428,7 +1410,8 @@ static void threadMain() {
                 pacer.setHold(hold);
                 g_refreshNs.store(meter.periodNs(), std::memory_order_relaxed);
                 g_paceHold.store(hold, std::memory_order_relaxed);
-                const uint32_t target = pacer.ready(refresh, waiting);
+                const uint32_t target = pacer.ready(refresh, waiting, early);
+                if (pacer.gameShouldWait()) g_gameWaits.fetch_add(1, std::memory_order_relaxed);
                 if (target != refresh) {
                     const auto h0 = clk::now();
                     // The blit runs on the GPU meanwhile. Waited for, not only flushed: left to the swap it can queue
@@ -4071,6 +4054,7 @@ bool IDirect3DDevice9GLES::prepareDraw(const void* upData, UINT upStride, INT ba
         static const float split = [] { const char* e = std::getenv("NFSMW_LOOK_SPLIT"); return e ? static_cast<float>(std::atof(e)) : 0.0f; }();
         picture_look::Values look = settings_menu::pictureLook();
         look.split = split;
+        if (settings_menu::state().on(settings_menu::kEdgeBlur)) look.edges = picture_look::edgeBlur(g_viewSpeed.load(std::memory_order_relaxed));
         glUniform4fv(lp->lookLoc, picture_look::kVectors, look.tint);
     }
     if (!programmableVS) {

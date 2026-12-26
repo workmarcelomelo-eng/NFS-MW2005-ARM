@@ -12,10 +12,17 @@ constexpr double kT = 1e9 / 60.0;
 struct Run {
     present_pacer::Pacer p;
     explicit Run(unsigned hold) { p.setHold(hold); }
-    double clock = 0;
+    double clock = 0, gameWaited = 0, delay = 0;               // delay: from the end of the work to the screen
+    double onTheWay[4] = {};                                   // frames already begun when the game is told to wait
     uint32_t show(double ready) {
+        ready += gameWaited;
+        gameWaited += onTheWay[0];
+        for (int i = 0; i < 3; ++i) onTheWay[i] = onTheWay[i + 1];
+        const bool early = ready < clock;
         clock = std::fmax(clock, ready);
-        const uint32_t target = p.ready(static_cast<uint32_t>(clock));
+        const uint32_t target = p.ready(static_cast<uint32_t>(clock), 0, early);
+        onTheWay[3] = p.gameShouldWait() ? 1 : 0;
+        delay = std::fmax(target, clock) - ready;
         if (static_cast<int32_t>(target - static_cast<uint32_t>(clock)) > 0) clock = target;
         return p.queued(static_cast<uint32_t>(clock));
     }
@@ -56,17 +63,28 @@ MINI_TEST(PresentPacer, ALateFrameIsShownAtOnce) {
     EXPECT_EQ(r.show(18), 2u);   // the next one was early and is held back
 }
 
-MINI_TEST(PresentPacer, DelayLeftByAHitchIsGivenBack) {
-    Run r(2);
-    for (int i = 0; i < 50; ++i) r.show(10 + 2 * i);
-    r.show(10 + 2 * 50 + 3);     // one frame three refreshes late, the game itself did not stop
-    int ones = 0, others = 0;
-    for (int i = 51; i < 1500; ++i) {
-        const uint32_t d = r.show(10 + 2 * i);
-        if (d == 1) ++ones; else if (d != 2) ++others;
+// A hitch leaves finished frames in line, and the player feels them in the controls. The game waits a refresh at a time
+// until they are gone: every frame on screen keeps its two refreshes meanwhile.
+MINI_TEST(PresentPacer, TheDelayOfAHitchGoesAwayWithoutAnUnevenFrame) {
+    for (double phase : {0.0, 0.3, 0.6, 0.9}) for (int hitch : {2, 3, 4}) {
+        Run r(2);
+        for (int i = 0; i < 400; ++i) r.show(10 + 2 * i + phase);
+        const double usual = r.delay;
+        r.show(10 + 2 * 400 + phase + hitch);
+        int uneven = 0;
+        for (int i = 401; i < 520; ++i) uneven += r.show(10 + 2 * i + phase) != 2;
+        EXPECT_EQ(uneven, 0);
+        EXPECT_TRUE(r.delay <= std::fmax(usual, 2.0));
+        for (int i = 520; i < 4000; ++i) uneven += r.show(10 + 2 * i + phase) != 2;
+        EXPECT_EQ(uneven, 0);
     }
-    EXPECT_EQ(ones, 3);          // the three refreshes of delay, one at a time
-    EXPECT_EQ(others, 0);
+}
+// Work that swings needs its frames in line: taking them away again and again would cost a missed refresh each time.
+MINI_TEST(PresentPacer, FramesInLineAreLeftToWorkThatNeedsThem) {
+    Run r(2);
+    int missed = 0;
+    for (int i = 0; i < 6000; ++i) missed += r.show(10 + 2 * i + (i % 40 == 39 ? 3.5 : 0)) > 2;   // a slow frame every 1.3 s
+    EXPECT_TRUE(missed <= 30);
 }
 
 // Frames always waiting in line and a swap that now and then misses its refresh: no frame may be lost to it.
@@ -117,12 +135,12 @@ MINI_TEST(PresentPacer, ASwapThatWaitsForTheScreenIsRecognised) {
             const bool held = target != now;
             const uint32_t before = target, onScreen = before + 1, after = blocking ? onScreen : before;
             p.queued(style.queuedAt(held, before, after));
-            if (i > 100 && onScreen - last != 2) ++wrong;
+            if (i > 130 && onScreen - last != 2) ++wrong;
             last = onScreen;
             now = after;
         }
         EXPECT_TRUE(style.blocks() == blocking);
-        EXPECT_TRUE(wrong <= 3);                               // only the delay given back, never a steady error
+        EXPECT_EQ(wrong, 0u);
     }
 }
 

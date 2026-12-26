@@ -1,7 +1,9 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengles2.h>
 
+#include <condition_variable>
 #include <cstdio>
+#include <mutex>
 extern "C" void __gcov_dump(void) __attribute__((weak));  // libgcov, -fprofile-generate builds only
 extern "C" int __llvm_profile_write_file(void) __attribute__((weak));  // clang profile runtime (pgo_clang_vm.sh gen)
 #include <cstdlib>
@@ -65,6 +67,13 @@ struct R36SHostConfig {
 // Gamepad (see sdl_gamepad.h; same model as the Android port)
 // -----------------------------------------------------------------------------
 static SdlGamepad g_gamepad;
+static std::mutex g_inputMutex;
+static std::condition_variable g_inputCv;
+static bool g_inputWanted = false;
+extern "C" void nfsWantInput(void) {
+    { std::lock_guard<std::mutex> l(g_inputMutex); g_inputWanted = true; }
+    g_inputCv.notify_one();
+}
 static void padSetKey(unsigned scan, bool down) { setGuestKey(scan, down); }
 static void publishGamepad() {
     float axes[6];
@@ -982,7 +991,12 @@ int main(int argc, char** argv) {
         }
 
         // Keep event loop responsive for KMSDRM display flips while avoiding 100% CPU on Core 0
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        // The game asks for the controls when a frame begins (nfsWantInput); 5 ms at most without it.
+        {
+            std::unique_lock<std::mutex> l(g_inputMutex);
+            g_inputCv.wait_for(l, std::chrono::milliseconds(5), [] { return g_inputWanted; });
+            g_inputWanted = false;
+        }
     }
 
     std::printf("[NFSMW] Shutting down...\n");

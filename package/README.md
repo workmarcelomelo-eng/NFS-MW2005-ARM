@@ -65,7 +65,7 @@ Para mudar à mão, edite `nfsmw.cfg` na pasta do jogo:
 - `NFSMW_TEXTS`: `pt` (padrão, textos e legendas em português) ou `en` (como no jogo original, sem as legendas a mais).
 - `NFSMW_CORES`: núcleos usados, `15` (padrão, os quatro) ou `14` (deixa o núcleo 0 livre).
 - `NFSMW_RENDER`: `1280x720` (padrão). Valores menores, como `960x540` ou `640x480` (4:3, com barras), dão mais quadros por segundo.
-- `NFSMW_FSR`: ampliação da imagem quando `NFSMW_RENDER` é menor que a tela, `0` simples (padrão) ou `1` FSR 1 (contornos mais nítidos, mas no RG52 Mini tira uns 20% do FPS).
+- `NFSMW_EDGE_BLUR`: desfoque de velocidade, `1` (padrão) borra de leve só os lados da imagem, a partir de uns 80 km/h, ou `0` desligado. Está no menu do port e muda na hora.
 - `NFSMW_COLORS`: paleta de cores, `0` original do jogo, `1` moderna (padrão, menos amarelo), `2` fria ou `3` vibrante.
 - `NFSMW_LIGHTS`: luzes fortes, `0` originais, `1` suaves ou `2` mais suaves (padrão).
 - `NFSMW_TEMPERATURE`, `NFSMW_SATURATION`, `NFSMW_CONTRAST` e `NFSMW_BRIGHTNESS`: ajuste fino da imagem, de `-2` a `2` (`0` normal). O padrão da temperatura é `2`, bem quente.

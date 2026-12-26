@@ -15,7 +15,13 @@
 #include "car_shadow.h"
 #include "car_unlit.h"
 #include "settings_menu.h"
+#include "steady_time.h"
 extern "C" uint64_t nfsFramePeriodNs(unsigned cap);
+extern "C" bool nfsPanelPace(double* refreshNs);
+extern "C" void nfsSetViewSpeed(float metresPerSecond);
+extern "C" void nfsWantInput(void);
+extern "C" uint64_t nfsTakeGameWait(void);
+static std::atomic<uint64_t> gameWaitedNs{0};   // for the line of finished frames to get shorter; not told to the world
 extern "C" void nfsSetFrameCap(unsigned fps);
 #if defined(__ANDROID__) || defined(NFS_D3D9_BACKEND)
 #include "d3d9_bridge.h"
@@ -97,6 +103,7 @@ uint32_t g_icall_trace_idx, g_icall_count;
 }
 
 namespace {
+float viewSpeed();   // below, with the guest's memory
 std::atomic<uint32_t> displayWidth{1280},displayHeight{720};
 std::atomic<uint32_t> renderWidth{0},renderHeight{0};
 std::atomic<unsigned> frameLimit{0};
@@ -647,6 +654,7 @@ void d3dDispatch(){uint32_t args[32];std::memcpy(args,ptr(g_esp+4,48),48);uint32
         // starts the next period now. (It used to reset only after falling 200 ms behind and then sleep a
         // whole period: at 5 fps that slept 33 ms every other frame.)
         if(cap){nextFrame=std::max(nextFrame+std::chrono::nanoseconds(nfsFramePeriodNs(cap)),now);
+            if(const uint64_t more=nfsTakeGameWait()){nextFrame+=std::chrono::nanoseconds(more);gameWaitedNs+=more;}
             if(nextFrame>now){std::this_thread::sleep_until(nextFrame);if(nfsIsGameThread())nfsWaitAdd(9,std::chrono::duration_cast<std::chrono::nanoseconds>(nextFrame-now).count());}}
 #else
         static FramePacer pacer;
@@ -656,6 +664,8 @@ void d3dDispatch(){uint32_t args[32];std::memcpy(args,ptr(g_esp+4,48),48);uint32
         // machine while this thread waits. Late frames incur no extra delay.
         if(deadline>now)yieldGuestMachine(0,deadline);
 #endif
+        nfsWantInput();                       // the frame that begins now reads the controls: fresh ones
+        nfsSetViewSpeed(viewSpeed());
         static unsigned frames=0;static uint64_t totalFrames=0;static auto since=std::chrono::steady_clock::now();
         ++totalFrames;
         if(++frames==120){serviceGuestSound();auto now=std::chrono::steady_clock::now();double seconds=std::chrono::duration<double>(now-since).count();
@@ -668,6 +678,16 @@ void d3dDispatch(){uint32_t args[32];std::memcpy(args,ptr(g_esp+4,48),48);uint32
 #endif
 // threadStart: a thread procedure may be stdcall or cdecl; Windows exits the thread right after either.
 uint32_t callGuest(uint32_t va,const std::vector<uint32_t>& args,uint32_t cleanup=0,bool threadStart=false);
+// Metres per second of the player's camera along its line of sight; 0 in the pause. The game's motion blur reads the same: the
+// camera (its matrix first, its velocity at +0x200) is at [0x919690].
+float viewSpeed(){
+    if(guestPauseOpen())return 0;
+    const uint32_t camera=read32(0x00919690u);
+    if(!camera||(camera&3u)||!memory->readable(camera,0x20c))return 0;
+    const float* m=static_cast<const float*>(ptr(camera,0x20c));const float* v=m+0x200/4;
+    const float speed=v[0]*m[2]+v[1]*m[6]+v[2]*m[10];
+    return std::fabs(speed)<150?std::fabs(speed):0;   // more (or not a number) is the camera jumping to another place
+}
 #include "guest_threads.inc"
 #include "guest_files.inc"
 #include "guest_kernel.inc"
@@ -1178,6 +1198,7 @@ recomp_func_t lookupImportLocked(uint32_t va) {
 //              car_shadow.h lays the ones without ground on the slope and raises the ones beside a kerb (menu: "Sombra do carro").
 //   0x006BD446 sub_006BD3B0 clears a view (its number at [esi], the colour at esp+0x10): car_unlit.h.
 //   0x0074449F the same shadow: its colour is in eax, how dark it is in the top byte (menu: "Tom da sombra do carro").
+//   0x00663D4E, 0x00642E73 the time of a frame and how it becomes steps of 1/60 s: steady_time.h.
 // The others only work with NFSMW_AUDIO_DIAG=1: they read guest registers and memory and print, and never write either:
 //   0x0081C0B5 sub_0081BED4, obj[0x118] != 0, about to call sub_00821A97(obj[4], obj+0x108)   esi=obj
 //   0x0081C977 sub_0081C930 (init), the caller's buffer is [ebp+0x14], its size [ebp+0x18]
@@ -1223,7 +1244,15 @@ static void carShadowMesh() {
     car_shadow_over_steps(point+2,4);
 }
 static int carShadowTone() { return settings_menu::carShadowTone(settings_menu::state().value[settings_menu::kCarShadow].load(std::memory_order_relaxed)); }
+static steady_time::Clock worldClock;   // the game thread's
 extern "C" void recomp_hook(uint32_t va) {
+    if(va==0x00663D4Eu||va==0x00642E73u) {
+        float* const v=reinterpret_cast<float*>(g_mem_base+(va==0x00663D4Eu?g_esp:g_esi+0x1Cu));
+        double refreshNs=0;
+        if(va==0x00663D4Eu) { const bool held=nfsPanelPace(&refreshNs); *v=worldClock.frame(*v,refreshNs,held&&guestDrivingControls(),double(gameWaitedNs.exchange(0))); }
+        else *v=worldClock.kept(*v);
+        return;
+    }
     if(va==0x0074443Cu) {
         if(carShadowTone()>=0) carShadowMesh();
         return;

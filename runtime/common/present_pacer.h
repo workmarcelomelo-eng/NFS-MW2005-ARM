@@ -24,45 +24,62 @@ public:
         hold_ = refreshes;
         owed_ = 0;
         restart();
-        window_ = kWindow;
+        wait_ = false;
+        settle_ = 0;
+        patience_ = 1;
+        sinceAsked_ = kProof;
     }
     // The frame's work ended at refresh `now`: the refresh to wait for before it goes to the screen (`now` = no wait).
     // waiting: finished frames in line behind it. With one there, a refresh lost by the frame before is made up at once;
     // without, showing this one sooner would only move the gap to the next.
-    uint32_t ready(uint32_t now, unsigned waiting = 0) {
+    // early: this frame was finished before the one ahead of it went to the screen.
+    uint32_t ready(uint32_t now, unsigned waiting = 0, bool early = false) {
         if (!hold_ || !started_) return now;
-        uint32_t target = shown_ + hold_ - 1;
+        const uint32_t target = shown_ + hold_ - 1;
         const int32_t spare = static_cast<int32_t>(target - now);
-        if (spare <= 0) { restart(); return now; }
-        if (owed_ && waiting) { --owed_; return target - 1; }
-        // Every frame of the window was done a whole refresh early: that is delay left by an old hitch, which the player
-        // feels in the controls. Give one refresh back.
-        if (spare < least_) least_ = spare;
-        if (++seen_ >= window_ && least_ >= 1) {
-            --target;
+        if (sinceAsked_ < kProof && ++sinceAsked_ == kProof && patience_ > 1) patience_ /= 2;
+        if (spare <= 0) {
+            if (spare < 0 && sinceAsked_ < kProof) { patience_ = std::min(patience_ * 2, kMostPatience); sinceAsked_ = kProof; }
             restart();
-            window_ = window_ < kLongest ? window_ * 2 : kLongest;
+            return now;
+        }
+        if (owed_ && waiting) { --owed_; return target - 1; }
+        // Every frame done long before its turn: that is delay left by an old hitch, which the player feels in the controls.
+        // The game waits one refresh before its next frame and the line gets shorter; showing a frame sooner instead would
+        // be an uneven frame, and often fails: its copy to the screen has to wait for the GPU, busy with the next one.
+        if (settle_) { --settle_; return target; }                      // frames begun before the game waited
+        early_ = early ? early_ + 1 : 0;
+        if (spare < least_) least_ = spare;
+        ++seen_;
+        if (early_ >= kQuick * patience_ || (seen_ >= kWindow * patience_ && least_ >= 2)) {
+            wait_ = true;
+            settle_ = kSettle;
+            sinceAsked_ = 0;
+            restart();
         }
         return target;
     }
+    // True once each time the game should begin its next frame a refresh later.
+    bool gameShouldWait() { const bool w = wait_; wait_ = false; return w; }
     // Handed to the screen during refresh `now`, so it appears at the next one. Returns how many refreshes the frame
     // before it stayed (0 for the first).
     uint32_t queued(uint32_t now) {
         const uint32_t next = now + 1, stayed = started_ ? next - shown_ : 0;
-        if (hold_ && stayed > hold_ + 1) window_ = kWindow;
         if (hold_ && stayed > hold_) owed_ = std::min(owed_ + stayed - hold_, kMostOwed);
         shown_ = next;
         started_ = true;
         return stayed;
     }
 private:
-    static constexpr unsigned kWindow = 120, kLongest = 1920;
+    static constexpr unsigned kWindow = 120, kQuick = 15;      // frames: any delay, and frames in line
+    static constexpr unsigned kSettle = 6, kProof = 120;       // a refresh missed this soon after the game waited:
+    static constexpr unsigned kMostPatience = 8;               // the line was needed, wait longer before the next time
     static constexpr uint32_t kMostOwed = 2;    // a long stop is not followed by a burst
-    void restart() { seen_ = 0; least_ = INT32_MAX; }
-    unsigned hold_ = 0, seen_ = 0, window_ = kWindow;
+    void restart() { seen_ = early_ = 0; least_ = INT32_MAX; }
+    unsigned hold_ = 0, seen_ = 0, early_ = 0, settle_ = 0, patience_ = 1, sinceAsked_ = kProof;
     int32_t least_ = INT32_MAX;
     uint32_t shown_ = 0, owed_ = 0;
-    bool started_ = false;
+    bool started_ = false, wait_ = false;
 };
 
 // Some drivers return from the swap once the frame is queued, others once it is on the screen. Taking one for the other
