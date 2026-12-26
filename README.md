@@ -224,7 +224,7 @@ As medições e as outras correções estão em [docs/PERFORMANCE.md](docs/PERFO
 - **Pode** usar, estudar, mudar e compartilhar de graça.
 - **Não pode** vender nem usar para ganhar dinheiro, sozinho ou junto de um console ou cartão SD.
 - **Quem republicar, com ou sem mudanças,** precisa levar junto a licença e a linha de crédito:
-  `Required Notice: Copyright (c) 2026 Marcelo Melo (https://github.com/workmarcelomelo-eng/NFS-MW2005-ARM)`
+  `Required Notice: Copyright (c) 2026 workmarcelomelo-eng (https://github.com/workmarcelomelo-eng/NFS-MW2005-ARM)`
 
 As versões 1.0, 1.1 e 1.2 saíram sob a licença MIT, que continua valendo para as cópias delas.
 
