@@ -17,17 +17,25 @@ int main() {
     }
     { Controller c; CHECK(feed(c, 22, 600) == 0); }                       // light scene: never touched
     { Controller c; feed(c, 30, 1); CHECK(c.level() == 0); CHECK(feed(c, 30, 1) == 1); }  // near the limit: second frame acts
-    { Controller c; CHECK(feed(c, 36, 1) >= 1); }                         // over the limit: at once
-    { Controller c; CHECK(feed(c, 45, 1) == 2); }                         // far over: straight to the smallest
-    { Controller c; feed(c, 45, 1); CHECK(feed(c, 45, 50) == 2); }        // nothing smaller than the smallest
-    { Controller c; feed(c, 45, 1); CHECK(feed(c, 14, kCalm - 1) == 2); CHECK(feed(c, 14, 1) == 1); }  // back slowly
-    { Controller c; feed(c, 45, 1); CHECK(feed(c, 24, 2000) == 2); }      // would be over again one step up: stays
-    { Controller c; c.sample(45, 0, 33.3); const int l = c.level(); for (int i = 0; i < 5; ++i) c.sample(45, 0, 33.3); CHECK(c.level() == l && l == 2); }
+    { Controller c; CHECK(feed(c, 36, 1) == 0); CHECK(feed(c, 36, 1) >= 1); }  // over the limit: a lone frame is a load, two are the scene
+    { Controller c; CHECK(feed(c, 45, 2) == 2); }                         // far over: straight to the smallest
+    { Controller c; feed(c, 45, 2); CHECK(feed(c, 45, 50) == 2); }        // nothing smaller than the smallest
+    { Controller c; feed(c, 45, 2); CHECK(feed(c, 14, kCalm - 1) == 2); CHECK(feed(c, 14, 1) == 1); }  // back slowly
+    { Controller c; feed(c, 45, 2); CHECK(feed(c, 24, 2000) == 2); }      // would be over again one step up: stays
+    { Controller c; c.sample(45, 0, 33.3); c.sample(45, 0, 33.3); const int l = c.level(); for (int i = 0; i < 5; ++i) c.sample(45, 0, 33.3); CHECK(c.level() == l && l == 2); }
     { Controller c; for (int i = 0; i < 9; ++i) c.sample(45, 0, 0); CHECK(c.level() == 0); }  // no frame limit: not used
     {   // a scene that is only heavy at full size must not make the picture swing back and forth
         Controller c; int changes = 0, last = 0;
         for (int i = 0; i < 3000; ++i) { static const double ms[] = {31, 19, 14}; c.sample(ms[c.level()], c.level(), 33.3); if (c.level() != last) { ++changes; last = c.level(); } }
-        CHECK(changes <= 16);
+        CHECK(changes <= 20);   // in 100 s
+    }
+    {   // a real race: heavy stretches made it wait longer, then a light one with a lone slow frame every second or so.
+        // Those must not keep the picture small (player's session of 26/12/2026: 82% of the frames stayed at 540 lines).
+        Controller c;
+        for (int k = 0; k < 6; ++k) { feed(c, 45, 2); feed(c, 14, 100); }
+        feed(c, 45, 2);
+        for (int i = 0; i < 1200; ++i) c.sample(i % 40 == 39 ? 32 : c.level() == 2 ? 14 : c.level() == 1 ? 17 : 21, c.level(), 33.3);
+        CHECK(c.level() == 0);
     }
     return bad != 0;
 }

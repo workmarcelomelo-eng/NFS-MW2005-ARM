@@ -897,7 +897,7 @@ logo após uma leitura. Nas outras duas (`6C76E0` e `6C8000`, 2,3% da thread som
 
 - **O que faz** (`common/scene_scale.h`): cidade e carros são desenhados num canto do quadro (7/8 ou 6/8 de cada lado) enquanto o vídeo está perto
   do limite. A cópia que o próprio jogo faz da cena pronta amplia; última passada, painel e menus ficam no tamanho cheio. Trocar não cria nem apaga nada.
-- **Quando:** desce acima de 85% do tempo do quadro (na hora se passar de 100%); sobe um degrau após 45 quadros com folga, e espera mais se tiver de descer logo.
+- **Quando:** desce com dois quadros seguidos acima de 85% do tempo do quadro; sobe um degrau após 45 quadros com folga (até 480 se tiver de descer logo).
 - **Custo do vídeo por quadro:** a hora em que o sistema marca o fim (`EGL_ANDROID_native_fence_sync`). Olhar pela thread que mostra a imagem dá
   valor alto demais (ela chega tarde) e `GL_TIMESTAMP` do Mali dá baixo demais (marca antes de o desenho acabar). Sem essa extensão, não age.
 - **Troca forçada a cada 45 quadros:** 296 a 299 de cada 300 quadros com 2 atualizações na tela depois do carregamento, igual a sem troca.
@@ -913,3 +913,11 @@ Cena de benchmark, 1280x720, suavização 2x, limite de 30, alternadas, 2 rodada
 - **Imagens** em 540 fixo contra 720: sem deslocamento, faixa ou borda. A cena não tem painel: **falta conferir** painel, menus, chuva e perseguição jogando.
 - **Não ajuda** quando a lógica do jogo ou o carregamento seguram.
 - Medições: `NFSMW_SCENE_SCALE=1|2|alt` e `NFSMW_SCENE_SCALE_LOG=1`.
+
+**Partida do usuário** (13 minutos, 720p, suavização 2x, limite de 30, até 1.900 desenhos):
+
+- 30,2 FPS até 1.100 desenhos, 29,9 até 1.500 e 27,3 acima disso; 97% dos quadros com 2 atualizações na tela.
+- Acima de 1.500 desenhos quem segura é o processador: jogo 30 ms, driver 32 ms, a 84 °C e 1,6 GHz. Mais redução não ajudaria.
+- **Defeito achado:** 82% dos quadros em 540 linhas, mesmo com o vídeo folgado (16 a 18 ms). Para subir, a regra pedia até 720 quadros seguidos sem nenhum
+  lento. Agora um quadro lento isolado só atrasa um pouco a volta. A mesma partida, simulada: 720 em 13%, 630 em 47%, 540 em 40%.
+- Cena de benchmark com a correção (2 rodadas): 30,1 e 30,2 FPS, 3 e 2 quadros acima de 50 ms, 540 em 21% dos quadros (antes 35%).

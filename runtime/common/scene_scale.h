@@ -34,21 +34,22 @@ public:
     void sample(double gpuMs, int drawnAt, double budgetMs) {
         if (budgetMs <= 0) { level_ = near_ = calm_ = 0; return; }
         if (sinceUp_ < (1 << 20)) ++sinceUp_;
-        if (!level_ && sinceUp_ > 1800) wait_ = kCalm;         // a minute at full size: the hard part is over
+        if (sinceUp_ > 900) wait_ = kCalm;                     // half a minute since the last step up: whatever undid it is over
         if (drawnAt != level_) return;
         const double high = 0.85 * budgetMs;
         if (gpuMs > high) {
-            calm_ = 0;
-            if (gpuMs <= budgetMs && ++near_ < 2) return;
+            calm_ = std::max(0, calm_ - 6);                    // a lone slow frame sets the way back up a little, no more
+            if (++near_ < 2) return;
             near_ = 0;
             int to = level_;
             while (to < kLevels - 1 && (to == level_ || costAt(gpuMs, level_, to) > high)) ++to;
-            if (to != level_ && sinceUp_ < 240) wait_ = std::min(wait_ * 2, 720);   // went up too soon: wait longer next time
+            if (to != level_ && sinceUp_ < 240) wait_ = std::min(wait_ * 2, 480);   // went up too soon: wait longer next time
+            if (to != level_) calm_ = 0;
             level_ = to;
             return;
         }
         near_ = 0;
-        if (!level_ || costAt(gpuMs, level_, level_ - 1) > 0.75 * budgetMs) { calm_ = 0; return; }
+        if (!level_ || costAt(gpuMs, level_, level_ - 1) > 0.8 * budgetMs) { calm_ = std::max(0, calm_ - 2); return; }
         if (++calm_ < wait_) return;
         calm_ = 0; sinceUp_ = 0; --level_;
     }
